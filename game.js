@@ -150,12 +150,12 @@ const SPRITE_PATHS = {
     enemy_b2_12: 'enemy_b2_12.png', // Десантник у береті
 
     // 6 ОКРЕМИХ ВОРОГІВ ДЛЯ БЛОКУ 3 (Чорнобаївка та Майбутнє)
-    enemy_b3_1: 'enemy_b3_1.png', // Гелікоптер Чорнобаївки
-    enemy_b3_2: 'enemy_b3_2.png', // Дрон-перехоплювач
-    enemy_b3_3: 'enemy_b3_3.png', // Кібер-окупант
-    enemy_b3_4: 'enemy_b3_4.png', // Бойовий робот-крокун
-    enemy_b3_5: 'enemy_b3_5.png', // Орбітальний дрон
-    enemy_b3_6: 'enemy_b3_6.png', // Важкий штурмовий бот
+    enemy_b3_1: 'future_enemy.png', // Гелікоптер Чорнобаївки
+    enemy_b3_2: 'future_enemy.png', // Дрон-перехоплювач
+    enemy_b3_3: 'future_enemy.png', // Кібер-окупант
+    enemy_b3_4: 'future_enemy.png', // Бойовий робот-крокун
+    enemy_b3_5: 'future_enemy.png', // Орбітальний дрон
+    enemy_b3_6: 'future_enemy.png', // Важкий штурмовий бот
 
     barrel: 'barrel_sprite.png',
     crate: 'crate_sprite.png',
@@ -1243,8 +1243,10 @@ function initLevel(levelIdx) {
         boostTimer: 0
     };
 
-    cameraX = 0;
-    cameraY = Math.max(0, player.y - canvas.height * 0.65);
+    const initViewW = canvas.width / 0.86;
+    const initMaxCamX = Math.max(0, LEVEL_WIDTH - initViewW);
+    cameraX = isLeftFlight ? Math.max(0, Math.min(initMaxCamX, player.x + player.w / 2 - initViewW * 0.68)) : 0;
+    cameraY = isLeftFlight ? 0 : Math.max(0, player.y - canvas.height * 0.65);
     projectiles = [];
     particles = [];
 
@@ -2116,13 +2118,15 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     ctx.restore();
 }
 
-    // Земля вздовж усього рівня (3400px)
-    ctx.fillStyle = "#4b8b3b";
-    ctx.fillRect(0, groundY, LEVEL_WIDTH, 12);
-    ctx.fillStyle = "#6d4423";
-    ctx.fillRect(0, groundY + 12, LEVEL_WIDTH, 24);
-    ctx.fillStyle = "#2b190c";
-    ctx.fillRect(0, groundY + 36, LEVEL_WIDTH, 120);
+    if (!player.flyingCar) {
+        // Земля вздовж усього рівня (3400px)
+        ctx.fillStyle = "#4b8b3b";
+        ctx.fillRect(0, groundY, LEVEL_WIDTH, 12);
+        ctx.fillStyle = "#6d4423";
+        ctx.fillRect(0, groundY + 12, LEVEL_WIDTH, 24);
+        ctx.fillStyle = "#2b190c";
+        ctx.fillRect(0, groundY + 36, LEVEL_WIDTH, 120);
+    }
 
     const currentHeroH = (player && player.h) ? player.h : BASE_PLAYER_H;
 
