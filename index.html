@@ -1,75 +1,78 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#1a120b">
-    <link rel="manifest" href="manifest.json">
-    <title>Гетьман 1.6 mini</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1e2f1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>ГЕТЬМАН V1.9 — Козацька Воля</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div id="rotate-warning">
-        <div class="warning-box">
-            <div class="rotate-top-title">гра платформер про історію УКРАЇНИ!</div>
-            <div class="rotate-icon">📱🔄</div>
-            <h2>🔱 ПОВЕРНІТЬ ТЕЛЕФОН ГОРИЗОНТАЛЬНО</h2>
-            <p>ДЛЯ ЗРУЧНОЇ ГРИ ПОВЕРНІТЬ ЕКРАН У ГОРИЗОНТАЛЬНЕ ПОЛОЖЕННЯ</p>
-            <div class="rotate-credits">Автор гри ВІТЬОК, Музика козака ШЕВРОНА</div>
-        </div>
-    </div>
-
     <div id="main-menu" class="overlay">
         <div class="parchment menu-parchment">
-            <div class="vyshyvanka-strip"></div>
-            <div class="menu-top-bar">
-                <div class="title-with-trident">
-                    <span class="ua-trident" aria-hidden="true">🔱</span>
-                    <div>
-                        <h1>⚔️ Гетьман 1.6 mini (12 рівнів)</h1>
-                        <div class="motto-line">🇺🇦 «Шаблі про волю • Рабів до раю не пускають» 🌾</div>
-                    </div>
-                </div>
-                <button class="fs-btn" onclick="toggleFullscreen()">⛶ На весь екран</button>
-            </div>
-            <p class="subtitle">Ліво / Право • Драбини та Канати ▲▼ • Увага: Горілка інвертує кнопки на 10с!</p>
+            <h1 class="game-title">⚔️ ГЕТЬМАН ⚔️</h1>
+            <div class="subtitle">Українська Історія крізь Віки • Від Січі до Перемоги Майбутнього</div>
+            <div class="motto-banner">🔱 «Шаблі про волю — рабів до раю не пускають!» 🇺🇦</div>
 
-            <div class="era-tabs">
-                <button class="era-tab active" data-era="0" onclick="selectEraTab(0)">⚔️ I. Козацька доба (1–4)</button>
-                <button class="era-tab" data-era="1" onclick="selectEraTab(1)">🛡️ II. Сучасність та Війна (5–8)</button>
-                <button class="era-tab" data-era="2" onclick="selectEraTab(2)">🚀 III. Переможне Майбутнє (9–12)</button>
+            <div class="era-tabs" role="tablist">
+                <button class="era-tab active" data-era="0" onclick="selectEraTab(0)">I. Козацька доба (1–4)</button>
+                <button class="era-tab" data-era="1" onclick="selectEraTab(1)">II. Сучасність та Війна (5–8)</button>
+                <button class="era-tab" data-era="2" onclick="selectEraTab(2)">III. Майбутнє (9–12)</button>
             </div>
 
             <div id="levels-grid" class="levels-grid"></div>
-            <div class="vyshyvanka-strip"></div>
+        </div>
+    </div>
+
+    <div id="hud" class="hud hidden">
+        <div class="hud-left">
+            <div class="hud-badge">❤️ <span id="hp-bar">❤️❤️❤️❤️❤️</span></div>
+            <div class="hud-badge" id="level-label">1. ЗАПОРОЗЬКА СІЧ</div>
+            <div class="hud-badge" id="era3-progress-badge" style="display:none;">🚀 Дистанція: <span id="era3-dist">0</span> / <span id="era3-goal">3000</span>м</div>
+        </div>
+        <div class="hud-right">
+            <div class="hud-badge">🪙 <span id="coin-count">0</span></div>
+            <div class="hud-badge" id="hud-knife-badge">🗡️ <span id="knife-count">5</span></div>
+            <div class="hud-badge">🔫 <span id="pistol-ammo">6</span></div>
+            <button id="btn-pause" class="menu-btn" onclick="togglePause()" title="Пауза">⏸</button>
+            <button id="btn-mute" class="menu-btn" onclick="toggleMute()" title="Звук / Музика">🔊</button>
+            <button class="menu-btn" onclick="toggleFullscreen()" title="Повний екран">⛶</button>
+            <button class="menu-btn" onclick="returnToMenu()" title="Меню">☰</button>
         </div>
     </div>
 
     <div id="history-modal" class="overlay hidden">
         <div class="parchment modal-parchment">
-            <h2 id="history-title">Довідка рівня</h2>
+            <h2 id="history-title">Історична довідка</h2>
             <div class="modal-motto">🔱 «Шаблі про волю — рабів до раю не пускають!» 🇺🇦</div>
             <p id="history-text"></p>
-            <button onclick="closeHistory()">До бою / Польоту!</button>
+            <div class="modal-actions">
+                <button onclick="closeHistory()">До бою!</button>
+            </div>
         </div>
     </div>
 
     <div id="enemy-lore-modal" class="overlay hidden">
-        <div class="parchment modal-parchment enemy-lore-box">
-            <div class="lore-badge">📜 ІСТОРИЧНА ДОВІДКА ПРО ВОРОГА</div>
-            <div class="enemy-lore-content">
-                <img id="enemy-lore-img" src="" alt="Ворог">
-                <div class="enemy-lore-details">
-                    <h2 id="enemy-lore-name">Ворог</h2>
-                    <div id="enemy-lore-country" class="lore-meta"></div>
-                    <div id="enemy-lore-weapon" class="lore-meta"></div>
-                    <p id="enemy-lore-desc"></p>
+        <div class="parchment modal-parchment lore-modal-card">
+            <div class="lore-header">
+                <img id="enemy-lore-img" class="lore-portrait" src="" alt="Ворог" />
+                <div class="lore-title-group">
+                    <div class="lore-kicker">📜 ІСТОРИЧНЕ ДОСЬЄ ПРОТИВНИКА</div>
+                    <h2 id="enemy-lore-name">Ворожий воїн</h2>
+                    <div id="enemy-lore-country" class="lore-country"></div>
+                    <div id="enemy-lore-weapon" class="lore-weapon"></div>
                 </div>
             </div>
-            <button onclick="closeEnemyLore()">Продовжити бій ⚔️</button>
+            <p id="enemy-lore-desc" class="lore-desc"></p>
+            <div class="modal-actions">
+                <button onclick="closeEnemyLore()">Продовжити бій ▶</button>
+            </div>
         </div>
     </div>
 
@@ -97,58 +100,44 @@
         </div>
     </div>
 
-    <div id="hud" class="hidden">
-        <div class="hud-left">
-            
-            <div id="hp-bar">❤️❤️❤️❤️</div>
-            <div id="level-label">Рівень 1</div>
-                        <div id="drunk-badge" class="hidden" style="background:#b71c1c;color:#fff;padding:2px 8px;border-radius:6px;border:1px solid #ffd700;">🍾 НАВПАКИ: 10с</div>
-        </div>
-        <div class="hud-right">
-            <span class="hud-item-badge hud-coins-badge"><span class="hud-coin-icon" aria-hidden="true">🪙</span> Монети: <b id="coin-count">0</b></span>
-            <span class="hud-item-badge"><img id="hud-knife-icon" class="hud-icon" src="knife_sprite.png" alt=""> Ножі: <b id="knife-count">3</b></span>
-            <span class="hud-item-badge"><img id="hud-pistol-icon" class="hud-icon" src="pistol_sprite.png" alt=""> Пістоль: <b id="pistol-ammo">2</b></span>
-            <button id="btn-pause" class="menu-btn" onclick="togglePause()" title="Пауза">⏸</button>
-            <button id="btn-mute" class="menu-btn" onclick="toggleMute()" title="Звук / Музика">🔊</button>
-            <button class="menu-btn" onclick="toggleFullscreen()" title="Повний екран">⛶</button>
-            <button class="menu-btn" onclick="returnToMenu()" title="Меню">☰</button>
-        </div>
-    </div>
-
-    <div id="minigame-modal" class="overlay minigame-fullscreen-overlay hidden">
-        <div class="minigame-fullscreen-shell">
-            <div id="gadget-fullscreen-stage" class="gadget-fullscreen-stage">
-                <canvas id="minigameCanvas" width="1182" height="532"></canvas>
-                <button id="mg-btn-left" class="gadget-hotspot-btn mg-hot-slot0" type="button" aria-label="Верх-ліво" title="Верх-ліво (↖)"></button>
-                <button id="mg-btn-down" class="gadget-hotspot-btn mg-hot-slot1" type="button" aria-label="Низ-ліво" title="Низ-ліво (↙)"></button>
-                <button id="mg-btn-up" class="gadget-hotspot-btn mg-hot-slot2" type="button" aria-label="Верх-право" title="Верх-право (↗)"></button>
-                <button id="mg-btn-right" class="gadget-hotspot-btn mg-hot-slot3" type="button" aria-label="Низ-право" title="Низ-право (↘)"></button>
+    <div id="minigame-modal" class="overlay hidden">
+        <div class="parchment minigame-parchment">
+            <div class="minigame-header">
+                <h2 id="minigame-title">💎 Міні-гра рівня</h2>
+                <div id="minigame-hud-stats" class="minigame-stats">🪙 Монеток: 0 | Час: 25с</div>
             </div>
-            <div class="minigame-bottom-bar">
-                <button id="mg-btn-action" type="button" class="mg-act-btn">⚡ Дія / Постріл</button>
-                <button id="minigame-claim-btn" type="button" onclick="finishMiniGame(true)">Забрати нагороду 💎</button>
-                <button type="button" onclick="finishMiniGame(false)">Вийти до рівня</button>
+            <p id="minigame-hint" class="minigame-hint"></p>
+            <canvas id="minigameCanvas" width="760" height="360"></canvas>
+            <div class="minigame-controls">
+                <div class="mg-dpad">
+                    <button id="mg-btn-left" class="mg-btn" type="button">◀</button>
+                    <button id="mg-btn-up" class="mg-btn" type="button">▲</button>
+                    <button id="mg-btn-down" class="mg-btn" type="button">▼</button>
+                    <button id="mg-btn-right" class="mg-btn" type="button">▶</button>
+                </div>
+                <button id="mg-btn-action" class="mg-btn mg-action" type="button">⚡ ДІЯ</button>
+                <button class="mg-btn mg-skip" type="button" onclick="finishMiniGame(true)">Завершити і забрати 🪙</button>
             </div>
         </div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
 
-    <div id="mobile-controls" class="hidden">
+    <div id="mobile-controls" class="mobile-controls hidden">
         <div class="dpad">
-            <button id="btn-left">◀</button>
-            <button id="btn-right">▶</button>
-            <div class="ladder-btns">
-                <button id="btn-up">▲</button>
-                <button id="btn-down">▼</button>
+            <button id="btn-left" class="ctrl-btn" aria-label="Вліво">◀</button>
+            <div class="dpad-vert">
+                <button id="btn-up" class="ctrl-btn" aria-label="Вгору">▲</button>
+                <button id="btn-down" class="ctrl-btn" aria-label="Вниз">▼</button>
             </div>
+            <button id="btn-right" class="ctrl-btn" aria-label="Вправо">▶</button>
         </div>
-        <div class="actions">
-            <button id="btn-knife" class="act-btn"><img class="btn-sprite" src="knife_sprite.png" alt=""><small>Ніж</small></button>
-            <button id="btn-pistol" class="act-btn"><img class="btn-sprite" src="pistol_sprite.png" alt=""><small>Вогонь</small></button>
-            <button id="btn-saber" class="act-btn main-act"><img class="btn-sprite" src="saber_sprite.png" alt=""><small>Шабля</small></button>
-            <button id="btn-boost" class="act-btn hidden">🚀<small>Турбо</small></button>
-            <button id="btn-jump" class="act-btn jump-act">⬆️<small id="jump-label">Стрибок</small></button>
+        <div class="action-pad">
+            <button id="btn-jump" class="ctrl-btn jump-btn"><span id="jump-label">Стрибок</span></button>
+            <button id="btn-boost" class="ctrl-btn boost-btn hidden">🚀 Турбо</button>
+            <button id="btn-saber" class="ctrl-btn atk-btn">⚔️ Шабля</button>
+            <button id="btn-knife" class="ctrl-btn atk-btn">🗡️ Ніж</button>
+            <button id="btn-pistol" class="ctrl-btn atk-btn">🔫 Пістоль</button>
         </div>
     </div>
 
