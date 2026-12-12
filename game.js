@@ -5,7 +5,9 @@ function resize() {
     const oldGroundY = (typeof getGroundY === 'function' && canvas.height > 0) ? getGroundY() : null;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    if (oldGroundY !== null && typeof player === 'object' && player && typeof player.y === 'number') {
+    let currentPlayer = null;
+    try { currentPlayer = (typeof player !== 'undefined') ? player : null; } catch (e) { currentPlayer = null; }
+    if (oldGroundY !== null && currentPlayer && typeof currentPlayer.y === 'number') {
         const newGroundY = getGroundY();
         const deltaY = newGroundY - oldGroundY;
         if (deltaY !== 0) {
@@ -745,6 +747,7 @@ function selectEraTab(eraIdx) {
 
 function renderLevelsGrid() {
     const grid = document.getElementById('levels-grid');
+    if (!grid) return;
     grid.innerHTML = '';
 
     LEVELS.forEach((lvl, idx) => {
