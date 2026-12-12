@@ -2,8 +2,27 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 function resize() {
+    const oldGroundY = (typeof getGroundY === 'function' && canvas.height > 0) ? getGroundY() : null;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    if (oldGroundY !== null && typeof player === 'object' && player && typeof player.y === 'number') {
+        const newGroundY = getGroundY();
+        const deltaY = newGroundY - oldGroundY;
+        if (deltaY !== 0) {
+            player.y += deltaY;
+            platforms.forEach(p => {
+                p.y += deltaY;
+                if (typeof p.baseY === 'number') p.baseY += deltaY;
+                if (typeof p.drawTop === 'number') p.drawTop += deltaY;
+            });
+            ladders.forEach(l => { l.y += deltaY; });
+            ropes.forEach(r => { r.y += deltaY; });
+            crates.forEach(c => { c.y += deltaY; });
+            barrels.forEach(b => { b.y += deltaY; });
+            items.forEach(it => { it.y += deltaY; });
+            enemies.forEach(en => { en.y += deltaY; en.baseY += deltaY; en.supportY += deltaY; });
+        }
+    }
 }
 window.addEventListener('resize', resize);
 resize();
@@ -172,7 +191,14 @@ for (let key in SPRITE_PATHS) {
     const img = new Image();
     img.src = SPRITE_PATHS[key];
     img.loaded = false;
-    img.onload = () => { img.loaded = true; if (typeof renderLevelsGrid === 'function') renderLevelsGrid(); };
+    let gridRenderTimer = null;
+    img.onload = () => {
+        img.loaded = true;
+        if (typeof renderLevelsGrid === 'function') {
+            clearTimeout(gridRenderTimer);
+            gridRenderTimer = setTimeout(renderLevelsGrid, 120);
+        }
+    };
     sprites[key] = img;
 }
 
@@ -185,7 +211,7 @@ bgVillageVideo.autoplay = true;
 bgVillageVideo.playsInline = true;
 bgVillageVideo.setAttribute('playsinline', '');
 bgVillageVideo.setAttribute('muted', '');
-bgVillageVideo.preload = 'auto';
+bgVillageVideo.preload = 'metadata';
 bgVillageVideo.ready = false;
 
 bgVillageVideo.addEventListener('loadeddata', () => {
@@ -211,7 +237,7 @@ bgSichVideo.autoplay = true;
 bgSichVideo.playsInline = true;
 bgSichVideo.setAttribute('playsinline', '');
 bgSichVideo.setAttribute('muted', '');
-bgSichVideo.preload = 'auto';
+bgSichVideo.preload = 'metadata';
 bgSichVideo.ready = false;
 
 bgSichVideo.addEventListener('loadeddata', () => {
@@ -235,7 +261,7 @@ bgBridgeVideo.autoplay = true;
 bgBridgeVideo.playsInline = true;
 bgBridgeVideo.setAttribute('playsinline', '');
 bgBridgeVideo.setAttribute('muted', '');
-bgBridgeVideo.preload = 'auto';
+bgBridgeVideo.preload = 'metadata';
 bgBridgeVideo.ready = false;
 
 bgBridgeVideo.addEventListener('loadeddata', () => {
@@ -291,7 +317,7 @@ const ERA_BGM = {
 const sfxPool = {};
 for (const key in SFX_PATHS) {
     const audio = new Audio(SFX_PATHS[key]);
-    audio.preload = 'auto';
+    audio.preload = 'metadata';
     audio.volume = 0.78;
     sfxPool[key] = audio;
 }
@@ -1021,77 +1047,58 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // На 1-му рівні залишаємо ТІЛЬКИ нижній ярус платформ зі стежкою (без верхніх поверхів)
-    if (lvl.era === 0 && currentLevelIdx === 0) {
-        const lvl1Layout = [
-            { specIdx: 4, x: 250,  pathY: groundY - 142, w: 300 },
-            { specIdx: 0, x: 750,  pathY: groundY - 150, w: 420 },
-            { specIdx: 5, x: 1380, pathY: groundY - 142, w: 320 },
-            { specIdx: 1, x: 1890, pathY: groundY - 152, w: 430 },
-            { specIdx: 6, x: 2520, pathY: groundY - 142, w: 310 },
-            { specIdx: 2, x: 3000, pathY: groundY - 150, w: 430 },
-            { specIdx: 7, x: 3560, pathY: groundY - 140, w: 290 }
-        ];
-        return lvl1Layout.map(item => {
-            const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-            const scaledW = Math.round(item.w * PLATFORM_SCALE);
-            const drawH = Math.round(scaledW * (sp.natH / sp.natW));
-            const walkOffset = Math.round(drawH * sp.walkRatio);
-            return {
-                x: item.x,
-                y: item.pathY,
-                w: scaledW,
-                h: 22,
-                cossackSpriteKey: sp.key,
-                drawTop: item.pathY - walkOffset,
-                drawH: drawH
-            };
-        });
-    }
-
-    // Нова перебудова платформ 1-ї епохи (високі яруси, куди не дострибнути подвійним стрибком — потрібен канат або драбина)
+    // 4 поверхи платформ для 1-ї епохи: 1-й = стрибок, 2-й = подвійний стрибок, 3–4 = канат / драбина + рухомі платформи
     const layout = [
-        // 1-й поверх вгору (стежка на groundY - 155)
-        { specIdx: 4, x: 300,  pathY: groundY - 155, w: 280 },
-        { specIdx: 0, x: 820,  pathY: groundY - 155, w: 360 },
-        { specIdx: 5, x: 1490, pathY: groundY - 155, w: 300 },
-        { specIdx: 1, x: 2120, pathY: groundY - 155, w: 360 },
-        { specIdx: 2, x: 2760, pathY: groundY - 155, w: 360 },
-        { specIdx: 3, x: 3360, pathY: groundY - 155, w: 330 },
+        // 1-й поверх (відстань 1 стрибка від землі)
+        { specIdx: 4, x: 260,  pathY: groundY - 145, w: 280 },
+        { specIdx: 0, x: 760,  pathY: groundY - 145, w: 350 },
+        { specIdx: 5, x: 1360, pathY: groundY - 145, w: 290 },
+        { specIdx: 1, x: 1920, pathY: groundY - 145, w: 350 },
+        { specIdx: 6, x: 2520, pathY: groundY - 145, w: 290 },
+        { specIdx: 2, x: 3060, pathY: groundY - 145, w: 350 },
+        { specIdx: 7, x: 3600, pathY: groundY - 145, w: 260 },
 
-        // 2-й поверх вгору (високий ярус на groundY - 395 — не дострибнути подвійним стрибком, лише по драбині/канату)
-        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 310 },
-        { specIdx: 1, x: 1240, pathY: groundY - 395, w: 360 },
-        { specIdx: 7, x: 1950, pathY: groundY - 395, w: 300 },
-        { specIdx: 3, x: 2590, pathY: groundY - 395, w: 340 },
-        { specIdx: 0, x: 3200, pathY: groundY - 395, w: 350 },
+        // 2-й поверх (відстань подвійного стрибка; частина рухається вліво-вправо та вгору-вниз)
+        { specIdx: 6, x: 480,  pathY: groundY - 315, w: 280, moveAxis: 'x', moveRange: 130, moveSpeed: 1.5 },
+        { specIdx: 1, x: 1120, pathY: groundY - 315, w: 330 },
+        { specIdx: 7, x: 1740, pathY: groundY - 315, w: 270, moveAxis: 'y', moveRange: 65,  moveSpeed: 1.3 },
+        { specIdx: 3, x: 2320, pathY: groundY - 315, w: 330, moveAxis: 'x', moveRange: 140, moveSpeed: 1.6 },
+        { specIdx: 0, x: 2960, pathY: groundY - 315, w: 340 },
 
-        // 3-й поверх вгору (стежка на groundY - 565)
-        { specIdx: 2, x: 700,  pathY: groundY - 565, w: 350 },
-        { specIdx: 0, x: 1740, pathY: groundY - 565, w: 380 },
-        { specIdx: 5, x: 2400, pathY: groundY - 565, w: 330 },
-        { specIdx: 2, x: 3020, pathY: groundY - 565, w: 360 },
+        // 3-й поверх (підйом по канату або драбині)
+        { specIdx: 2, x: 640,  pathY: groundY - 485, w: 330 },
+        { specIdx: 5, x: 1440, pathY: groundY - 485, w: 290, moveAxis: 'x', moveRange: 150, moveSpeed: 1.7 },
+        { specIdx: 0, x: 2140, pathY: groundY - 485, w: 350 },
+        { specIdx: 4, x: 2820, pathY: groundY - 485, w: 280, moveAxis: 'y', moveRange: 70,  moveSpeed: 1.4 },
 
-        // 4-й поверх вгору (висока цитадель на groundY - 820 — лише по канату або драбині)
-        { specIdx: 3, x: 1020, pathY: groundY - 820, w: 380 },
-        { specIdx: 0, x: 2240, pathY: groundY - 820, w: 440 },
-        { specIdx: 1, x: 2900, pathY: groundY - 820, w: 400 }
+        // 4-й поверх (верхній ярус — по високій драбині або канату)
+        { specIdx: 3, x: 960,  pathY: groundY - 655, w: 360 },
+        { specIdx: 0, x: 1980, pathY: groundY - 655, w: 400 },
+        { specIdx: 1, x: 2760, pathY: groundY - 655, w: 370 }
     ];
 
-    return layout.map(item => {
+    return layout.map((item, idx) => {
         const sp = COSSACK_PLAT_CATALOG[item.specIdx];
         const scaledW = Math.round(item.w * PLATFORM_SCALE);
         const drawH = Math.round(scaledW * (sp.natH / sp.natW));
         const walkOffset = Math.round(drawH * sp.walkRatio);
-        const drawTop = item.pathY - walkOffset;
         return {
             x: item.x,
+            baseX: item.x,
             y: item.pathY,
+            baseY: item.pathY,
             w: scaledW,
-            h: Math.round(16 * PLATFORM_SCALE),
+            h: 20,
             cossackSpriteKey: sp.key,
-            drawTop: drawTop,
-            drawH: drawH
+            walkOffset: walkOffset,
+            drawTop: item.pathY - walkOffset,
+            drawH: drawH,
+            moveAxis: item.moveAxis || null,
+            moveRange: item.moveRange || 0,
+            moveSpeed: item.moveSpeed || 0,
+            movePhase: idx * 1.1,
+            dx: 0,
+            dy: 0
         };
     });
 }
@@ -1254,7 +1261,7 @@ function initLevel(levelIdx) {
 
     const isLvl1OnlyBottom = (lvl.era === 0 && levelIdx === 0);
 
-    ladders = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
+    ladders = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
         { x: 550,  y: groundY - 395, w: 54, h: 395 },
         { x: 1480, y: groundY - 395, w: 54, h: 240 },
         { x: 2040, y: groundY - 565, w: 54, h: 410 },
@@ -1267,7 +1274,7 @@ function initLevel(levelIdx) {
         { x: 2860, y: groundY - 330, w: 54, h: 330 }
     ]);
 
-    ropes = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
+    ropes = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
         { x: 930,  y: groundY - 565, h: 410 },
         { x: 1260, y: groundY - 820, h: 425 },
         { x: 2480, y: groundY - 820, h: 425 },
@@ -1643,11 +1650,30 @@ function update() {
             player.jumpsLeft = 2;
         }
 
-        // Колізія з платформами 4 поверхів
+        // Оновлення рухомих платформ (вліво-вправо та вгору-вниз)
+        for (let plat of platforms) {
+            const prevX = plat.x;
+            const prevY = plat.y;
+            if (plat.moveAxis === 'x') {
+                plat.movePhase = (plat.movePhase || 0) + 0.02 * (plat.moveSpeed || 1.4);
+                plat.x = plat.baseX + Math.sin(plat.movePhase) * plat.moveRange;
+            } else if (plat.moveAxis === 'y') {
+                plat.movePhase = (plat.movePhase || 0) + 0.02 * (plat.moveSpeed || 1.3);
+                plat.y = plat.baseY + Math.sin(plat.movePhase) * plat.moveRange;
+                if (typeof plat.walkOffset === 'number') {
+                    plat.drawTop = plat.y - plat.walkOffset;
+                }
+            }
+            plat.dx = plat.x - prevX;
+            plat.dy = plat.y - prevY;
+        }
+
+        // Колізія з платформами 4 поверхів (по стежці + перенесення гравця рухомою платформою)
         for (let plat of platforms) {
             if (player.vy >= 0 &&
                 player.x + player.w > plat.x + 6 && player.x < plat.x + plat.w - 6 &&
-                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 16) {
+                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 20) {
+                player.x += (plat.dx || 0);
                 player.y = plat.y - player.h;
                 player.vy = 0;
                 player.jumpsLeft = 2;
