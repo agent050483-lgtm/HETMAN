@@ -692,7 +692,7 @@ const LEVELS = [
         ground: "#1d3557",
         sceneType: "future_1",
         bgKey: "future_bg_1",
-        flyingCar: true
+        flyingCar: true,
         flightDir: -1
     },
     {
@@ -706,7 +706,7 @@ const LEVELS = [
         ground: "#2d6a4f",
         sceneType: "future_2",
         bgKey: "future_bg_2",
-        flyingCar: true
+        flyingCar: true,
         flightDir: -1
     },
     {
@@ -720,7 +720,7 @@ const LEVELS = [
         ground: "#1b4332",
         sceneType: "future_3",
         bgKey: "future_bg_3",
-        flyingCar: true
+        flyingCar: true,
         flightDir: 1
     },
     {
@@ -734,7 +734,7 @@ const LEVELS = [
         ground: "#2d6a4f",
         sceneType: "future_4",
         bgKey: "future_bg_4",
-        flyingCar: true
+        flyingCar: true,
         flightDir: 1
     }
 ];
