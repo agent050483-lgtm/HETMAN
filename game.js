@@ -693,6 +693,7 @@ const LEVELS = [
         sceneType: "future_1",
         bgKey: "future_bg_1",
         flyingCar: true
+        flightDir: -1
     },
     {
         era: 2,
@@ -706,6 +707,7 @@ const LEVELS = [
         sceneType: "future_2",
         bgKey: "future_bg_2",
         flyingCar: true
+        flightDir: -1
     },
     {
         era: 2,
@@ -719,6 +721,7 @@ const LEVELS = [
         sceneType: "future_3",
         bgKey: "future_bg_3",
         flyingCar: true
+        flightDir: 1
     },
     {
         era: 2,
@@ -732,6 +735,7 @@ const LEVELS = [
         sceneType: "future_4",
         bgKey: "future_bg_4",
         flyingCar: true
+        flightDir: 1
     }
 ];
 
@@ -1017,7 +1021,7 @@ const COSSACK_PLAT_CATALOG = [
 ];
 
 // Рівномірне масштабування платформ (1.35x) для просторіших ярусів
-const PLATFORM_SCALE = 1.35;
+const PLATFORM_SCALE = 2.70;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
@@ -1584,10 +1588,11 @@ function update() {
         const boosting = keys.boost || player.boostTimer > 0;
         if (player.boostTimer > 0) player.boostTimer--;
 
-        const baseCruise = boosting ? -12.6 : -6.6;
+        const dir = (player.flightDir === 1) ? 1 : -1;
+        const baseCruise = (boosting ? 12.6 : 6.6) * dir;
         const manualShift = effLeft ? -3.2 : (effRight ? 3.2 : 0);
         player.vx = baseCruise + manualShift;
-        player.facing = -1;
+        player.facing = dir;
 
         player.x += player.vx;
         if (player.x < 0) player.x = 0;
@@ -2490,7 +2495,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     }
 
     // Прапор фінішу рівня (в 3-й епосі польоту вліво — біля 220px)
-    const finishDrawX = (player && player.flyingCar) ? 220 : LEVEL_FINISH_X;
+    const finishDrawX = (player && player.flyingCar) ? ((player.flightDir === 1) ? LEVEL_WIDTH - 260 : 220) : LEVEL_FINISH_X;
     if (sprites.flag && sprites.flag.loaded) {
         ctx.drawImage(sprites.flag, finishDrawX, groundY - 140, 74, 140);
     } else {
@@ -3422,3 +3427,10 @@ function finishMiniGame(claimReward) {
         }
     });
 })();
+
+function dismissRotateWarning() {
+    const el = document.getElementById('rotate-warning');
+    if (el) el.style.display = 'none';
+    try { ensureAudioUnlocked(); } catch (e) {}
+    try { enterFullscreen(); } catch (e) {}
+}

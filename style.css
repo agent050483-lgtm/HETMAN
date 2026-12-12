@@ -617,3 +617,41 @@ button:active {
 .minigame-bw-mode .gadget-hotspot-btn {
     opacity: 1;
 }
+
+
+#rotate-warning {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #0b4ea2 0%, #1d70b8 52%, #ffd700 53%, #e6b800 100%);
+    padding: 16px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+    #rotate-warning { display: flex; }
+}
+.rotate-poster-box {
+    max-width: 460px;
+    width: 100%;
+    border-radius: 18px;
+    border: 3px solid #ffd700;
+    background: rgba(10, 25, 47, 0.92);
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.rotate-continue-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 2px solid #ffd700;
+    background: #1a3c72;
+    color: #fff;
+    cursor: pointer;
+}
