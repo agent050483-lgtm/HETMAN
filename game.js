@@ -2066,6 +2066,7 @@ function drawBackground() {
 }
 
 function draw() {
+    const nowSec = performance.now() / 1000;
     drawBackground();
     const groundY = getGroundY();
 
