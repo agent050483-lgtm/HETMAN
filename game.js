@@ -925,7 +925,7 @@ const MAX_SCALE = 1.48;
 
 // Нижня земля світу (висока сцена, щоб камера рухалася по X і по Y вгору на 4 поверхи)
 function getGroundY() {
-    return Math.max(canvas.height + 420, 1080);
+    return Math.max(canvas.height + 680, 1420);
 }
 
 let player = {};
@@ -1021,72 +1021,72 @@ const COSSACK_PLAT_CATALOG = [
 ];
 
 // Рівномірне масштабування платформ (1.35x) для просторіших ярусів
-const PLATFORM_SCALE = 2.70;
+const PLATFORM_SCALE = 1.12;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
+    const scale = 1.15;
     if (lvl.era !== 0) {
         const rawPlats = [
-            { x: 340,  y: groundY - 165, w: 260, h: 18 },
-            { x: 860,  y: groundY - 165, w: 300, h: 18 },
-            { x: 1520, y: groundY - 165, w: 280, h: 18 },
-            { x: 2150, y: groundY - 165, w: 300, h: 18 },
-            { x: 2780, y: groundY - 165, w: 320, h: 18 },
-            { x: 3360, y: groundY - 165, w: 310, h: 18 },
-            { x: 520,  y: groundY - 330, w: 280, h: 18 },
-            { x: 1280, y: groundY - 330, w: 320, h: 18 },
-            { x: 1980, y: groundY - 330, w: 290, h: 18 },
-            { x: 2620, y: groundY - 330, w: 300, h: 18 },
-            { x: 3220, y: groundY - 330, w: 320, h: 18 },
-            { x: 740,  y: groundY - 495, w: 300, h: 18 },
-            { x: 1780, y: groundY - 495, w: 340, h: 18 },
-            { x: 2420, y: groundY - 495, w: 310, h: 18 },
-            { x: 3040, y: groundY - 495, w: 330, h: 18 },
-            { x: 1060, y: groundY - 660, w: 340, h: 18 },
-            { x: 2280, y: groundY - 660, w: 420, h: 18 },
-            { x: 2920, y: groundY - 660, w: 380, h: 18 }
+            // 1-й поверх (1 стрибок)
+            { x: 320,  y: groundY - 120, w: 280, h: 18 },
+            { x: 920,  y: groundY - 120, w: 300, h: 18 },
+            { x: 1580, y: groundY - 120, w: 290, h: 18 },
+            { x: 2240, y: groundY - 120, w: 310, h: 18 },
+            { x: 2920, y: groundY - 120, w: 320, h: 18 },
+            { x: 3520, y: groundY - 120, w: 280, h: 18 },
+            // 2-й поверх (2 стрибки)
+            { x: 560,  y: groundY - 265, w: 300, h: 18 },
+            { x: 1260, y: groundY - 265, w: 320, h: 18 },
+            { x: 1960, y: groundY - 265, w: 300, h: 18 },
+            { x: 2640, y: groundY - 265, w: 320, h: 18 },
+            { x: 3280, y: groundY - 265, w: 300, h: 18 },
+            // 3-й поверх (канат / підйом)
+            { x: 820,  y: groundY - 475, w: 320, h: 18 },
+            { x: 1680, y: groundY - 475, w: 340, h: 18 },
+            { x: 2480, y: groundY - 475, w: 320, h: 18 },
+            { x: 3120, y: groundY - 475, w: 320, h: 18 },
+            // 4-й поверх (драбина / 3-4 стрибки)
+            { x: 1160, y: groundY - 695, w: 360, h: 18 },
+            { x: 2140, y: groundY - 695, w: 420, h: 18 },
+            { x: 2960, y: groundY - 695, w: 380, h: 18 }
         ];
         return rawPlats.map(p => ({
-            x: p.x,
-            y: p.y,
-            w: Math.round(p.w * PLATFORM_SCALE),
-            h: Math.round(p.h * PLATFORM_SCALE)
+            x: p.x, y: p.y, w: Math.round(p.w * scale), h: p.h
         }));
     }
 
-    // 4 поверхи платформ для 1-ї епохи: 1-й = стрибок, 2-й = подвійний стрибок, 3–4 = канат / драбина + рухомі платформи
     const layout = [
-        // 1-й поверх (відстань 1 стрибка від землі)
-        { specIdx: 4, x: 260,  pathY: groundY - 145, w: 280 },
-        { specIdx: 0, x: 760,  pathY: groundY - 145, w: 350 },
-        { specIdx: 5, x: 1360, pathY: groundY - 145, w: 290 },
-        { specIdx: 1, x: 1920, pathY: groundY - 145, w: 350 },
-        { specIdx: 6, x: 2520, pathY: groundY - 145, w: 290 },
-        { specIdx: 2, x: 3060, pathY: groundY - 145, w: 350 },
-        { specIdx: 7, x: 3600, pathY: groundY - 145, w: 260 },
+        // 1-й поверх (мінімум висота 1 стрибка від землі)
+        { specIdx: 4, x: 260,  pathY: groundY - 120, w: 260 },
+        { specIdx: 0, x: 820,  pathY: groundY - 120, w: 310 },
+        { specIdx: 5, x: 1440, pathY: groundY - 120, w: 260 },
+        { specIdx: 1, x: 2020, pathY: groundY - 120, w: 310 },
+        { specIdx: 6, x: 2640, pathY: groundY - 120, w: 260 },
+        { specIdx: 2, x: 3200, pathY: groundY - 120, w: 310 },
 
-        // 2-й поверх (відстань подвійного стрибка; частина рухається вліво-вправо та вгору-вниз)
-        { specIdx: 6, x: 480,  pathY: groundY - 315, w: 280, moveAxis: 'x', moveRange: 130, moveSpeed: 1.5 },
-        { specIdx: 1, x: 1120, pathY: groundY - 315, w: 330 },
-        { specIdx: 7, x: 1740, pathY: groundY - 315, w: 270, moveAxis: 'y', moveRange: 65,  moveSpeed: 1.3 },
-        { specIdx: 3, x: 2320, pathY: groundY - 315, w: 330, moveAxis: 'x', moveRange: 140, moveSpeed: 1.6 },
-        { specIdx: 0, x: 2960, pathY: groundY - 315, w: 340 },
+        // 2-й поверх (2 стрибки, з рухом вліво-вправо та вгору-вниз)
+        { specIdx: 6, x: 520,  pathY: groundY - 265, w: 250, moveAxis: 'x', moveRange: 95, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1180, pathY: groundY - 265, w: 300 },
+        { specIdx: 7, x: 1800, pathY: groundY - 265, w: 250, moveAxis: 'y', moveRange: 38, moveSpeed: 1.2 },
+        { specIdx: 3, x: 2420, pathY: groundY - 265, w: 300, moveAxis: 'x', moveRange: 90, moveSpeed: 1.4 },
+        { specIdx: 0, x: 3020, pathY: groundY - 265, w: 300 },
 
-        // 3-й поверх (підйом по канату або драбині)
-        { specIdx: 2, x: 640,  pathY: groundY - 485, w: 330 },
-        { specIdx: 5, x: 1440, pathY: groundY - 485, w: 290, moveAxis: 'x', moveRange: 150, moveSpeed: 1.7 },
-        { specIdx: 0, x: 2140, pathY: groundY - 485, w: 350 },
-        { specIdx: 4, x: 2820, pathY: groundY - 485, w: 280, moveAxis: 'y', moveRange: 70,  moveSpeed: 1.4 },
+        // 3-й поверх (канат / драбина)
+        { specIdx: 2, x: 780,  pathY: groundY - 475, w: 300 },
+        { specIdx: 5, x: 1560, pathY: groundY - 475, w: 270 },
+        { specIdx: 0, x: 2260, pathY: groundY - 475, w: 310 },
+        { specIdx: 4, x: 2920, pathY: groundY - 475, w: 260 },
 
-        // 4-й поверх (верхній ярус — по високій драбині або канату)
-        { specIdx: 3, x: 960,  pathY: groundY - 655, w: 360 },
-        { specIdx: 0, x: 1980, pathY: groundY - 655, w: 400 },
-        { specIdx: 1, x: 2760, pathY: groundY - 655, w: 370 }
+        // 4-й поверх (драбина / 3-4 стрибки)
+        { specIdx: 3, x: 1120, pathY: groundY - 695, w: 330 },
+        { specIdx: 0, x: 2060, pathY: groundY - 695, w: 350 },
+        { specIdx: 1, x: 2820, pathY: groundY - 695, w: 330 }
     ];
 
     return layout.map((item, idx) => {
         const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-        const scaledW = Math.round(item.w * PLATFORM_SCALE);
+        const scaledW = Math.round(item.w * scale);
         const drawH = Math.round(scaledW * (sp.natH / sp.natW));
         const walkOffset = Math.round(drawH * sp.walkRatio);
         return {
@@ -1269,27 +1269,27 @@ function initLevel(levelIdx) {
     const isLvl1OnlyBottom = (lvl.era === 0 && levelIdx === 0);
 
     ladders = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
-        { x: 550,  y: groundY - 395, w: 54, h: 395 },
-        { x: 1480, y: groundY - 395, w: 54, h: 240 },
-        { x: 2040, y: groundY - 565, w: 54, h: 410 },
-        { x: 2740, y: groundY - 395, w: 54, h: 395 },
-        { x: 3180, y: groundY - 820, w: 54, h: 425 }
+        { x: 560,  y: groundY - 475, w: 54, h: 475 },
+        { x: 1580, y: groundY - 475, w: 54, h: 355 },
+        { x: 2100, y: groundY - 695, w: 54, h: 575 },
+        { x: 2940, y: groundY - 475, w: 54, h: 475 },
+        { x: 3180, y: groundY - 695, w: 54, h: 430 }
     ] : [
-        { x: 560,  y: groundY - 330, w: 54, h: 330 },
-        { x: 1560, y: groundY - 330, w: 54, h: 165 },
-        { x: 2040, y: groundY - 495, w: 54, h: 330 },
-        { x: 2860, y: groundY - 330, w: 54, h: 330 }
+        { x: 580,  y: groundY - 475, w: 54, h: 475 },
+        { x: 1620, y: groundY - 475, w: 54, h: 355 },
+        { x: 2140, y: groundY - 695, w: 54, h: 430 },
+        { x: 2980, y: groundY - 475, w: 54, h: 475 }
     ]);
 
     ropes = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
-        { x: 930,  y: groundY - 565, h: 410 },
-        { x: 1260, y: groundY - 820, h: 425 },
-        { x: 2480, y: groundY - 820, h: 425 },
-        { x: 3320, y: groundY - 395, h: 395 }
+        { x: 960,  y: groundY - 695, h: 575 },
+        { x: 1280, y: groundY - 695, h: 430 },
+        { x: 2480, y: groundY - 695, h: 430 },
+        { x: 3340, y: groundY - 475, h: 475 }
     ] : [
-        { x: 940,  y: groundY - 495, h: 330 },
-        { x: 1220, y: groundY - 660, h: 330 },
-        { x: 2480, y: groundY - 660, h: 330 }
+        { x: 980,  y: groundY - 695, h: 430 },
+        { x: 1320, y: groundY - 695, h: 430 },
+        { x: 2540, y: groundY - 695, h: 430 }
     ]);
 
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
@@ -1902,7 +1902,7 @@ function update() {
     const viewW = canvas.width / CAMERA_ZOOM;
     const viewH = canvas.height / CAMERA_ZOOM;
     const maxCamX = Math.max(0, LEVEL_WIDTH - viewW);
-    const maxCamY = Math.max(0, (groundY + 52) - viewH);
+    const maxCamY = Math.max(0, (groundY + 80) - viewH);
 
     const camAnchor = player.flyingCar ? 0.68 : 0.35;
     const targetCamX = Math.max(0, Math.min(maxCamX, player.x + player.w / 2 - viewW * camAnchor));
