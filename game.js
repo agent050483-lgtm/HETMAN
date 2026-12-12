@@ -1,24 +1,83 @@
-// ==========================================
-// ГЕТЬМАН — ПЕРЕЗІБРАНА ВЕРСІЯ (3 ЕПОХИ, РУХ ВЛІВО У 3-Й ЕПОСІ, БЕЗ НОЖА ТА ШАБЛІ У 3-Й ЕПОСІ)
-// ==========================================
-
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-function resizeCanvas() {
+function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 }
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+window.addEventListener('resize', resize);
+resize();
 
-const LEVEL_WIDTH = 3600;
-const ERA3_GOAL_DISTANCE = 3000;
-const GRAVITY = 0.62;
-
+// ==========================================
+// СПРАЙТИ (ПРОСТО ЗАМІНИ АБО ДОКИНЬ ЦІ PNG-ФАЙЛИ В КОРІНЬ ПАПКИ З ГРОЮ)
+// ==========================================
 const SPRITE_PATHS = {
     hero: 'hero_sprite.png',
-    hero_era1: 'hero_era1.png',
+    // ОКРЕМІ СПРАЙТИ ГЕРОЯ ПІД КОЖНУ ЕПОХУ (просто закинь відповідний PNG у корінь гри)
+    hero_era0: 'hero_era0.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
+    hero_era1: 'hero_era1.png', // Епоха 2: АТО / Сучасна війна
+    hero_era2: 'hero_era2.png', // Епоха 3: Переможне Майбутнє
+    // Опціональні кадри анімації під кожну епоху (hero_era1_walk_0..5.png, hero_era1_attack_0..5.png, hero_era1_jump_0..5.png)
+    hero_era0_attack_0: 'hero_era0_attack_0.png',
+    hero_era0_attack_1: 'hero_era0_attack_1.png',
+    hero_era0_attack_2: 'hero_era0_attack_2.png',
+    hero_era0_attack_3: 'hero_era0_attack_3.png',
+    hero_era0_attack_4: 'hero_era0_attack_4.png',
+    hero_era0_attack_5: 'hero_era0_attack_5.png',
+    hero_era0_walk_0: 'hero_era0_walk_0.png',
+    hero_era0_walk_1: 'hero_era0_walk_1.png',
+    hero_era0_walk_2: 'hero_era0_walk_2.png',
+    hero_era0_walk_3: 'hero_era0_walk_3.png',
+    hero_era0_walk_4: 'hero_era0_walk_4.png',
+    hero_era0_walk_5: 'hero_era0_walk_5.png',
+    hero_era0_jump_0: 'hero_era0_jump_0.png',
+    hero_era0_jump_1: 'hero_era0_jump_1.png',
+    hero_era0_jump_2: 'hero_era0_jump_2.png',
+    hero_era0_jump_3: 'hero_era0_jump_3.png',
+    hero_era0_jump_4: 'hero_era0_jump_4.png',
+    hero_era0_jump_5: 'hero_era0_jump_5.png',
+    hero_era1_attack_0: 'hero_era1_attack_0.png',
+    hero_era1_attack_1: 'hero_era1_attack_1.png',
+    hero_era1_attack_2: 'hero_era1_attack_2.png',
+    hero_era1_attack_3: 'hero_era1_attack_3.png',
+    hero_era1_attack_4: 'hero_era1_attack_4.png',
+    hero_era1_attack_5: 'hero_era1_attack_5.png',
+    hero_era1_walk_0: 'hero_era1_walk_0.png',
+    hero_era1_walk_1: 'hero_era1_walk_1.png',
+    hero_era1_walk_2: 'hero_era1_walk_2.png',
+    hero_era1_walk_3: 'hero_era1_walk_3.png',
+    hero_era1_walk_4: 'hero_era1_walk_4.png',
+    hero_era1_walk_5: 'hero_era1_walk_5.png',
+    hero_era1_jump_0: 'hero_era1_jump_0.png',
+    hero_era1_jump_1: 'hero_era1_jump_1.png',
+    hero_era1_jump_2: 'hero_era1_jump_2.png',
+    hero_era1_jump_3: 'hero_era1_jump_3.png',
+    hero_era1_jump_4: 'hero_era1_jump_4.png',
+    hero_era1_jump_5: 'hero_era1_jump_5.png',
+    hero_era2_attack_0: 'hero_era2_attack_0.png',
+    hero_era2_attack_1: 'hero_era2_attack_1.png',
+    hero_era2_attack_2: 'hero_era2_attack_2.png',
+    hero_era2_attack_3: 'hero_era2_attack_3.png',
+    hero_era2_attack_4: 'hero_era2_attack_4.png',
+    hero_era2_attack_5: 'hero_era2_attack_5.png',
+    hero_era2_walk_0: 'hero_era2_walk_0.png',
+    hero_era2_walk_1: 'hero_era2_walk_1.png',
+    hero_era2_walk_2: 'hero_era2_walk_2.png',
+    hero_era2_walk_3: 'hero_era2_walk_3.png',
+    hero_era2_walk_4: 'hero_era2_walk_4.png',
+    hero_era2_walk_5: 'hero_era2_walk_5.png',
+    hero_era2_jump_0: 'hero_era2_jump_0.png',
+    hero_era2_jump_1: 'hero_era2_jump_1.png',
+    hero_era2_jump_2: 'hero_era2_jump_2.png',
+    hero_era2_jump_3: 'hero_era2_jump_3.png',
+    hero_era2_jump_4: 'hero_era2_jump_4.png',
+    hero_era2_jump_5: 'hero_era2_jump_5.png',
+    hero_attack_0: 'hero_attack_0.png',
+    hero_attack_1: 'hero_attack_1.png',
+    hero_attack_2: 'hero_attack_2.png',
+    hero_attack_3: 'hero_attack_3.png',
+    hero_attack_4: 'hero_attack_4.png',
+    hero_attack_5: 'hero_attack_5.png',
     hero_walk_0: 'hero_walk_0.png',
     hero_walk_1: 'hero_walk_1.png',
     hero_walk_2: 'hero_walk_2.png',
@@ -31,75 +90,93 @@ const SPRITE_PATHS = {
     hero_jump_3: 'hero_jump_3.png',
     hero_jump_4: 'hero_jump_4.png',
     hero_jump_5: 'hero_jump_5.png',
-    hero_attack_0: 'hero_attack_0.png',
-    hero_attack_1: 'hero_attack_1.png',
-    hero_attack_2: 'hero_attack_2.png',
-    hero_attack_3: 'hero_attack_3.png',
-    hero_attack_4: 'hero_attack_4.png',
-    hero_attack_5: 'hero_attack_5.png',
-    hero_era1_attack_0: 'hero_era1_attack_0.png',
-    hero_era1_attack_1: 'hero_era1_attack_1.png',
-    hero_era1_attack_2: 'hero_era1_attack_2.png',
-    hero_era1_attack_3: 'hero_era1_attack_3.png',
-    hero_era1_attack_4: 'hero_era1_attack_4.png',
-    hero_era1_attack_5: 'hero_era1_attack_5.png',
-    enemy_b1_1: 'enemy_b1_1.png',
-    enemy_b1_2: 'enemy_b1_2.png',
-    enemy_b1_3: 'enemy_b1_3.png',
-    enemy_b1_4: 'enemy_b1_4.png',
-    enemy_b1_5: 'enemy_b1_5.png',
-    enemy_b1_6: 'enemy_b1_6.png',
-    enemy_b2_7: 'enemy_b2_7.png',
-    enemy_b2_8: 'enemy_b2_8.png',
-    enemy_b2_9: 'enemy_b2_9.png',
-    enemy_b2_10: 'enemy_b2_10.png',
-    enemy_b2_11: 'enemy_b2_11.png',
-    enemy_b2_12: 'enemy_b2_12.png',
-    russian_shooter: 'russian_shooter.png',
-    modern_enemy: 'modern_enemy.png',
-    future_enemy: 'future_enemy.png',
-    flying_car: 'flying_car.png',
-    bg_sich: 'zaporozhska_sich_bg.jpg',
-    bg_village: 'ukraine_village_bg.jpg',
+    bg_village: 'ukraine_village_bg.jpg', // Запасне фото, якщо відео ще не завантажилось
     bg_bridge: 'crimean_bridge_bg.jpg',
+    moskva_stamp: 'moskva_stamp.png',
+    ladder: 'ladder_sprite.png',
+    rope: 'rope_sprite.png',
+    grass_parallax: 'grass_parallax.png',
+    bg_sich: 'zaporozhska_sich_bg.jpg', // Запасне фото, якщо відео Запорозької Січі ще не завантажилось
     khmelnychchyna_bg: 'khmelnychchyna_bg_6.jpg',
+    flying_car: 'flying_car.png',
     future_bg_1: 'future_bg_1.jpg',
     future_bg_2: 'future_bg_2.jpg',
     future_bg_3: 'future_bg_3.jpg',
     future_bg_4: 'future_bg_4.jpg',
-    moskva_stamp: 'moskva_stamp.png',
-    grass_parallax: 'grass_parallax.png',
-    cossack_plat_isl_1: 'cossack_plat_isl_1.png',
-    cossack_plat_isl_2: 'cossack_plat_isl_2.png',
-    cossack_plat_isl_3: 'cossack_plat_isl_3.png',
-    cossack_plat_isl_4: 'cossack_plat_isl_4.png',
     cossack_plat_wide_1: 'cossack_plat_wide_1.png',
     cossack_plat_wide_2: 'cossack_plat_wide_2.png',
     cossack_plat_wide_3: 'cossack_plat_wide_3.png',
     cossack_plat_wide_4: 'cossack_plat_wide_4.png',
-    ladder: 'ladder_sprite.png',
-    rope: 'rope_sprite.png',
-    crate: 'crate_sprite.png',
+    cossack_plat_isl_1: 'cossack_plat_isl_1.png',
+    cossack_plat_isl_2: 'cossack_plat_isl_2.png',
+    cossack_plat_isl_3: 'cossack_plat_isl_3.png',
+    cossack_plat_isl_4: 'cossack_plat_isl_4.png',
+
+    // Запасні базові спрайти епох
+    enemy_era0: 'russian_shooter.png',
+    enemy_era1: 'modern_enemy.png',
+    enemy_era2: 'future_enemy.png',
+
+    // 6 ОКРЕМИХ ВОРОГІВ ДЛЯ БЛОКУ 1 (Козацька доба)
+    enemy_b1_1: 'enemy_b1_1.png', // Яничар-мечник
+    enemy_b1_2: 'enemy_b1_2.png', // Яничар-стрілець
+    enemy_b1_3: 'enemy_b1_3.png', // Ординець-нападник
+    enemy_b1_4: 'enemy_b1_4.png', // Крилатий гусар
+    enemy_b1_5: 'enemy_b1_5.png', // Рейтар-пікінер
+    enemy_b1_6: 'enemy_b1_6.png', // Стрілець-бердишник
+    enemy_b1_6_walk_0: 'russian_shooter_walk_0.png',
+    enemy_b1_6_walk_1: 'russian_shooter_walk_1.png',
+    enemy_b1_6_walk_2: 'russian_shooter_walk_2.png',
+    enemy_b1_6_walk_3: 'russian_shooter_walk_3.png',
+    enemy_b1_6_attack_0: 'russian_shooter_attack_0.png',
+    enemy_b1_6_attack_1: 'russian_shooter_attack_1.png',
+    enemy_b1_6_attack_2: 'russian_shooter_attack_2.png',
+    enemy_b1_6_attack_3: 'russian_shooter_attack_3.png',
+    enemy_b1_6_attack_4: 'russian_shooter_attack_4.png',
+    enemy_b1_6_attack_5: 'russian_shooter_attack_5.png',
+
+    // 6 ОКРЕМИХ ВОРОГІВ ДЛЯ БЛОКУ 2 (Сучасність та Війна)
+    enemy_b2_1: 'enemy_b2_1.png', // Окупант-автоматник
+    enemy_b2_2: 'enemy_b2_2.png', // Штурмовик-найманець
+    enemy_b2_3: 'enemy_b2_3.png', // Ворожий FPV-дрон
+    enemy_b2_4: 'enemy_b2_4.png', // Десантник РФ
+    enemy_b2_5: 'enemy_b2_5.png', // Тікток-бойовик
+    enemy_b2_6: 'enemy_b2_6.png', // Оператор ПТРК
+    enemy_b2_7: 'enemy_b2_7.png', // Мутант-автоматник
+    enemy_b2_8: 'enemy_b2_8.png', // Мутант-кулеметник
+    enemy_b2_9: 'enemy_b2_9.png', // Мутант-снайпер
+    enemy_b2_10: 'enemy_b2_10.png', // Мутант-щитовик
+    enemy_b2_11: 'enemy_b2_11.png', // Мутант-гранатометник
+    enemy_b2_12: 'enemy_b2_12.png', // Десантник у береті
+
+    // 6 ОКРЕМИХ ВОРОГІВ ДЛЯ БЛОКУ 3 (Чорнобаївка та Майбутнє)
+    enemy_b3_1: 'enemy_b3_1.png', // Гелікоптер Чорнобаївки
+    enemy_b3_2: 'enemy_b3_2.png', // Дрон-перехоплювач
+    enemy_b3_3: 'enemy_b3_3.png', // Кібер-окупант
+    enemy_b3_4: 'enemy_b3_4.png', // Бойовий робот-крокун
+    enemy_b3_5: 'enemy_b3_5.png', // Орбітальний дрон
+    enemy_b3_6: 'enemy_b3_6.png', // Важкий штурмовий бот
+
     barrel: 'barrel_sprite.png',
-    heart: 'heart_sprite.png',
+    crate: 'crate_sprite.png',
     vodka: 'vodka_sprite.png',
+    pistol: 'pistol_sprite.png',
+    heart: 'heart_sprite.png',
     knife: 'knife_sprite.png',
     saber: 'saber_sprite.png',
     flag: 'flag_sprite.png'
 };
 
 const sprites = {};
-for (const key in SPRITE_PATHS) {
+for (let key in SPRITE_PATHS) {
     const img = new Image();
     img.src = SPRITE_PATHS[key];
     img.loaded = false;
-    img.onload = () => {
-        img.loaded = true;
-        if (typeof renderLevelsGrid === 'function') renderLevelsGrid();
-    };
+    img.onload = () => { img.loaded = true; if (typeof renderLevelsGrid === 'function') renderLevelsGrid(); };
     sprites[key] = img;
 }
 
+// Зациклене відео заднього фону (ukraine_village_bg.mp4) замість статичного фото
 const bgVillageVideo = document.createElement('video');
 bgVillageVideo.src = 'ukraine_village_bg.mp4';
 bgVillageVideo.loop = true;
@@ -110,9 +187,22 @@ bgVillageVideo.setAttribute('playsinline', '');
 bgVillageVideo.setAttribute('muted', '');
 bgVillageVideo.preload = 'auto';
 bgVillageVideo.ready = false;
-bgVillageVideo.addEventListener('loadeddata', () => { bgVillageVideo.ready = true; bgVillageVideo.play().catch(() => {}); });
-bgVillageVideo.addEventListener('canplay', () => { bgVillageVideo.ready = true; if (bgVillageVideo.paused) bgVillageVideo.play().catch(() => {}); });
 
+bgVillageVideo.addEventListener('loadeddata', () => {
+    bgVillageVideo.ready = true;
+    bgVillageVideo.play().catch(() => {});
+});
+bgVillageVideo.addEventListener('canplay', () => {
+    bgVillageVideo.ready = true;
+    if (bgVillageVideo.paused) bgVillageVideo.play().catch(() => {});
+});
+// Гарантоване зациклення на випадок, якщо браузер ігнорує loop
+bgVillageVideo.addEventListener('ended', () => {
+    bgVillageVideo.currentTime = 0;
+    bgVillageVideo.play().catch(() => {});
+});
+
+// Зациклене відео заднього фону Запорозької Січі (zaporozhska_sich_bg.mp4)
 const bgSichVideo = document.createElement('video');
 bgSichVideo.src = 'zaporozhska_sich_bg.mp4';
 bgSichVideo.loop = true;
@@ -123,8 +213,19 @@ bgSichVideo.setAttribute('playsinline', '');
 bgSichVideo.setAttribute('muted', '');
 bgSichVideo.preload = 'auto';
 bgSichVideo.ready = false;
-bgSichVideo.addEventListener('loadeddata', () => { bgSichVideo.ready = true; bgSichVideo.play().catch(() => {}); });
-bgSichVideo.addEventListener('canplay', () => { bgSichVideo.ready = true; if (bgSichVideo.paused) bgSichVideo.play().catch(() => {}); });
+
+bgSichVideo.addEventListener('loadeddata', () => {
+    bgSichVideo.ready = true;
+    bgSichVideo.play().catch(() => {});
+});
+bgSichVideo.addEventListener('canplay', () => {
+    bgSichVideo.ready = true;
+    if (bgSichVideo.paused) bgSichVideo.play().catch(() => {});
+});
+bgSichVideo.addEventListener('ended', () => {
+    bgSichVideo.currentTime = 0;
+    bgSichVideo.play().catch(() => {});
+});
 
 const bgBridgeVideo = document.createElement('video');
 bgBridgeVideo.src = 'crimean_bridge_bg.mp4';
@@ -136,15 +237,35 @@ bgBridgeVideo.setAttribute('playsinline', '');
 bgBridgeVideo.setAttribute('muted', '');
 bgBridgeVideo.preload = 'auto';
 bgBridgeVideo.ready = false;
-bgBridgeVideo.addEventListener('loadeddata', () => { bgBridgeVideo.ready = true; bgBridgeVideo.play().catch(() => {}); });
-bgBridgeVideo.addEventListener('canplay', () => { bgBridgeVideo.ready = true; if (bgBridgeVideo.paused) bgBridgeVideo.play().catch(() => {}); });
+
+bgBridgeVideo.addEventListener('loadeddata', () => {
+    bgBridgeVideo.ready = true;
+    bgBridgeVideo.play().catch(() => {});
+});
+bgBridgeVideo.addEventListener('canplay', () => {
+    bgBridgeVideo.ready = true;
+    if (bgBridgeVideo.paused) bgBridgeVideo.play().catch(() => {});
+});
+bgBridgeVideo.addEventListener('ended', () => {
+    bgBridgeVideo.currentTime = 0;
+    bgBridgeVideo.play().catch(() => {});
+});
 
 function ensureBgVideosPlaying() {
-    [bgVillageVideo, bgSichVideo, bgBridgeVideo].forEach(v => {
-        if (v && v.paused && v.readyState >= 2) v.play().catch(() => {});
-    });
+    if (bgVillageVideo && bgVillageVideo.paused && bgVillageVideo.readyState >= 2) {
+        bgVillageVideo.play().catch(() => {});
+    }
+    if (bgSichVideo && bgSichVideo.paused && bgSichVideo.readyState >= 2) {
+        bgSichVideo.play().catch(() => {});
+    }
+    if (bgBridgeVideo && bgBridgeVideo.paused && bgBridgeVideo.readyState >= 2) {
+        bgBridgeVideo.play().catch(() => {});
+    }
 }
 
+// ==========================================
+// ЗВУКИ ТА МЕЛОДІЇ ПІД КОЖНУ ЕПОХУ (ВИПРАВЛЕНО ШЛЯХИ + WEB AUDIO FALLBACK)
+// ==========================================
 const SFX_PATHS = {
     saber: 'saber.wav',
     pistol: 'pistol.wav',
@@ -157,6 +278,10 @@ const SFX_PATHS = {
     vodka: 'vodka.wav'
 };
 
+const LEVEL_BGM = {
+    0: 'bgm_lvl1_cossack_sich.mp3'
+};
+
 const ERA_BGM = {
     0: 'bgm_lvl1_cossack_sich.mp3',
     1: 'bgm_modern.wav',
@@ -167,13 +292,14 @@ const sfxPool = {};
 for (const key in SFX_PATHS) {
     const audio = new Audio(SFX_PATHS[key]);
     audio.preload = 'auto';
-    audio.volume = 0.75;
+    audio.volume = 0.78;
     sfxPool[key] = audio;
 }
 
 let isMuted = false;
 let bgmAudio = null;
 let currentBgmSrc = '';
+let currentEraForAudio = 0;
 let audioUnlocked = false;
 let audioCtx = null;
 
@@ -193,6 +319,9 @@ function ensureAudioUnlocked() {
     }
 }
 
+window.addEventListener('pointerdown', ensureAudioUnlocked, { passive: true });
+window.addEventListener('keydown', ensureAudioUnlocked, { passive: true });
+
 function playSynthFallback(key) {
     if (isMuted || !audioCtx) return;
     try {
@@ -200,10 +329,10 @@ function playSynthFallback(key) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = key === 'pistol' ? 'sawtooth' : 'triangle';
-        const freqs = { saber: 420, pistol: 160, knife: 760, crate_break: 190, pickup: 620, jump: 320, enemy_hit: 130, defeat: 165, vodka: 480 };
+        const freqs = { saber: 420, pistol: 150, knife: 760, crate_break: 190, pickup: 620, jump: 320, enemy_hit: 130, defeat: 165, vodka: 480 };
         osc.frequency.setValueAtTime(freqs[key] || 300, now);
         osc.frequency.exponentialRampToValueAtTime(80, now + 0.16);
-        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -214,7 +343,7 @@ function playSynthFallback(key) {
 
 function playSfx(key) {
     if (isMuted) return;
-    try { ensureAudioUnlocked(); } catch (e) {}
+    ensureAudioUnlocked();
     const base = sfxPool[key];
     if (!base) {
         playSynthFallback(key);
@@ -225,19 +354,18 @@ function playSfx(key) {
     shot.play().catch(() => playSynthFallback(key));
 }
 
-function playEraMusic(eraIdx) {
-    const src = ERA_BGM[eraIdx] || ERA_BGM[0];
+function playEraMusic(eraIdx, levelIdx = currentLevelIdx) {
+    currentEraForAudio = eraIdx;
+    const src = (LEVEL_BGM && LEVEL_BGM[levelIdx]) || ERA_BGM[eraIdx] || ERA_BGM[0];
     if (bgmAudio && currentBgmSrc === src) {
         if (!isMuted && bgmAudio.paused) bgmAudio.play().catch(() => {});
         return;
     }
-    if (bgmAudio) {
-        try { bgmAudio.pause(); } catch (e) {}
-    }
+    stopBgm();
     currentBgmSrc = src;
     bgmAudio = new Audio(src);
     bgmAudio.loop = true;
-    bgmAudio.volume = 0.42;
+    bgmAudio.volume = 0.38;
     if (!isMuted) {
         bgmAudio.play().catch(() => {});
     }
@@ -245,50 +373,194 @@ function playEraMusic(eraIdx) {
 
 function stopBgm() {
     if (bgmAudio) {
-        try { bgmAudio.pause(); } catch (e) {}
+        bgmAudio.pause();
+        bgmAudio.currentTime = 0;
+        bgmAudio = null;
+        currentBgmSrc = '';
     }
 }
 
 function toggleMute() {
+    ensureAudioUnlocked();
     isMuted = !isMuted;
-    const muteBtn = document.getElementById('btn-mute');
-    if (muteBtn) muteBtn.innerText = isMuted ? '🔇' : '🔊';
+    const btn = document.getElementById('btn-mute');
+    if (btn) btn.innerText = isMuted ? '🔇' : '🔊';
     if (isMuted) {
-        stopBgm();
-    } else if (bgmAudio) {
-        bgmAudio.play().catch(() => {});
+        if (bgmAudio) bgmAudio.pause();
+    } else {
+        if (bgmAudio) bgmAudio.play().catch(() => {});
+        else playEraMusic(currentEraForAudio);
     }
 }
 
+// ==========================================
+// КАТАЛОГ ВОРОГІВ ІЗ ІСТОРИЧНОЮ ДОВІДКОЮ (З'ЯВЛЯЄТЬСЯ 1 РАЗ ПРИ ПЕРШОМУ ЗНИЩЕННІ)
+// ==========================================
 const ERA_ENEMY_TYPES = {
     0: [
-        { label: 'Яничар османський', country: 'Османська імперія', weapon: 'Мушкет та ятаган', lore: 'Найманці та регулярна піхота Османської імперії у походах проти Запорозької Січі та Гетьманщини.', hp: 2, vx: 1.5 },
-        { label: 'Кримський вершник', country: 'Кримське ханство', weapon: 'Лук, шабля та аркан', lore: 'Рухливі степові загони, з якими козацькі полки вели запеклі бої у Дикому полі.', hp: 2, vx: 1.8 },
-        { label: 'Стрілець московський', country: 'Московське царство', weapon: 'Бердиш та пищаль', lore: 'Служилі люди московського війська, що виступали проти козацької автономії та союзників України.', hp: 2, vx: 1.4 }
+        {
+            spriteKey: 'enemy_b1_2', fallbackKey: 'enemy_era0', label: 'Яничар-стрілець', hp: 2, vx: -1.6, flying: false,
+            country: 'Османська імперія',
+            weapon: 'Фітільний мушкет, ятаган та кинджал',
+            lore: 'Елітна регулярна піхота Османської імперії. Яничари славилися влучною стрільбою з довгих рушниць та запеклим ближнім боєм.'
+        },
+        {
+            spriteKey: 'enemy_b1_3', fallbackKey: 'enemy_era0', label: 'Ординець-нападник', hp: 2, vx: 2.2, flying: false,
+            country: 'Кримське ханство / Ногайська орда',
+            weapon: 'Складений лук, крива шабля та круглий щит',
+            lore: 'Швидкий степовий воїн у ламелярному обладунку. Здійснював раптові набіги на українські землі та бився верхи і пішки.'
+        },
+        {
+            spriteKey: 'enemy_b1_4', fallbackKey: 'enemy_era0', label: 'Крилатий гусар', hp: 3, vx: -2.0, flying: false,
+            country: 'Річ Посполита',
+            weapon: 'Довга піка-копія, шабля та кончар',
+            lore: 'Важка ударна кавалерія Речі Посполитої в латах із характерними крилами за спиною, що створювали грізний шум під час атаки.'
+        },
+        {
+            spriteKey: 'enemy_b1_5', fallbackKey: 'enemy_era0', label: 'Рейтар-пікінер', hp: 3, vx: 1.7, flying: false,
+            country: 'Річ Посполита / Європейські найманці',
+            weapon: 'Спис-піка, палаш та колісцевий пістоль',
+            lore: 'Закований у сталеву кірасу та шолом-шишак найманий воїн, який тримав щільний стрій проти козацьких атак.'
+        },
+        {
+            spriteKey: 'enemy_b1_6', fallbackKey: 'enemy_era0', label: 'Стрілець-бердишник', hp: 4, vx: -2.1, flying: false,
+            country: 'Московське царство',
+            weapon: 'Важкий бердиш (бойова сокира) та пищаль',
+            lore: 'Служилий піхотинець Московського царства. Використовував довгий бердиш як для рубаючих ударів, так і як підставку для стрільби з пищалі.'
+        },
+        {
+            spriteKey: 'enemy_b1_1', fallbackKey: 'enemy_era0', label: 'Яничар-ветеран', hp: 3, vx: 1.9, flying: false,
+            country: 'Османська імперія',
+            weapon: 'Кремнієва рушниця та бойовий ятаган',
+            lore: 'Загартований у походах воїн султанської гвардії, озброєний важкою рушницею з порохівницею на поясі.'
+        }
     ],
     1: [
-        { label: 'Окупант-штурмовик', country: 'РФ', weapon: 'Автомат та гранати', lore: 'Ворожа піхота, яку зупиняють та відкидають Сили оборони України на сході й півдні.', hp: 3, vx: 1.8 },
-        { label: 'Корабельний розрахунок «Москви»', country: 'Чорноморський флот РФ', weapon: 'ЗРК та корабельна артилерія', lore: 'Флагман Чорноморського флоту РФ, уражений українськими ракетами «Нептун» у квітні 2022 року.', hp: 3, vx: 1.5 },
-        { label: 'Десант під Чорнобаївкою', country: 'ЗС РФ', weapon: 'Бронетехніка та штурмова зброя', lore: 'Спроби окупантів закріпитися на Херсонщині, що багаторазово зривалися точними ударами ЗСУ.', hp: 3, vx: 1.9 }
+        {
+            spriteKey: 'enemy_b2_1', fallbackKey: 'enemy_era1', label: 'Окупант-автоматник', hp: 2, vx: 1.8, flying: false,
+            country: 'Російська Федерація (ЗС РФ)',
+            weapon: 'Автомат АК-74 / АК-12 та гранати',
+            lore: 'Піхотинець окупаційних військ РФ, що вторглися на суверенну територію України.'
+        },
+        {
+            spriteKey: 'enemy_b2_2', fallbackKey: 'enemy_era1', label: 'Штурмовик-найманець', hp: 3, vx: -2.1, flying: false,
+            country: 'Російська Федерація (ПВК)',
+            weapon: 'Штурмова гвинтівка та бронежилет',
+            lore: 'Найманець російських штурмових підрозділів, який намагається прорвати українську оборону.'
+        },
+        {
+            spriteKey: 'enemy_b2_3', fallbackKey: 'enemy_era1', label: 'Ворожий FPV-дрон', hp: 2, vx: 2.6, flying: true,
+            country: 'Російська Федерація',
+            weapon: 'Кумулятивний боєприпас на дроні-камікадзе',
+            lore: 'Ударний безпілотник ворога, який атакує з повітря та потребує швидкої реакції.'
+        },
+        {
+            spriteKey: 'enemy_b2_4', fallbackKey: 'enemy_era1', label: 'Десантник РФ', hp: 3, vx: -1.9, flying: false,
+            country: 'Російська Федерація (ПДВ)',
+            weapon: 'Автомат АКС-74 та підствольний гранатомет',
+            lore: 'Вояк російських повітряно-десантних військ, розгромлених українськими силами під Гостомелем та на півдні.'
+        },
+        {
+            spriteKey: 'enemy_b2_5', fallbackKey: 'enemy_era1', label: 'Гелікоптер Чорнобаївки', hp: 3, vx: 2.2, flying: true,
+            country: 'Російська Федерація (ВКС РФ)',
+            weapon: 'Некеровані ракети та авіаційна гармата',
+            lore: 'Ударний гелікоптер окупантів, що став мішенню легендарної серії розгромів на аеродромі Чорнобаївка.'
+        },
+        {
+            spriteKey: 'enemy_b2_6', fallbackKey: 'enemy_era1', label: 'Оператор ПТРК', hp: 4, vx: -1.7, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Протитанковий ракетний комплекс «Корнет»',
+            lore: 'Розрахунок протитанкової зброї ворога, що прикриває позиції окупантів на висотах.'
+        },
+        {
+            spriteKey: 'enemy_b2_7', fallbackKey: 'enemy_era1', label: 'Мутант-автоматник', hp: 3, vx: 2.0, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Автомат АК-74',
+            lore: 'Агресивний мутант-піхотинець у касці з позначкою «Z», що суне вперед.'
+        },
+        {
+            spriteKey: 'enemy_b2_8', fallbackKey: 'enemy_era1', label: 'Мутант-кулеметник', hp: 4, vx: -1.7, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Кулемет ПКМ зі стрічковим живленням',
+            lore: 'Важкий мутант із кулеметною стрічкою, який тримає позицію щільним вогнем.'
+        },
+        {
+            spriteKey: 'enemy_b2_9', fallbackKey: 'enemy_era1', label: 'Мутант-снайпер', hp: 2, vx: 1.5, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Снайперська гвинтівка з оптичним прицілом',
+            lore: 'Замаскований у маскхалаті мутант-стрілець, небезпечний на дистанції.'
+        },
+        {
+            spriteKey: 'enemy_b2_10', fallbackKey: 'enemy_era1', label: 'Мутант-щитовик', hp: 5, vx: -1.4, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Штурмовий щит та кийок',
+            lore: 'Броньований мутант зі щитом, який намагається прорвати оборону.'
+        },
+        {
+            spriteKey: 'enemy_b2_11', fallbackKey: 'enemy_era1', label: 'Мутант-гранатометник', hp: 3, vx: 1.8, flying: false,
+            country: 'Російська Федерація',
+            weapon: 'Ручний протитанковий гранатомет (РПГ)',
+            lore: 'Мутант із гранатометом на плечі, що завдає потужних ударів.'
+        },
+        {
+            spriteKey: 'enemy_b2_12', fallbackKey: 'enemy_era1', label: 'Десантник у береті', hp: 3, vx: -1.9, flying: false,
+            country: 'Російська Федерація (ПДВ)',
+            weapon: 'Автомат та скляна пляшка',
+            lore: 'Десантник у блакитному береті й тільняшці з автоматом та пляшкою.'
+        }
     ],
     2: [
-        { label: 'Автономний дрон-перехоплювач', country: 'Кібер-загроза майбутнього', weapon: 'Імпульсні розряди', lore: 'Повітряний дрон-перехоплювач, який патрулює небо мегаполісу. У 3-й епосі діє лише пістоль, а екран рухається вліво!', hp: 2, vx: 2.3 },
-        { label: 'Неоновий розвідник-зонд', country: 'Техно-супротивник', weapon: 'Енергетичний промінь', lore: 'Високотехнологічний розвідувальний апарат у небі над Дніпром.', hp: 2, vx: 2.5 }
+        {
+            spriteKey: 'enemy_b3_1', fallbackKey: 'enemy_era2', label: 'Бойовий дрон-порушник', hp: 2, vx: 2.2, flying: true,
+            country: 'Безпілотна система повітряного простору',
+            weapon: 'Імпульсний випромінювач',
+            lore: 'Автономний дрон-порушник, якого перехоплює українська повітряна варта майбутнього.'
+        },
+        {
+            spriteKey: 'enemy_b3_2', fallbackKey: 'enemy_era2', label: 'Дрон-перехоплювач', hp: 2, vx: -2.5, flying: true,
+            country: 'Повітряний флот супротивника',
+            weapon: 'Плазмовий розрядник',
+            lore: 'Швидкісний повітряний перехоплювач, що патрулює висотні коридори.'
+        },
+        {
+            spriteKey: 'enemy_b3_3', fallbackKey: 'enemy_era2', label: 'Кібер-диверсант', hp: 3, vx: 2.0, flying: false,
+            country: 'Ворожий кібер-корпус',
+            weapon: 'Електромагнітний карабін',
+            lore: 'Броньований диверсант у екзоскелеті, що намагається проникнути на оборонні платформи.'
+        },
+        {
+            spriteKey: 'enemy_b3_4', fallbackKey: 'enemy_era2', label: 'Робот-крокун', hp: 4, vx: -1.8, flying: false,
+            country: 'Автоматизований бойовий комплекс',
+            weapon: 'Спарені лазерні турелі',
+            lore: 'Важка крокуюча машина з посиленою бронею на верхніх ярусах.'
+        },
+        {
+            spriteKey: 'enemy_b3_5', fallbackKey: 'enemy_era2', label: 'Орбітальний зонд', hp: 3, vx: 2.4, flying: true,
+            country: 'Орбитальна розвідка ворога',
+            weapon: 'Іонний промінь',
+            lore: 'Висотний розвідувально-ударний апарат, що маневрує над хмарами.'
+        },
+        {
+            spriteKey: 'enemy_b3_6', fallbackKey: 'enemy_era2', label: 'Штурмовий бот', hp: 4, vx: -2.1, flying: false,
+            country: 'Механізований загін',
+            weapon: 'Імпульсна гармата та енергощит',
+            lore: 'Важкий бойовий андроїд, який охороняє підступи до фінішного маяка.'
+        }
     ]
 };
 
 const LEVELS = [
+    // ================= БЛОК 1 (Рівні 1–4: Козацька доба) =================
     {
         era: 0,
         shortTitle: "1. ЗАПОРОЗЬКА СІЧ (1556)",
-        desc: "Козацька твердиня на Дніпрі, пороги та перші походи.",
+        desc: "Мала Хортиця, укріплення Байди та козацькі укріплення.",
         name: "РІВЕНЬ 1: ЗАПОРОЗЬКА СІЧ (1556)",
-        historyTitle: "1556 РІК — ЗАСНУВАННЯ ЗАПОРОЗЬКОЇ СІЧІ",
-        historyText: "За дніпровськими порогами народжується козацьке лицарство. Пройди шлях до козацького прапора!",
-        sky: ["#3b6998", "#a8dadc"],
-        ground: "#4e6b2b",
+        historyTitle: "1556 РІК — ЗАСНУВАННЯ СІЧІ НА МАЛІЙ ХОРТИЦІ",
+        historyText: "Козацькі укріплення стають форпостом свободи. Підіймайся вгору по драбинах і канатах, розбивай ящики та стережися пляшки горілки!",
+        sky: ["#1e3c72", "#2a5298"],
+        ground: "#3b5e2b",
         sceneType: "cossack_sich",
-        bgKey: "bg_sich",
         flyingCar: false
     },
     {
@@ -297,7 +569,7 @@ const LEVELS = [
         desc: "Визвольна війна Б. Хмельницького та козацькі походи.",
         name: "РІВЕНЬ 2: ХМЕЛЬНИЧЧИНА (1648)",
         historyTitle: "1648 РІК — ВИЗВОЛЬНА ВІЙНА ПІД ПРОВОДОМ Б. ХМЕЛЬНИЦЬКОГО",
-        historyText: "Підіймаються козацькі полки. Збирай ножі та пістолі та просувайся до перемоги.",
+        historyText: "Підіймаються козацькі полки. Збирай ножі та пістолі, проходь багатоповерхові платформи й веди наступ.",
         sky: ["#ff7e5f", "#feb47b"],
         ground: "#4a5d23",
         sceneType: "cossack_steppe",
@@ -310,7 +582,7 @@ const LEVELS = [
         desc: "Козацьке бароко, собори та боротьба за державність.",
         name: "РІВЕНЬ 3: ДОБА ГЕТЬМАНА МАЗЕПИ (1709)",
         historyTitle: "1709 РІК — ДОБА МАЗЕПИ ТА КОЗАЦЬКОГО БАРОКО",
-        historyText: "Час розквіту культури й боротьби за незалежність Гетьманщини. Тримай стрій!",
+        historyText: "Час розквіту культури й боротьби за незалежність Гетьманщини. Підіймайся драбинами й канатами та тримай стрій.",
         sky: ["#2c3e50", "#4ca1af"],
         ground: "#5c4033",
         sceneType: "cossack_baroque",
@@ -322,19 +594,21 @@ const LEVELS = [
         desc: "Ліси Холодного Яру та визвольна боротьба УНР.",
         name: "РІВЕНЬ 4: ХОЛОДНИЙ ЯР ТА УНР (1918)",
         historyTitle: "1918 РІК — ХОЛОДНИЙ ЯР ТА УКРАЇНСЬКА НАРОДНА РЕСПУБЛІКА",
-        historyText: "Повстанські загони Холодного Яру боронять волю України. Пробийся до синьо-жовтого стяга!",
+        historyText: "Повстанські загони Холодного Яру боронять волю України. Пробийся крізь усі яруси до синьо-жовтого стяга!",
         sky: ["#232526", "#414345"],
         ground: "#2e3b27",
         sceneType: "cossack_kholodnyi",
         flyingCar: false
     },
+
+    // ================= БЛОК 2 (Рівні 5–8: Сучасність та Повномасштабна війна) =================
     {
         era: 1,
         shortTitle: "5. АТО ТА ООС (2014–2021)",
         desc: "Початок спротиву, блокпости та стійкість українських воїнів.",
         name: "РІВЕНЬ 5: АТО / ООС — СХІДНИЙ РУБІЖ",
         historyTitle: "АТО ТА ООС — ПЕРШІ РОКИ НЕЗЛАМНОСТІ",
-        historyText: "Українські захисники тримають оборону проти окупантів. Рухайся вперед і долай перешкоди.",
+        historyText: "Українські захисники тримають оборону проти окупантів на всіх висотах. Рухайся вперед і долай перешкоди.",
         sky: ["#37474f", "#78909c"],
         ground: "#4e5938",
         sceneType: "modern_ato",
@@ -346,7 +620,7 @@ const LEVELS = [
         desc: "Оборона міст, контрнаступи ЗСУ та затоплення крейсера «Москва».",
         name: "РІВЕНЬ 6: ПОВНОМАСШТАБНА ВІЙНА — БИТВА ЗА ВОЛЮ",
         historyTitle: "ПОВНОМАСШТАБНА ВІЙНА ТА ЗНИЩЕННЯ КРЕЙСЕРА «МОСКВА»",
-        historyText: "Від оборони столиці й півдня до звільнення українських міст. Ракетний крейсер «Москва» затонув 14 квітня 2022 року після удару ракетами «Нептун».",
+        historyText: "Від оборони столиці й півдня до звільнення українських міст від окупантів. Ракетний крейсер «Москва» затонув 14 квітня 2022 року внаслідок удару двома ракетами «Нептун» берегового ракетного комплексу РК-360МЦ «Нептун» ВМС України, коли крейсер перебував у районі острова Зміїний.",
         sky: ["#263238", "#546e7a"],
         ground: "#3e4732",
         sceneType: "modern_war",
@@ -356,10 +630,10 @@ const LEVELS = [
     {
         era: 1,
         shortTitle: "7. ЛЕГЕНДАРНА ЧОРНОБАЇВКА (26:0)",
-        desc: "Незламний рубіж на Херсонщині — розгром окупантів!",
+        desc: "Бермудський трикутник ворога — розгром окупантів на Херсонщині!",
         name: "РІВЕНЬ 7: ЛЕГЕНДАРНА ЧОРНОБАЇВКА (СЕРІЯ 26:0)",
         historyTitle: "ЧОРНОБАЇВКА — НЕЗЛАМНИЙ РУБІЖ ХЕРСОНЩИНИ",
-        historyText: "Легендарна Чорнобаївка, де російські окупанти знову і знову зазнавали нищівного розгрому від ЗСУ!",
+        historyText: "Легендарний аеродром Чорнобаївка, де російські окупанти знову і знову зазнавали нищівного розгрому від ЗСУ!",
         sky: ["#1f1c2c", "#928dab"],
         ground: "#2e4033",
         sceneType: "chornobaivka",
@@ -371,47 +645,49 @@ const LEVELS = [
         desc: "Визначна операція ураження незаконної переправи окупантів.",
         name: "РІВЕНЬ 8: ПІДРИВ КРИМСЬКОГО МОСТУ — 08.10.2022",
         historyTitle: "08.10.2022 — ПІДРИВ КРИМСЬКОГО МОСТУ",
-        historyText: "Точний удар по незаконній переправі ворога через Керченську протоку! Пройди шлях до переможного прапора!",
+        historyText: "Точний удар по незаконній переправі ворога через Керченську протоку! Пройди палаючий міст до переможного прапора!",
         sky: ["#1a237e", "#0288d1"],
         ground: "#37474f",
         sceneType: "modern_bridge",
         flyingCar: false
     },
+
+    // ================= БЛОК 3 (Рівні 9–12: Переможне Майбутнє з 4 новими фонами) =================
     {
         era: 2,
-        shortTitle: "9. НІЧНИЙ НЕОНОВИЙ КИЇВ",
-        desc: "Політ вліво над нічним Києвом. Без ножа й шаблі — лише пістоль!",
+        shortTitle: "9. НІЧНИЙ НЕОНОВИЙ КИЇВ ПЕРЕМОГИ",
+        desc: "Вогні майбутнього над Дніпром, Батьківщина-Мати та літаючі авто.",
         name: "РІВЕНЬ 9: МАЙБУТНЄ — НІЧНИЙ НЕОНОВИЙ КИЇВ",
-        historyTitle: "3 ЕПОХА: НІЧНИЙ НЕОНОВИЙ КИЇВ — РУХ ВЛІВО",
-        historyText: "Екран рухається вліво! Ніж і шабля у 3-й епосі прибрані — керуй польотом і відстрілюй повітряні цілі з пістоля.",
+        historyTitle: "УКРАЇНА ПЕРЕМОГЛА — ЕРА ТЕХНОЛОГІЙ ТА СВОБОДИ",
+        historyText: "Величний Київ майбутнього сяє тризубами та вишиванковими вогнями! Керуй літаючою машиною над Дніпром.",
         sky: ["#0b132b", "#1c2541"],
-        ground: "#0d1b2a",
+        ground: "#1d3557",
         sceneType: "future_1",
         bgKey: "future_bg_1",
         flyingCar: true
     },
     {
         era: 2,
-        shortTitle: "10. СВІТАНОК НАД ДНІПРОМ",
-        desc: "Політ вліво над світанковим Києвом. Без ножа й шаблі — лише пістоль!",
+        shortTitle: "10. СВІТАНОК НАД ЗОЛОТОВЕРХИМ КИЄВОМ",
+        desc: "Сонячний світанок, швидкісні магістралі та вільне небо України.",
         name: "РІВЕНЬ 10: МАЙБУТНЄ — СВІТАНОК НАД ДНІПРОМ",
-        historyTitle: "3 ЕПОХА: СВІТАНОК НАД ДНІПРОМ — РУХ ВЛІВО",
-        historyText: "Світанок над вільною Україною. Екран рухається вліво, у бою — лише пістоль (ніж і шабля прибрані).",
-        sky: ["#5c2d16", "#c87d4b"],
-        ground: "#3b2314",
+        historyTitle: "СВІТАНОК НОВОЇ ЕПОХИ ВІЛЬНОЇ УКРАЇНИ",
+        historyText: "Золоті куполи Лаври поєднуються з футуристичними вежами над Дніпром. Тримай курс у небі Перемоги!",
+        sky: ["#ff7e5f", "#feb47b"],
+        ground: "#2d6a4f",
         sceneType: "future_2",
         bgKey: "future_bg_2",
         flyingCar: true
     },
     {
         era: 2,
-        shortTitle: "11. ВЕЧІРНІЙ МЕГАПОЛІС",
-        desc: "Політ вліво у сутінках мегаполісу. Без ножа й шаблі — лише пістоль!",
+        shortTitle: "11. ВЕЧІРНІ ВОГНІ МЕГАПОЛІСУ",
+        desc: "Сутінковий політ над мостами та сяючими хмарочосами України.",
         name: "РІВЕНЬ 11: МАЙБУТНЄ — ВЕЧІРНІЙ МЕГАПОЛІС",
-        historyTitle: "3 ЕПОХА: ВЕЧІРНІЙ МЕГАПОЛІС — РУХ ВЛІВО",
-        historyText: "Сутінкові вогні майбутнього. Екран рухається вліво, ніж і шабля недоступні — працює пістоль.",
-        sky: ["#241038", "#512678"],
-        ground: "#1a0d29",
+        historyTitle: "НЕЗЛАМНА ДЕРЖАВА ВИСОКИХ ТЕХНОЛОГІЙ",
+        historyText: "Багаторівневі естакади, сяючий Тризуб та щит Батьківщини-Матері оберігають мирне небо.",
+        sky: ["#162447", "#1f4068"],
+        ground: "#1b4332",
         sceneType: "future_3",
         bgKey: "future_bg_3",
         flyingCar: true
@@ -419,12 +695,12 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "12. ФІНАЛ: ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО",
-        desc: "Фінальний політ вліво над зеленою столицею. Лише пістоль!",
+        desc: "Зелені сади на вежах, сонячна енергія та мирне небо Перемоги!",
         name: "РІВЕНЬ 12: ФІНАЛ — КВІТУЧА УКРАЇНА МАЙБУТНЬОГО",
-        historyTitle: "3 ЕПОХА (ФІНАЛ): ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО — РУХ ВЛІВО",
-        historyText: "Фінальний політ вліво над зеленим містом майбутнього. Ніж і шабля прибрані — тримай курс і бий з пістоля!",
-        sky: ["#0c3b2e", "#1d785a"],
-        ground: "#082920",
+        historyTitle: "ФІНАЛ — КВІТУЧА ТА НЕПЕРЕМОЖНА УКРАЇНА",
+        historyText: "Фінальний політ над зеленим містом майбутнього під мирним небом вільної України!",
+        sky: ["#091e3a", "#2f80ed"],
+        ground: "#2d6a4f",
         sceneType: "future_4",
         bgKey: "future_bg_4",
         flyingCar: true
@@ -432,10 +708,6 @@ const LEVELS = [
 ];
 
 let activeEraTab = 0;
-let currentLevelIdx = 0;
-let gameRunning = false;
-let isPaused = false;
-let loopScheduled = false;
 
 function selectEraTab(eraIdx) {
     activeEraTab = eraIdx;
@@ -445,139 +717,493 @@ function selectEraTab(eraIdx) {
     renderLevelsGrid();
 }
 
-function getThumbSrc(lvl) {
-    if (lvl.thumbKey && sprites[lvl.thumbKey] && sprites[lvl.thumbKey].loaded) return SPRITE_PATHS[lvl.thumbKey];
-    if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) return SPRITE_PATHS[lvl.bgKey];
-    if (lvl.sceneType === 'modern_bridge') return 'crimean_bridge_bg.jpg';
-    if (lvl.sceneType === 'cossack_sich') return 'zaporozhska_sich_bg.jpg';
-    return 'ukraine_village_bg.jpg';
-}
-
 function renderLevelsGrid() {
     const grid = document.getElementById('levels-grid');
-    if (!grid) return;
     grid.innerHTML = '';
+
     LEVELS.forEach((lvl, idx) => {
         if (lvl.era !== activeEraTab) return;
         const card = document.createElement('div');
         card.className = 'level-card';
         card.onclick = () => startLevel(idx);
-        card.innerHTML = `
-            <img class="level-thumb" src="${getThumbSrc(lvl)}" alt="${lvl.shortTitle}" />
-            <div class="level-card-body">
-                <div class="level-card-title">${lvl.shortTitle}</div>
-                <div class="level-card-desc">${lvl.desc}</div>
-            </div>
-        `;
+
+        const cvs = document.createElement('canvas');
+        cvs.className = 'level-thumb';
+        cvs.width = 280;
+        cvs.height = 140;
+        drawLevelThumbnail(cvs, lvl);
+
+        const info = document.createElement('div');
+        info.className = 'level-info';
+
+        const title = document.createElement('div');
+        title.className = 'level-title';
+        title.innerText = lvl.shortTitle;
+
+        const desc = document.createElement('div');
+        desc.className = 'level-desc';
+        desc.innerText = lvl.desc;
+
+        info.appendChild(title);
+        info.appendChild(desc);
+        card.appendChild(cvs);
+        card.appendChild(info);
         grid.appendChild(card);
     });
 }
 
-function getGroundY() {
-    return Math.max(360, canvas.height - 96);
+function drawLevelThumbnail(cvs, lvl) {
+    const tctx = cvs.getContext('2d');
+    const w = cvs.width;
+    const h = cvs.height;
+
+    if (lvl.thumbKey && sprites[lvl.thumbKey] && sprites[lvl.thumbKey].loaded) {
+        tctx.drawImage(sprites[lvl.thumbKey], 0, 0, w, h);
+        return;
+    }
+    if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) {
+        tctx.drawImage(sprites[lvl.bgKey], 0, 0, w, h);
+        return;
+    }
+    if (lvl.sceneType === 'modern_bridge') {
+        if (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) {
+            tctx.drawImage(bgBridgeVideo, 0, 0, w, h);
+            return;
+        }
+        if (sprites.bg_bridge && sprites.bg_bridge.loaded) {
+            tctx.drawImage(sprites.bg_bridge, 0, 0, w, h);
+            return;
+        }
+    }
+    if (lvl.sceneType === 'cossack_sich') {
+        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
+            tctx.drawImage(bgSichVideo, 0, 0, w, h);
+            return;
+        }
+        if (sprites.bg_sich && sprites.bg_sich.loaded) {
+            tctx.drawImage(sprites.bg_sich, 0, 0, w, h);
+            return;
+        }
+    }
+    if (!lvl.bgKey && lvl.sceneType !== 'modern_bridge' && lvl.sceneType !== 'cossack_sich') {
+        if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
+            tctx.drawImage(bgVillageVideo, 0, 0, w, h);
+            return;
+        }
+    }
+
+    const grad = tctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, lvl.sky[0]);
+    grad.addColorStop(1, lvl.sky[1]);
+    tctx.fillStyle = grad;
+    tctx.fillRect(0, 0, w, h);
+
+    // Сонце / місяць / сяйво
+    tctx.fillStyle = "rgba(255, 224, 102, 0.35)";
+    tctx.beginPath();
+    tctx.arc(w - 38, 18, 13, 0, Math.PI * 2);
+    tctx.fill();
+
+    // Силуети пагорбів або будівель
+    tctx.fillStyle = "rgba(20, 28, 22, 0.45)";
+    tctx.beginPath();
+    tctx.moveTo(0, h - 14);
+    tctx.lineTo(35, h - 32);
+    tctx.lineTo(80, h - 22);
+    tctx.lineTo(130, h - 38);
+    tctx.lineTo(185, h - 24);
+    tctx.lineTo(w, h - 30);
+    tctx.lineTo(w, h - 14);
+    tctx.closePath();
+    tctx.fill();
+
+    tctx.fillStyle = lvl.ground;
+    tctx.fillRect(0, h - 14, w, 14);
+
+    // Деталізовані іконки для рівнів без окремого фото-фону
+    if (lvl.sceneType === 'cossack_steppe') {
+        // Козацька чайка / курінь та схрещені шаблі
+        tctx.fillStyle = "#5c3317";
+        tctx.fillRect(24, h - 32, 34, 18);
+        tctx.fillStyle = "#d4af37";
+        tctx.beginPath();
+        tctx.moveTo(20, h - 32); tctx.lineTo(41, h - 46); tctx.lineTo(62, h - 32);
+        tctx.fill();
+        tctx.strokeStyle = "#ffffff";
+        tctx.lineWidth = 2.5;
+        tctx.beginPath();
+        tctx.moveTo(155, 44); tctx.lineTo(188, 14);
+        tctx.moveTo(188, 44); tctx.lineTo(155, 14);
+        tctx.stroke();
+    } else if (lvl.sceneType === 'cossack_baroque') {
+        // Козацький собор із золотими банями
+        tctx.fillStyle = "#f5f5dc";
+        tctx.fillRect(42, h - 38, 44, 24);
+        tctx.fillStyle = "#ffd700";
+        tctx.beginPath();
+        tctx.arc(52, h - 41, 6, 0, Math.PI * 2);
+        tctx.arc(64, h - 46, 8, 0, Math.PI * 2);
+        tctx.arc(76, h - 41, 6, 0, Math.PI * 2);
+        tctx.fill();
+    } else if (lvl.sceneType === 'cossack_kholodnyi') {
+        // Дерева Холодного Яру + синьо-жовтий стяг
+        tctx.fillStyle = "#1b3b1a";
+        for (let tx = 18; tx <= 90; tx += 22) {
+            tctx.beginPath();
+            tctx.moveTo(tx, h - 14); tctx.lineTo(tx + 10, h - 44); tctx.lineTo(tx + 20, h - 14);
+            tctx.fill();
+        }
+        tctx.fillStyle = "#0057b7";
+        tctx.fillRect(140, 16, 44, 12);
+        tctx.fillStyle = "#ffd700";
+        tctx.fillRect(140, 28, 44, 12);
+    } else if (lvl.sceneType === 'chornobaivka') {
+        tctx.fillStyle = "rgba(0,0,0,0.55)";
+        tctx.fillRect(18, 18, 184, 26);
+        tctx.strokeStyle = "#ffd700";
+        tctx.strokeRect(18, 18, 184, 26);
+        tctx.fillStyle = "#ffd700";
+        tctx.font = "bold 14px Oswald, Arial";
+        tctx.fillText("ЧОРНОБАЇВКА • 26:0", 42, 36);
+    } else {
+        // Блокпост / прапор України для сучасності
+        tctx.fillStyle = "#37474f";
+        tctx.fillRect(26, h - 26, 46, 12);
+        tctx.fillStyle = "#0057b7";
+        tctx.fillRect(142, 16, 44, 12);
+        tctx.fillStyle = "#ffd700";
+        tctx.fillRect(142, 28, 44, 12);
+    }
 }
 
-let player = null;
+let currentLevelIdx = 0;
+let gameRunning = false;
+let cameraX = 0;
+let cameraY = 0;
+const GRAVITY = 0.65;
+
+// Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
+const LEVEL_WIDTH = 4100;
+const LEVEL_FINISH_X = 3900;
+
+const BASE_PLAYER_W = 78;
+const BASE_PLAYER_H = 132;
+const MAX_SCALE = 1.48;
+
+// Нижня земля світу (висока сцена, щоб камера рухалася по X і по Y вгору на 4 поверхи)
+function getGroundY() {
+    return Math.max(canvas.height + 420, 1080);
+}
+
+let player = {};
 let platforms = [];
+let crates = [];
+let barrels = [];
+let ladders = [];
+let ropes = [];
 let enemies = [];
 let items = [];
 let projectiles = [];
 let particles = [];
-let era3ScrollX = 0;
-let era3Distance = 0;
-let cameraX = 0;
-let cameraY = 0;
 
-function configureEra3Controls(isEra3) {
-    const saberBtn = document.getElementById('btn-saber');
-    const knifeBtn = document.getElementById('btn-knife');
-    const knifeBadge = document.getElementById('hud-knife-badge');
-    const boostBtn = document.getElementById('btn-boost');
-    const jumpLabel = document.getElementById('jump-label');
-    const era3Badge = document.getElementById('era3-progress-badge');
+const keys = { left: false, right: false, up: false, down: false, boost: false, jumpHeld: false };
 
-    if (saberBtn) saberBtn.classList.toggle('hidden', isEra3);
-    if (knifeBtn) knifeBtn.classList.toggle('hidden', isEra3);
-    if (knifeBadge) knifeBadge.style.display = isEra3 ? 'none' : '';
-    if (boostBtn) boostBtn.classList.toggle('hidden', !isEra3);
-    if (jumpLabel) jumpLabel.innerText = isEra3 ? 'Вгору' : 'Стрибок';
-    if (era3Badge) era3Badge.style.display = isEra3 ? '' : 'none';
+function setPlayerScale(newScale) {
+    const clamped = Math.min(MAX_SCALE, Math.max(1.0, newScale));
+    const oldH = player.h;
+    player.scale = clamped;
+    player.w = Math.round(BASE_PLAYER_W * clamped);
+    player.h = Math.round(BASE_PLAYER_H * clamped);
+    if (!player.flyingCar) {
+        player.y -= (player.h - oldH);
+    }
 }
 
-function buildPlatformsForEra(lvl, groundY) {
+function resetPlayerToBaseSize() {
+    const groundY = getGroundY();
+    player.scale = 1.0;
+    player.kills = 0;
+    player.w = BASE_PLAYER_W;
+    player.h = BASE_PLAYER_H;
+    if (!player.flyingCar) {
+        player.y = groundY - player.h;
+    }
+}
+
+const seenEnemyTypes = new Set();
+
+function showEnemyLoreOnce(en) {
+    const typeId = `${en.era}_${en.label}`;
+    if (seenEnemyTypes.has(typeId)) return;
+    seenEnemyTypes.add(typeId);
+
+    const modal = document.getElementById('enemy-lore-modal');
+    if (!modal) return;
+
+    const spr = sprites[en.spriteKey] && sprites[en.spriteKey].loaded ? sprites[en.spriteKey] : sprites[en.fallbackKey];
+    const imgEl = document.getElementById('enemy-lore-img');
+    if (imgEl) imgEl.src = spr ? spr.src : '';
+
+    document.getElementById('enemy-lore-name').innerText = en.label || 'Ворожий воїн';
+    document.getElementById('enemy-lore-country').innerText = `🏴 Держава / Військо: ${en.country || 'Супротивник'}`;
+    document.getElementById('enemy-lore-weapon').innerText = `⚔️ Озброєння: ${en.weapon || 'Холодна та вогнепальна зброя'}`;
+    document.getElementById('enemy-lore-desc').innerText = en.lore || '';
+
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
+    gameRunning = false;
+    modal.classList.remove('hidden');
+}
+
+function closeEnemyLore() {
+    const modal = document.getElementById('enemy-lore-modal');
+    if (modal) modal.classList.add('hidden');
+    if (!document.getElementById('end-modal').classList.contains('hidden')) return;
+    gameRunning = true;
+    requestAnimationFrame(gameLoop);
+}
+
+function onEnemyDefeated(en) {
+    player.kills++;
+    const totalEnemies = Math.max(1, enemies.length);
+    const progress = Math.min(1, player.kills / totalEnemies);
+    const targetScale = 1.0 + progress * (MAX_SCALE - 1.0);
+    setPlayerScale(targetScale);
+    spawnParticles(en.x + en.w / 2, en.y + en.h / 2, "#32cd32", 20);
+    updateHUD();
+    showEnemyLoreOnce(en);
+}
+
+const COSSACK_PLAT_CATALOG = [
+    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.2987 },
+    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.3292 },
+    { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.3801 },
+    { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.3939 },
+    { key: 'cossack_plat_isl_1', natW: 1226, natH: 510, walkRatio: 0.3725 },
+    { key: 'cossack_plat_isl_2', natW: 1220, natH: 441, walkRatio: 0.3628 },
+    { key: 'cossack_plat_isl_3', natW: 1201, natH: 436, walkRatio: 0.3028 },
+    { key: 'cossack_plat_isl_4', natW: 1288, natH: 457, walkRatio: 0.326 }
+];
+
+// Рівномірне масштабування платформ (1.35x) для просторіших ярусів
+const PLATFORM_SCALE = 1.35;
+
+function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
-    const basePlats = [
-        { x: 260, y: groundY - 125, w: 220, h: 28, tex: 'cossack_plat_wide_1' },
-        { x: 640, y: groundY - 220, w: 240, h: 28, tex: 'cossack_plat_wide_2' },
-        { x: 1050, y: groundY - 150, w: 210, h: 28, tex: 'cossack_plat_isl_1' },
-        { x: 1450, y: groundY - 250, w: 250, h: 28, tex: 'cossack_plat_wide_3' },
-        { x: 1900, y: groundY - 165, w: 220, h: 28, tex: 'cossack_plat_isl_2' },
-        { x: 2350, y: groundY - 235, w: 250, h: 28, tex: 'cossack_plat_wide_4' },
-        { x: 2800, y: groundY - 155, w: 230, h: 28, tex: 'cossack_plat_isl_3' }
-    ];
-    return basePlats;
-}
-
-function buildEnemiesForLevel(lvl, groundY) {
-    const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
-    if (lvl.flyingCar) {
-        const list = [];
-        for (let i = 0; i < 12; i++) {
-            const tpl = pool[i % pool.length];
-            const spawnX = 320 + i * 280;
-            const spawnY = Math.max(90, Math.min(groundY - 160, 120 + ((i * 67) % Math.max(120, groundY - 250))));
-            list.push({
-                x: spawnX,
-                y: spawnY,
-                baseY: spawnY,
-                w: 84,
-                h: 72,
-                vx: 0,
-                vy: 0,
-                hp: tpl.hp,
-                era: lvl.era,
-                spriteKey: 'future_enemy',
-                label: tpl.label,
-                country: tpl.country,
-                weapon: tpl.weapon,
-                lore: tpl.lore,
-                flying: true,
-                defeated: false,
-                phase: i * 0.9
-            });
-        }
-        return list;
+    if (lvl.era !== 0) {
+        const rawPlats = [
+            { x: 340,  y: groundY - 165, w: 260, h: 18 },
+            { x: 860,  y: groundY - 165, w: 300, h: 18 },
+            { x: 1520, y: groundY - 165, w: 280, h: 18 },
+            { x: 2150, y: groundY - 165, w: 300, h: 18 },
+            { x: 2780, y: groundY - 165, w: 320, h: 18 },
+            { x: 3360, y: groundY - 165, w: 310, h: 18 },
+            { x: 520,  y: groundY - 330, w: 280, h: 18 },
+            { x: 1280, y: groundY - 330, w: 320, h: 18 },
+            { x: 1980, y: groundY - 330, w: 290, h: 18 },
+            { x: 2620, y: groundY - 330, w: 300, h: 18 },
+            { x: 3220, y: groundY - 330, w: 320, h: 18 },
+            { x: 740,  y: groundY - 495, w: 300, h: 18 },
+            { x: 1780, y: groundY - 495, w: 340, h: 18 },
+            { x: 2420, y: groundY - 495, w: 310, h: 18 },
+            { x: 3040, y: groundY - 495, w: 330, h: 18 },
+            { x: 1060, y: groundY - 660, w: 340, h: 18 },
+            { x: 2280, y: groundY - 660, w: 420, h: 18 },
+            { x: 2920, y: groundY - 660, w: 380, h: 18 }
+        ];
+        return rawPlats.map(p => ({
+            x: p.x,
+            y: p.y,
+            w: Math.round(p.w * PLATFORM_SCALE),
+            h: Math.round(p.h * PLATFORM_SCALE)
+        }));
     }
 
-    const keysByEra = lvl.era === 0
-        ? ['enemy_b1_1', 'enemy_b1_2', 'enemy_b1_3', 'enemy_b1_4', 'enemy_b1_5', 'enemy_b1_6']
-        : ['enemy_b2_7', 'enemy_b2_8', 'enemy_b2_9', 'enemy_b2_10', 'enemy_b2_11', 'enemy_b2_12'];
+    // На 1-му рівні залишаємо ТІЛЬКИ нижній ярус платформ зі стежкою (без верхніх поверхів)
+    if (lvl.era === 0 && currentLevelIdx === 0) {
+        const lvl1Layout = [
+            { specIdx: 4, x: 250,  pathY: groundY - 142, w: 300 },
+            { specIdx: 0, x: 750,  pathY: groundY - 150, w: 420 },
+            { specIdx: 5, x: 1380, pathY: groundY - 142, w: 320 },
+            { specIdx: 1, x: 1890, pathY: groundY - 152, w: 430 },
+            { specIdx: 6, x: 2520, pathY: groundY - 142, w: 310 },
+            { specIdx: 2, x: 3000, pathY: groundY - 150, w: 430 },
+            { specIdx: 7, x: 3560, pathY: groundY - 140, w: 290 }
+        ];
+        return lvl1Layout.map(item => {
+            const sp = COSSACK_PLAT_CATALOG[item.specIdx];
+            const scaledW = Math.round(item.w * PLATFORM_SCALE);
+            const drawH = Math.round(scaledW * (sp.natH / sp.natW));
+            const walkOffset = Math.round(drawH * sp.walkRatio);
+            return {
+                x: item.x,
+                y: item.pathY,
+                w: scaledW,
+                h: 22,
+                cossackSpriteKey: sp.key,
+                drawTop: item.pathY - walkOffset,
+                drawH: drawH
+            };
+        });
+    }
 
-    return keysByEra.map((sKey, idx) => {
-        const tpl = pool[idx % pool.length];
-        const ex = 520 + idx * 450;
-        const ew = 72;
-        const eh = 88;
+    // Нова перебудова платформ 1-ї епохи (високі яруси, куди не дострибнути подвійним стрибком — потрібен канат або драбина)
+    const layout = [
+        // 1-й поверх вгору (стежка на groundY - 155)
+        { specIdx: 4, x: 300,  pathY: groundY - 155, w: 280 },
+        { specIdx: 0, x: 820,  pathY: groundY - 155, w: 360 },
+        { specIdx: 5, x: 1490, pathY: groundY - 155, w: 300 },
+        { specIdx: 1, x: 2120, pathY: groundY - 155, w: 360 },
+        { specIdx: 2, x: 2760, pathY: groundY - 155, w: 360 },
+        { specIdx: 3, x: 3360, pathY: groundY - 155, w: 330 },
+
+        // 2-й поверх вгору (високий ярус на groundY - 395 — не дострибнути подвійним стрибком, лише по драбині/канату)
+        { specIdx: 6, x: 480,  pathY: groundY - 395, w: 310 },
+        { specIdx: 1, x: 1240, pathY: groundY - 395, w: 360 },
+        { specIdx: 7, x: 1950, pathY: groundY - 395, w: 300 },
+        { specIdx: 3, x: 2590, pathY: groundY - 395, w: 340 },
+        { specIdx: 0, x: 3200, pathY: groundY - 395, w: 350 },
+
+        // 3-й поверх вгору (стежка на groundY - 565)
+        { specIdx: 2, x: 700,  pathY: groundY - 565, w: 350 },
+        { specIdx: 0, x: 1740, pathY: groundY - 565, w: 380 },
+        { specIdx: 5, x: 2400, pathY: groundY - 565, w: 330 },
+        { specIdx: 2, x: 3020, pathY: groundY - 565, w: 360 },
+
+        // 4-й поверх вгору (висока цитадель на groundY - 820 — лише по канату або драбині)
+        { specIdx: 3, x: 1020, pathY: groundY - 820, w: 380 },
+        { specIdx: 0, x: 2240, pathY: groundY - 820, w: 440 },
+        { specIdx: 1, x: 2900, pathY: groundY - 820, w: 400 }
+    ];
+
+    return layout.map(item => {
+        const sp = COSSACK_PLAT_CATALOG[item.specIdx];
+        const scaledW = Math.round(item.w * PLATFORM_SCALE);
+        const drawH = Math.round(scaledW * (sp.natH / sp.natW));
+        const walkOffset = Math.round(drawH * sp.walkRatio);
+        const drawTop = item.pathY - walkOffset;
         return {
-            x: ex,
-            y: groundY - eh,
-            baseY: groundY - eh,
+            x: item.x,
+            y: item.pathY,
+            w: scaledW,
+            h: Math.round(16 * PLATFORM_SCALE),
+            cossackSpriteKey: sp.key,
+            drawTop: drawTop,
+            drawH: drawH
+        };
+    });
+}
+
+function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
+    const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
+    if (lvl.flyingCar) {
+        const skyHeights = [140, 260, 380, 200, 440, 170, 320, 460, 230, 350];
+        const skyX = [600, 950, 1300, 1650, 2000, 2350, 2700, 3050, 3300, 3520];
+        return skyX.map((sx, i) => {
+            const template = pool[i % pool.length];
+            const ew = 104, eh = 90;
+            const topY = Math.max(80, groundY - skyHeights[i % skyHeights.length] - eh);
+            return {
+                x: sx,
+                y: topY,
+                baseY: topY,
+                w: ew,
+                h: eh,
+                vx: Math.abs(template.vx || 2.2),
+                vy: 0,
+                startX: Math.max(300, sx - 120),
+                range: 240,
+                supportY: groundY,
+                platIdx: null,
+                hp: template.hp,
+                era: lvl.era,
+                spriteKey: 'future_enemy',
+                fallbackKey: 'enemy_era2',
+                label: template.label,
+                country: template.country,
+                weapon: template.weapon,
+                lore: template.lore,
+                flying: true,
+                defeated: false,
+                animPhase: i * 1.15
+            };
+        });
+    }
+    const placements = (lvl.era === 0 && currentLevelIdx === 0) ? [
+        { platIdx: null, x: 520,  range: 180 }, // Земля
+        { platIdx: 0,    x: 330,  range: 220 }, // Нижня платформа 1
+        { platIdx: 1,    x: 840,  range: 320 }, // Нижня платформа 2
+        { platIdx: null, x: 1240, range: 180 }, // Земля
+        { platIdx: 2,    x: 1460, range: 240 }, // Нижня платформа 3
+        { platIdx: 3,    x: 1980, range: 340 }, // Нижня платформа 4
+        { platIdx: null, x: 2380, range: 190 }, // Земля
+        { platIdx: 4,    x: 2600, range: 230 }, // Нижня платформа 5
+        { platIdx: 5,    x: 3090, range: 340 }, // Нижня платформа 6
+        { platIdx: null, x: 3480, range: 180 }  // Земля перед фінішем
+    ] : [
+        { platIdx: null, x: 560,  range: 200 }, // Земля (groundY)
+        { platIdx: 1,    x: 920,  range: 180 }, // Платформа 1-го поверху
+        { platIdx: null, x: 1480, range: 220 }, // Земля (центр)
+        { platIdx: 7,    x: 1340, range: 190 }, // Платформа 2-го поверху
+        { platIdx: 12,   x: 1840, range: 200 }, // Платформа 3-го поверху
+        { platIdx: null, x: 2350, range: 230 }, // Земля (далі)
+        { platIdx: 16,   x: 2360, range: 210 }, // Платформа 4-го поверху
+        { platIdx: 4,    x: 2840, range: 180 }, // Платформа 1-го поверху
+        { platIdx: 14,   x: 3120, range: 190 }, // Платформа 3-го поверху
+        { platIdx: null, x: 3520, range: 220 }  // Земля перед фінішем
+    ];
+
+    return placements.map((pl, i) => {
+        const template = pool[i % pool.length];
+        const ew = Math.round((template.flying ? 86 : 82) * 1.2);
+        const eh = Math.round((template.flying ? 74 : 130) * 1.2);
+
+        let minBoundX = 200;
+        let maxBoundX = LEVEL_WIDTH - 240;
+        let supportY = groundY;
+
+        if (pl.platIdx !== null && levelPlatforms && levelPlatforms[pl.platIdx]) {
+            const p = levelPlatforms[pl.platIdx];
+            supportY = p.y;
+            minBoundX = p.x + 12;
+            maxBoundX = Math.max(minBoundX + 40, p.x + p.w - ew - 12);
+        } else {
+            minBoundX = Math.max(220, pl.x - 80);
+            maxBoundX = Math.min(LEVEL_WIDTH - 260, pl.x + pl.range);
+        }
+
+        const clampedStartX = Math.max(minBoundX, Math.min(maxBoundX - 20, pl.x - 40));
+        const span = Math.max(20, maxBoundX - clampedStartX);
+        const startX0 = clampedStartX + Math.min(span * 0.35, 30);
+
+        const footY = template.flying ? (supportY - 26) : supportY;
+        const topY = footY - eh;
+
+        return {
+            x: startX0,
+            y: topY,
+            baseY: topY,
             w: ew,
             h: eh,
-            vx: tpl.vx || 1.6,
+            vx: template.vx,
             vy: 0,
-            startX: ex - 110,
-            range: 220,
-            hp: tpl.hp,
+            startX: clampedStartX,
+            range: span,
+            supportY: supportY,
+            platIdx: pl.platIdx,
+            hp: template.hp,
             era: lvl.era,
-            spriteKey: sKey,
-            label: tpl.label,
-            country: tpl.country,
-            weapon: tpl.weapon,
-            lore: tpl.lore,
-            flying: false,
+            spriteKey: template.spriteKey,
+            fallbackKey: template.fallbackKey,
+            label: template.label,
+            country: template.country,
+            weapon: template.weapon,
+            lore: template.lore,
+            flying: template.flying,
             defeated: false,
-            phase: idx * 0.7
+            animPhase: i * 1.15
         };
     });
 }
@@ -586,163 +1212,222 @@ function initLevel(levelIdx) {
     currentLevelIdx = levelIdx;
     const lvl = LEVELS[levelIdx];
     const groundY = getGroundY();
-    const isEra3 = Boolean(lvl.flyingCar);
 
-    isPaused = false;
-    gameRunning = false;
-    const pauseModal = document.getElementById('pause-modal');
-    const pauseBtn = document.getElementById('btn-pause');
-    if (pauseModal) pauseModal.classList.add('hidden');
-    if (pauseBtn) pauseBtn.innerText = '⏸';
-
-    era3ScrollX = 0;
-    era3Distance = 0;
-    cameraX = 0;
-    cameraY = 0;
-    projectiles = [];
-    particles = [];
-
+    const isLeftFlight = !!lvl.flyingCar;
     player = {
-        x: isEra3 ? Math.max(120, Math.min(canvas.width * 0.36, 420)) : 120,
-        y: isEra3 ? Math.max(120, groundY * 0.45) : groundY - 92,
-        w: isEra3 ? 128 : 68,
-        h: isEra3 ? 72 : 90,
+        name: "ГЕРОЙ",
+        x: isLeftFlight ? LEVEL_WIDTH - 240 : 110,
+        y: isLeftFlight ? groundY - 240 : groundY - BASE_PLAYER_H,
+        w: BASE_PLAYER_W,
+        h: BASE_PLAYER_H,
+        scale: 1.0,
+        kills: 0,
         vx: 0,
         vy: 0,
-        speed: 5.5,
-        jumpForce: -13.5,
+        speed: isLeftFlight ? 7.2 : 5.8,
+        jumpForce: -16.2,
         jumpsLeft: 2,
-        facing: isEra3 ? -1 : 1,
-        hp: 5,
+        facing: isLeftFlight ? -1 : 1,
+        hp: 4,
         maxHp: 5,
-        coins: 0,
-        knives: isEra3 ? 0 : 6,
-        pistolAmmo: isEra3 ? 30 : 8,
+        coins: (typeof player === 'object' && player && typeof player.coins === 'number') ? player.coins : 0,
+        knives: 4,
+        pistolAmmo: isLeftFlight ? 8 : 3,
         attackTimer: 0,
+        attackDuration: 42,
+        walkAnimTimer: 0,
         invulnTimer: 0,
         drunkTimer: 0,
-        flyingCar: isEra3,
+        onClimbable: false,
+        flyingCar: isLeftFlight,
         boostTimer: 0
     };
 
-    platforms = buildPlatformsForEra(lvl, groundY);
-    enemies = buildEnemiesForLevel(lvl, groundY);
+    cameraX = 0;
+    cameraY = Math.max(0, player.y - canvas.height * 0.65);
+    projectiles = [];
+    particles = [];
 
-    if (isEra3) {
-        items = [
-            { x: 520, y: groundY - 210, type: 'pistol', collected: false },
-            { x: 940, y: groundY - 310, type: 'heart', collected: false },
-            { x: 1380, y: groundY - 180, type: 'pistol', collected: false },
-            { x: 1850, y: groundY - 290, type: 'diamond', collected: false },
-            { x: 2320, y: groundY - 220, type: 'pistol', collected: false },
-            { x: 2760, y: groundY - 320, type: 'heart', collected: false }
-        ];
-    } else {
-        items = [
-            { x: 420, y: groundY - 190, type: 'knife', collected: false },
-            { x: 840, y: groundY - 290, type: 'pistol', collected: false },
-            { x: 1260, y: groundY - 220, type: 'heart', collected: false },
-            { x: 1680, y: groundY - 320, type: 'vodka', collected: false },
-            { x: 2120, y: groundY - 240, type: 'diamond', collected: false },
-            { x: 2650, y: groundY - 300, type: 'pistol', collected: false }
-        ];
-    }
+    platforms = buildLevelPlatforms(lvl, groundY);
 
-    configureEra3Controls(isEra3);
+    const isLvl1OnlyBottom = (lvl.era === 0 && levelIdx === 0);
 
-    const hTitle = document.getElementById('history-title');
-    const hText = document.getElementById('history-text');
-    const hModal = document.getElementById('history-modal');
-    if (hTitle) hTitle.innerText = lvl.historyTitle;
-    if (hText) hText.innerText = lvl.historyText;
-    if (hModal) hModal.classList.remove('hidden');
+    ladders = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
+        { x: 550,  y: groundY - 395, w: 54, h: 395 },
+        { x: 1480, y: groundY - 395, w: 54, h: 240 },
+        { x: 2040, y: groundY - 565, w: 54, h: 410 },
+        { x: 2740, y: groundY - 395, w: 54, h: 395 },
+        { x: 3180, y: groundY - 820, w: 54, h: 425 }
+    ] : [
+        { x: 560,  y: groundY - 330, w: 54, h: 330 },
+        { x: 1560, y: groundY - 330, w: 54, h: 165 },
+        { x: 2040, y: groundY - 495, w: 54, h: 330 },
+        { x: 2860, y: groundY - 330, w: 54, h: 330 }
+    ]);
 
+    ropes = (lvl.flyingCar || isLvl1OnlyBottom) ? [] : (lvl.era === 0 ? [
+        { x: 930,  y: groundY - 565, h: 410 },
+        { x: 1260, y: groundY - 820, h: 425 },
+        { x: 2480, y: groundY - 820, h: 425 },
+        { x: 3320, y: groundY - 395, h: 395 }
+    ] : [
+        { x: 940,  y: groundY - 495, h: 330 },
+        { x: 1220, y: groundY - 660, h: 330 },
+        { x: 2480, y: groundY - 660, h: 330 }
+    ]);
+
+    crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
+        { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: platforms[1].x + 90, y: platforms[1].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: platforms[3].x + 110, y: platforms[3].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
+    ] : [
+        { x: 270,  y: groundY - 58,  w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: 1380, y: (lvl.era === 0 ? groundY - 453 : groundY - 388), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
+        { x: 2360, y: (lvl.era === 0 ? groundY - 878 : groundY - 718), w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 }
+    ]);
+
+    barrels = lvl.flyingCar ? [] : [
+        { x: 460,  y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 460,  maxX: 460,  chopped: false, hitCooldown: 0 },
+        { x: 1340, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 1340, maxX: 1340, chopped: false, hitCooldown: 0 },
+        { x: 2320, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 2320, maxX: 2320, chopped: false, hitCooldown: 0 }
+    ];
+
+    enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
+
+    // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до стежок нижніх платформ)
+    items = lvl.flyingCar ? [
+        { x: 3450, y: groundY - 240, type: 'coin',    vx: 0, vy: 0, collected: false },
+        { x: 3150, y: groundY - 340, type: 'heart',   vx: 0, vy: 0, collected: false },
+        { x: 2850, y: groundY - 190, type: 'pistol',  vx: 0, vy: 0, collected: false },
+        { x: 2550, y: groundY - 310, type: 'coin',    vx: 0, vy: 0, collected: false },
+        { x: 2250, y: groundY - 220, type: 'heart',   vx: 0, vy: 0, collected: false },
+        { x: 1950, y: groundY - 260, type: 'diamond', vx: 0, vy: 0, collected: false },
+        { x: 1650, y: groundY - 350, type: 'coin',    vx: 0, vy: 0, collected: false },
+        { x: 1350, y: groundY - 210, type: 'pistol',  vx: 0, vy: 0, collected: false },
+        { x: 1050, y: groundY - 300, type: 'heart',   vx: 0, vy: 0, collected: false },
+        { x: 750,  y: groundY - 240, type: 'coin',    vx: 0, vy: 0, collected: false }
+    ] : (isLvl1OnlyBottom ? [
+        { x: platforms[0].x + Math.round(platforms[0].w * 0.45), y: platforms[0].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
+        { x: platforms[1].x + Math.round(platforms[1].w * 0.65), y: platforms[1].y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
+        { x: platforms[2].x + Math.round(platforms[2].w * 0.48), y: platforms[2].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
+        { x: platforms[4].x + Math.round(platforms[4].w * 0.45), y: platforms[4].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
+        { x: platforms[5].x + Math.round(platforms[5].w * 0.62), y: platforms[5].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
+        // Пляшка горілки висить прямо над стежкою 4-ї платформи
+        { x: platforms[3].x + Math.round(platforms[3].w * 0.50), y: platforms[3].y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
+        // Алмаз міні-гри висить прямо над стежкою 7-ї платформи
+        { x: platforms[6].x + Math.round(platforms[6].w * 0.48), y: platforms[6].y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
+    ] : [
+        { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
+        { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
+        { x: 1180, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
+        { x: 1860, y: groundY - 540, type: 'knife',  vx: 0, vy: 0, collected: false },
+        { x: 2540, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
+        // Пляшка горілки (1 шт. на рівень — при взятті на 10с інвертує кнопки вліво/вправо і вгору/вниз)
+        { x: 1440, y: groundY - 380, type: 'vodka',  vx: 0, vy: 0, collected: false },
+        // 1 АЛМАЗ НА РІВЕНЬ — запускає тематичну міні-ігру рівня
+        { x: 1720, y: groundY - 520, type: 'diamond', vx: 0, vy: 0, collected: false }
+    ]);
+
+    const saberBtn = document.getElementById('btn-saber');
+    const knifeBtn = document.getElementById('btn-knife');
+    const boostBtn = document.getElementById('btn-boost');
+    if (saberBtn) saberBtn.classList.toggle('hidden', !!lvl.flyingCar);
+    if (knifeBtn) knifeBtn.classList.toggle('hidden', !!lvl.flyingCar);
+    if (boostBtn) boostBtn.classList.toggle('hidden', !lvl.flyingCar);
+    document.getElementById('jump-label').innerText = lvl.flyingCar ? "Вгору" : "Стрибок";
+    document.getElementById('history-title').innerText = lvl.historyTitle;
+    document.getElementById('history-text').innerText = lvl.historyText;
+    document.getElementById('history-modal').classList.remove('hidden');
     updateHUD();
-    draw();
 }
 
 function startLevel(levelIdx) {
     try { ensureAudioUnlocked(); } catch (e) {}
     try { ensureBgVideosPlaying(); } catch (e) {}
-
+    try { enterFullscreen(); } catch (e) {}
     const mainMenu = document.getElementById('main-menu');
-    const hud = document.getElementById('hud');
-    const mob = document.getElementById('mobile-controls');
+    const hudEl = document.getElementById('hud');
+    const mobCtrl = document.getElementById('mobile-controls');
     if (mainMenu) mainMenu.classList.add('hidden');
-    if (hud) hud.classList.remove('hidden');
-    if (mob) mob.classList.remove('hidden');
-
+    if (hudEl) hudEl.classList.remove('hidden');
+    if (mobCtrl) mobCtrl.classList.remove('hidden');
     initLevel(levelIdx);
+}
+
+let isPaused = false;
+
+function togglePause() {
+    const pauseModal = document.getElementById('pause-modal');
+    const pauseBtn = document.getElementById('btn-pause');
+    if (!isPaused) {
+        if (!gameRunning) return;
+        isPaused = true;
+        gameRunning = false;
+        if (pauseModal) pauseModal.classList.remove('hidden');
+        if (pauseBtn) pauseBtn.innerText = '▶';
+    } else {
+        isPaused = false;
+        if (pauseModal) pauseModal.classList.add('hidden');
+        if (pauseBtn) pauseBtn.innerText = '⏸';
+        gameRunning = true;
+        requestAnimationFrame(gameLoop);
+    }
 }
 
 function closeHistory() {
     try { ensureAudioUnlocked(); } catch (e) {}
     try { ensureBgVideosPlaying(); } catch (e) {}
-
     isPaused = false;
-    const hModal = document.getElementById('history-modal');
-    const pModal = document.getElementById('pause-modal');
-    const pBtn = document.getElementById('btn-pause');
-    if (hModal) hModal.classList.add('hidden');
-    if (pModal) pModal.classList.add('hidden');
-    if (pBtn) pBtn.innerText = '⏸';
-
-    try { playEraMusic(LEVELS[currentLevelIdx].era); } catch (e) {}
-
+    const pauseModal = document.getElementById('pause-modal');
+    const pauseBtn = document.getElementById('btn-pause');
+    const histModal = document.getElementById('history-modal');
+    if (pauseModal) pauseModal.classList.add('hidden');
+    if (pauseBtn) pauseBtn.innerText = '⏸';
+    if (histModal) histModal.classList.add('hidden');
+    try { playEraMusic(LEVELS[currentLevelIdx].era, currentLevelIdx); } catch (e) {}
     gameRunning = true;
     draw();
-    scheduleLoop();
-}
-
-function togglePause() {
-    const pModal = document.getElementById('pause-modal');
-    const pBtn = document.getElementById('btn-pause');
-    if (!isPaused) {
-        if (!gameRunning) return;
-        isPaused = true;
-        gameRunning = false;
-        if (pModal) pModal.classList.remove('hidden');
-        if (pBtn) pBtn.innerText = '▶';
-    } else {
-        isPaused = false;
-        if (pModal) pModal.classList.add('hidden');
-        if (pBtn) pBtn.innerText = '⏸';
-        gameRunning = true;
-        scheduleLoop();
-    }
+    requestAnimationFrame(gameLoop);
 }
 
 function returnToMenu() {
     gameRunning = false;
     isPaused = false;
+    const pauseModal = document.getElementById('pause-modal');
+    const pauseBtn = document.getElementById('btn-pause');
+    if (pauseModal) pauseModal.classList.add('hidden');
+    if (pauseBtn) pauseBtn.innerText = '⏸';
     stopBgm();
-    const pModal = document.getElementById('pause-modal');
-    const eModal = document.getElementById('end-modal');
-    const hModal = document.getElementById('history-modal');
-    const hud = document.getElementById('hud');
-    const mob = document.getElementById('mobile-controls');
-    const menu = document.getElementById('main-menu');
-    if (pModal) pModal.classList.add('hidden');
-    if (eModal) eModal.classList.add('hidden');
-    if (hModal) hModal.classList.add('hidden');
-    if (hud) hud.classList.add('hidden');
-    if (mob) mob.classList.add('hidden');
-    if (menu) menu.classList.remove('hidden');
+    activeEraTab = LEVELS[currentLevelIdx].era;
+    document.querySelectorAll('.era-tab').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.getAttribute('data-era'), 10) === activeEraTab);
+    });
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('mobile-controls').classList.add('hidden');
+    document.getElementById('end-modal').classList.add('hidden');
+    document.getElementById('main-menu').classList.remove('hidden');
     renderLevelsGrid();
 }
 
 function goNextLevel() {
-    const eModal = document.getElementById('end-modal');
-    if (eModal) eModal.classList.add('hidden');
-    startLevel((currentLevelIdx + 1) % LEVELS.length);
+    const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
+    document.getElementById('end-modal').classList.add('hidden');
+    startLevel(nextIdx);
 }
 
-const keys = { left: false, right: false, up: false, down: false, boost: false, jumpHeld: false };
-
 function jumpOrLift() {
-    if (!gameRunning || !player) return;
+    if (!gameRunning) return;
+    ensureAudioUnlocked();
     if (player.flyingCar) {
-        player.vy = -7.2;
+        player.vy = -7.6;
+        playSfx('jump');
+        spawnParticles(player.x + player.w / 2, player.y + player.h, "#00e5ff", 6);
+        return;
+    }
+    if (player.onClimbable) {
+        player.onClimbable = false;
+        player.vy = player.jumpForce;
+        player.jumpsLeft = 1;
         playSfx('jump');
         return;
     }
@@ -750,225 +1435,417 @@ function jumpOrLift() {
         player.vy = player.jumpForce;
         player.jumpsLeft--;
         playSfx('jump');
+        spawnParticles(player.x + player.w / 2, player.y + player.h, "#d4af37", 8);
     }
 }
 
 function attackMelee() {
-    if (!gameRunning || !player) return;
-    if (player.flyingCar || LEVELS[currentLevelIdx].era === 2) return;
-    if (player.attackTimer > 0) return;
-    player.attackTimer = 18;
+    if (!gameRunning || player.flyingCar || player.attackTimer > 0) return;
+    ensureAudioUnlocked();
+    player.attackTimer = player.attackDuration; // 42 кадри — плавний виразний удар шаблею
     playSfx('saber');
-    const reachX = player.facing >= 0 ? player.x + player.w : player.x - 56;
-    for (const en of enemies) {
-        if (!en.defeated && rectIntersect(reachX, player.y + 6, 56, player.h - 12, en.x, en.y, en.w, en.h)) {
-            en.hp -= 1;
-            playSfx('enemy_hit');
-            if (en.hp <= 0) {
-                en.defeated = true;
-                player.coins += 3;
-                updateHUD();
+    const reach = Math.round(120 * player.scale);
+    const hitX = player.facing === 1 ? player.x + player.w : player.x - reach;
+
+    barrels.forEach(b => {
+        if (!b.chopped && b.hitCooldown === 0 && rectIntersect(hitX, player.y - 10, reach, player.h + 20, b.x, b.y, b.w, b.h)) {
+            b.chopped = true;
+            playSfx('crate_break');
+            spawnParticles(b.x + b.w / 2, b.y + b.h / 2, "#c88a4b", 16);
+        }
+    });
+
+    crates.forEach(c => {
+        if (!c.broken && c.hitCooldown === 0 && rectIntersect(hitX, player.y - 10, reach, player.h + 20, c.x, c.y, c.w, c.h)) {
+            c.hits++;
+            c.hitCooldown = 12;
+            playSfx('crate_break');
+            spawnParticles(c.x + c.w / 2, c.y + c.h / 2, "#d2995b", 10);
+
+            if (c.hits === 1) {
+                c.vx = player.facing * 5.5;
+                c.vy = -4.5;
+            } else if (c.hits >= c.maxHits) {
+                c.broken = true;
+                c.vx = player.facing * 12.5;
+                c.vy = -8.5;
+                spawnParticles(c.x + c.w / 2, c.y + c.h / 2, "#ffd700", 20);
+
+                items.push({
+                    x: c.x + c.w / 2 - 14,
+                    y: c.y - 12,
+                    type: c.reward,
+                    vx: player.facing * 2.5,
+                    vy: -6.5,
+                    collected: false
+                });
             }
         }
-    }
+    });
+
+    enemies.forEach(en => {
+        if (!en.defeated && en.hp > 0 && rectIntersect(hitX, player.y - 10, reach, player.h + 20, en.x, en.y, en.w, en.h)) {
+            en.hp -= 2 * player.scale;
+            en.x += player.facing * 28;
+            playSfx('enemy_hit');
+            spawnParticles(en.x + en.w / 2, en.y + 40, "#ff3333", 14);
+            if (en.hp <= 0 && !en.defeated) {
+                en.defeated = true;
+                onEnemyDefeated(en);
+            }
+        }
+    });
 }
 
 function throwKnife() {
-    if (!gameRunning || !player) return;
-    if (player.flyingCar || LEVELS[currentLevelIdx].era === 2) return;
-    if (player.knives <= 0) return;
+    if (!gameRunning || player.flyingCar || player.knives <= 0) return;
+    ensureAudioUnlocked();
     player.knives--;
     playSfx('knife');
-    const dir = player.facing >= 0 ? 1 : -1;
+    updateHUD();
     projectiles.push({
-        x: dir > 0 ? player.x + player.w : player.x - 16,
+        x: player.x + (player.facing === 1 ? player.w : 0),
         y: player.y + player.h * 0.45,
-        vx: dir * 11,
-        vy: 0,
-        kind: 'knife',
+        vx: player.facing * 12.5,
+        vy: -1,
+        type: 'knife',
         damage: 1
     });
-    updateHUD();
 }
 
 function shootPistol() {
-    if (!gameRunning || !player) return;
-    if (player.pistolAmmo <= 0) return;
+    if (!gameRunning || player.pistolAmmo <= 0) return;
+    ensureAudioUnlocked();
     player.pistolAmmo--;
     playSfx('pistol');
-    const dir = player.flyingCar ? -1 : (player.facing >= 0 ? 1 : -1);
-    projectiles.push({
-        x: dir < 0 ? player.x - 12 : player.x + player.w,
-        y: player.y + player.h * 0.48,
-        vx: dir * 14,
-        vy: 0,
-        kind: 'bullet',
-        damage: 2
-    });
     updateHUD();
+    spawnParticles(player.x + (player.facing === 1 ? player.w + 10 : -10), player.y + player.h * 0.42, "#ffa500", 14);
+    projectiles.push({
+        x: player.x + (player.facing === 1 ? player.w : 0),
+        y: player.y + player.h * 0.42,
+        vx: player.facing * 19.0,
+        vy: 0,
+        type: 'bullet',
+        damage: 3
+    });
+}
+
+function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 1) * 5,
+            life: 24,
+            color
+        });
+    }
 }
 
 function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
     return x2 < x1 + w1 && x2 + w2 > x1 && y2 < y1 + h1 && y2 + h2 > y1;
 }
 
-function spawnParticles(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-        particles.push({
-            x,
-            y,
-            vx: (Math.random() - 0.5) * 6,
-            vy: (Math.random() - 0.5) * 6,
-            life: 20,
-            color
-        });
-    }
-}
-
 function update() {
-    if (!player) return;
-    const lvl = LEVELS[currentLevelIdx];
     const groundY = getGroundY();
 
-    if (player.invulnTimer > 0) player.invulnTimer--;
-    if (player.attackTimer > 0) player.attackTimer--;
-
+    // Таймер інверсії керування від пляшки горілки (10 секунд = 600 кадрів)
     const isDrunk = player.drunkTimer > 0;
-    if (isDrunk) player.drunkTimer--;
-    const effLeft = isDrunk ? keys.right : keys.left;
-    const effRight = isDrunk ? keys.left : keys.right;
-    const effUp = isDrunk ? keys.down : keys.up;
-    const effDown = isDrunk ? keys.up : keys.down;
+    const drunkBadge = document.getElementById('drunk-badge');
+    if (isDrunk) {
+        player.drunkTimer--;
+        if (drunkBadge) {
+            drunkBadge.classList.remove('hidden');
+            drunkBadge.innerText = `🍾 НАВПАКИ: ${Math.ceil(player.drunkTimer / 60)}с`;
+        }
+    } else if (drunkBadge) {
+        drunkBadge.classList.add('hidden');
+    }
+
+    // Якщо взяв горілку — кнопки перемішуються (вліво <-> вправо, вгору <-> вниз)
+    const effLeft  = isDrunk ? keys.right : keys.left;
+    const effRight = isDrunk ? keys.left  : keys.right;
+    const effUp    = isDrunk ? keys.down  : keys.up;
+    const effDown  = isDrunk ? keys.up    : keys.down;
 
     if (player.flyingCar) {
         const boosting = keys.boost || player.boostTimer > 0;
         if (player.boostTimer > 0) player.boostTimer--;
 
-        const scrollSpeed = boosting ? 9.5 : 5.5;
-        era3ScrollX += scrollSpeed;
-        era3Distance += scrollSpeed;
-
+        const baseCruise = boosting ? -12.6 : -6.6;
+        const manualShift = effLeft ? -3.2 : (effRight ? 3.2 : 0);
+        player.vx = baseCruise + manualShift;
         player.facing = -1;
-        if (effLeft) player.x -= 5.2;
-        if (effRight) player.x += 5.2;
-        player.x = Math.max(60, Math.min(canvas.width - player.w - 40, player.x));
 
-        const lift = effUp || keys.jumpHeld;
-        const vSpeed = boosting ? 7.2 : 5.4;
-        if (lift) player.vy = -vSpeed;
-        else if (effDown) player.vy = vSpeed;
+        player.x += player.vx;
+        if (player.x < 0) player.x = 0;
+        if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
+
+        const liftHeld = effUp || keys.jumpHeld;
+        const vertSpeed = boosting ? 7.6 : 5.8;
+        if (liftHeld) player.vy = -vertSpeed;
+        else if (effDown) player.vy = vertSpeed;
         else player.vy *= 0.85;
 
         player.y += player.vy;
         if (player.y < 54) { player.y = 54; player.vy = 0; }
-        if (player.y + player.h > groundY - 8) { player.y = groundY - 8 - player.h; player.vy = 0; }
+        if (player.y + player.h > groundY - 12) { player.y = groundY - 12 - player.h; player.vy = 0; }
 
-        for (const en of enemies) {
-            if (en.defeated) continue;
-            en.x -= scrollSpeed + 1.2;
-            en.phase += 0.08;
-            en.y = en.baseY + Math.sin(en.phase) * 22;
-            if (en.x < -120) {
-                en.x = canvas.width + 180 + Math.random() * 260;
-                en.baseY = Math.max(85, Math.min(groundY - 150, 95 + Math.random() * Math.max(120, groundY - 230)));
-            }
-            if (player.invulnTimer === 0 && rectIntersect(player.x + 10, player.y + 8, player.w - 20, player.h - 16, en.x + 8, en.y + 8, en.w - 16, en.h - 16)) {
-                player.hp--;
-                player.invulnTimer = 55;
-                playSfx('enemy_hit');
-                spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ff5252', 10);
-                updateHUD();
-                if (player.hp <= 0) {
-                    endLevel(false);
-                    return;
+        if (boosting && Math.random() < 0.75) {
+            spawnParticles(player.x + player.w * 1.35, player.y + player.h * 0.55, "#00e5ff", 2);
+        }
+    } else {
+        if (effLeft) { player.vx = -player.speed; player.facing = -1; }
+        else if (effRight) { player.vx = player.speed; player.facing = 1; }
+        else { player.vx = 0; }
+
+        player.x += player.vx;
+        if (player.x < 0) player.x = 0;
+        if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
+        // Перевірка драбин і канатів
+        let touchingClimbable = false;
+        for (let lad of ladders) {
+            if (rectIntersect(player.x + 12, player.y, player.w - 24, player.h, lad.x, lad.y, lad.w, lad.h)) {
+                touchingClimbable = true;
+                if (effUp || effDown) {
+                    player.onClimbable = true;
+                    player.jumpsLeft = 2;
                 }
             }
         }
-
-        for (const it of items) {
-            if (it.collected) continue;
-            it.x -= scrollSpeed;
-            if (it.x < -60) {
-                it.x = canvas.width + 240 + Math.random() * 300;
-            }
-            if (rectIntersect(player.x, player.y, player.w, player.h, it.x - 18, it.y - 18, 36, 36)) {
-                it.collected = true;
-                playSfx('pickup');
-                if (it.type === 'pistol') player.pistolAmmo += 10;
-                else if (it.type === 'heart') player.hp = Math.min(player.maxHp, player.hp + 1);
-                else if (it.type === 'diamond') {
-                    startMiniGameForLevel(currentLevelIdx);
-                    return;
-                }
-                player.coins += 2;
-                updateHUD();
-            }
-        }
-
-        for (let i = projectiles.length - 1; i >= 0; i--) {
-            const p = projectiles[i];
-            p.x += p.vx;
-            let removed = false;
-            for (const en of enemies) {
-                if (!en.defeated && rectIntersect(p.x - 10, p.y - 8, 20, 16, en.x, en.y, en.w, en.h)) {
-                    en.hp -= p.damage;
-                    playSfx('enemy_hit');
-                    spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#00e5ff', 10);
-                    if (en.hp <= 0) {
-                        en.defeated = true;
-                        player.coins += 3;
+        if (!touchingClimbable) {
+            for (let rp of ropes) {
+                if (rectIntersect(player.x + 14, player.y, player.w - 28, player.h, rp.x - 12, rp.y, 24, rp.h)) {
+                    touchingClimbable = true;
+                    if (effUp || effDown) {
+                        player.onClimbable = true;
+                        player.jumpsLeft = 2;
                     }
-                    removed = true;
-                    break;
                 }
             }
-            if (removed || p.x < -40 || p.x > canvas.width + 60) {
-                projectiles.splice(i, 1);
-            }
+        }
+        if (!touchingClimbable) player.onClimbable = false;
+
+        if (player.onClimbable) {
+            player.vy = 0;
+            if (effUp) player.y -= 5.0;
+            if (effDown) player.y += 5.0;
+        } else {
+            player.vy += GRAVITY;
+            player.y += player.vy;
         }
 
-        updateHUD();
-        if (era3Distance >= ERA3_GOAL_DISTANCE) {
-            endLevel(true);
-            return;
-        }
-        return;
-    }
-
-    if (effLeft) { player.vx = -player.speed; player.facing = -1; }
-    else if (effRight) { player.vx = player.speed; player.facing = 1; }
-    else { player.vx = 0; }
-
-    player.x = Math.max(0, Math.min(LEVEL_WIDTH - player.w, player.x + player.vx));
-    player.vy += GRAVITY;
-    player.y += player.vy;
-
-    if (player.y + player.h >= groundY) {
-        player.y = groundY - player.h;
-        player.vy = 0;
-        player.jumpsLeft = 2;
-    }
-
-    for (const pl of platforms) {
-        if (player.vy >= 0 && player.x + player.w > pl.x + 8 && player.x < pl.x + pl.w - 8 &&
-            player.y + player.h >= pl.y && player.y + player.h - player.vy <= pl.y + 14) {
-            player.y = pl.y - player.h;
+        if (player.y + player.h >= groundY) {
+            player.y = groundY - player.h;
             player.vy = 0;
             player.jumpsLeft = 2;
         }
+
+        // Колізія з платформами 4 поверхів
+        for (let plat of platforms) {
+            if (player.vy >= 0 &&
+                player.x + player.w > plat.x + 6 && player.x < plat.x + plat.w - 6 &&
+                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 16) {
+                player.y = plat.y - player.h;
+                player.vy = 0;
+                player.jumpsLeft = 2;
+            }
+        }
+
+        for (let b of barrels) {
+            if (b.chopped) continue;
+            if (b.hitCooldown > 0) b.hitCooldown--;
+
+            // Бочка стоїть нерухомо (не котиться)
+            b.vx = 0;
+            b.angle = 0;
+
+            b.vy += GRAVITY;
+            b.y += b.vy;
+            if (b.y + b.h >= groundY) {
+                b.y = groundY - b.h;
+                b.vy = 0;
+            }
+
+            if (player.vy >= 0 &&
+                player.x + player.w > b.x + 4 && player.x < b.x + b.w - 4 &&
+                player.y + player.h >= b.y && player.y + player.h - player.vy <= b.y + 16) {
+                player.y = b.y - player.h;
+                player.vy = 0;
+                player.jumpsLeft = 2;
+            }
+        }
+
+        for (let c of crates) {
+            if (c.broken) continue;
+            if (c.hitCooldown > 0) c.hitCooldown--;
+
+            c.x += c.vx;
+            c.vx *= 0.86;
+            c.vy += GRAVITY;
+            c.y += c.vy;
+
+            if (c.y + c.h >= groundY) {
+                c.y = groundY - c.h;
+                c.vy = 0;
+            }
+
+            for (let plat of platforms) {
+                if (c.vy >= 0 &&
+                    c.x + c.w > plat.x && c.x < plat.x + plat.w &&
+                    c.y + c.h >= plat.y && c.y + c.h - c.vy <= plat.y + 14) {
+                    c.y = plat.y - c.h;
+                    c.vy = 0;
+                }
+            }
+
+            if (player.vy >= 0 &&
+                player.x + player.w > c.x + 5 && player.x < c.x + c.w - 5 &&
+                player.y + player.h >= c.y && player.y + player.h - player.vy <= c.y + 14) {
+                player.y = c.y - player.h;
+                player.vy = 0;
+                player.jumpsLeft = 2;
+            } else if (rectIntersect(player.x, player.y, player.w, player.h, c.x, c.y, c.w, c.h)) {
+                if (player.vx > 0 && player.x < c.x) {
+                    c.x += player.speed * 0.6;
+                    player.x = c.x - player.w;
+                } else if (player.vx < 0 && player.x > c.x) {
+                    c.x -= player.speed * 0.6;
+                    player.x = c.x + c.w;
+                }
+            }
+        }
     }
 
-    for (const en of enemies) {
-        if (en.defeated) continue;
-        en.x += en.vx;
-        if (en.x > en.startX + en.range) { en.x = en.startX + en.range; en.vx = -Math.abs(en.vx); }
-        else if (en.x < en.startX) { en.x = en.startX; en.vx = Math.abs(en.vx); }
+    for (let item of items) {
+        if (item.collected) continue;
+        item.x += item.vx || 0;
+        item.vx = (item.vx || 0) * 0.92;
+        if (!player.flyingCar && item.type !== 'vodka' && item.type !== 'diamond') {
+            item.vy = (item.vy || 0) + 0.35;
+            item.y += item.vy;
+            if (item.y + 54 >= groundY) {
+                item.y = groundY - 54;
+                item.vy = 0;
+            }
+            for (let plat of platforms) {
+                if (item.vy >= 0 &&
+                    item.x + 48 > plat.x && item.x < plat.x + plat.w &&
+                    item.y + 54 >= plat.y && item.y + 54 - item.vy <= plat.y + 18) {
+                    item.y = plat.y - 54;
+                    item.vy = 0;
+                }
+            }
+        }
 
-        if (player.invulnTimer === 0 && rectIntersect(player.x + 6, player.y + 6, player.w - 12, player.h - 12, en.x + 6, en.y + 6, en.w - 12, en.h - 12)) {
+        if (rectIntersect(player.x, player.y, player.w, player.h, item.x, item.y, 56, 68)) {
+            item.collected = true;
+            playSfx('pickup');
+            if (item.type === 'heart') {
+                if (player.hp < player.maxHp) player.hp++;
+                else player.hp = player.maxHp;
+            }
+            if (item.type === 'coin') player.coins = (player.coins || 0) + 1;
+            if (item.type === 'knife') player.knives += 3;
+            if (item.type === 'pistol') player.pistolAmmo += 4;
+            if (item.type === 'vodka') {
+                // Звук випитої горілки + 10 секунд (600 кадрів) інвертованого керування!
+                playSfx('vodka');
+                player.drunkTimer = 600;
+                spawnParticles(item.x + 15, item.y + 15, "#00e5ff", 22);
+            } else if (item.type === 'diamond') {
+                spawnParticles(item.x + 16, item.y + 16, "#00e5ff", 28);
+                updateHUD();
+                startMiniGameForLevel(currentLevelIdx);
+                return;
+            } else {
+                spawnParticles(item.x, item.y, "#ffd700", 12);
+            }
+            updateHUD();
+        }
+    }
+
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        let p = projectiles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.type === 'knife' && !player.flyingCar) p.vy += 0.14;
+
+        let hitSomething = false;
+        for (let en of enemies) {
+            if (!en.defeated && en.hp > 0 && rectIntersect(p.x, p.y, 18, 12, en.x, en.y, en.w, en.h)) {
+                en.hp -= p.damage;
+                playSfx('enemy_hit');
+                spawnParticles(en.x + en.w / 2, en.y + en.h * 0.35, "#ff0000", 12);
+                if (en.hp <= 0 && !en.defeated) {
+                    en.defeated = true;
+                    onEnemyDefeated(en);
+                }
+                hitSomething = true;
+                break;
+            }
+        }
+        if (hitSomething || p.x < 0 || p.x > LEVEL_WIDTH) projectiles.splice(i, 1);
+    }
+
+    if (player.invulnTimer > 0) player.invulnTimer--;
+    if (Math.abs(player.vx) > 0.35 && player.jumpsLeft === 2 && !player.onClimbable) {
+        player.walkAnimTimer++;
+    } else {
+        player.walkAnimTimer = 0;
+    }
+
+    if (player.attackTimer > 0) player.attackTimer--;
+
+    const nowSec = performance.now() * 0.003;
+    for (let en of enemies) {
+        if (en.defeated || en.hp <= 0) continue;
+        en.animPhase = (en.animPhase || 0) + 0.14;
+        const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
+        const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
+        const isStreltsy = (en.spriteKey === 'enemy_b1_6');
+        const isNearPlayer = isStreltsy && Math.abs(distX) <= 135 && distY <= 95;
+        if (isNearPlayer) {
+            en.facingDir = distX >= 0 ? 1 : -1;
+            en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
+            en.x += en.vx * 0.35;
+        } else {
+            en.facingDir = en.vx < 0 ? -1 : 1;
+            en.axeSwingTimer = 0;
+            en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
+            en.x += en.vx;
+        }
+        if (en.x > en.startX + en.range) {
+            en.x = en.startX + en.range;
+            en.vx = -Math.abs(en.vx);
+        } else if (en.x < en.startX) {
+            en.x = en.startX;
+            en.vx = Math.abs(en.vx);
+        }
+        if (en.flying) {
+            en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
+        } else {
+            let floorY = groundY;
+            for (let plat of platforms) {
+                const footCenterX = en.x + en.w * 0.5;
+                if (footCenterX >= plat.x && footCenterX <= plat.x + plat.w && plat.y >= en.y + en.h * 0.5) {
+                    if (plat.y < floorY) floorY = plat.y;
+                }
+            }
+            en.vy = (en.vy || 0) + GRAVITY;
+            en.y += en.vy;
+            if (en.y + en.h >= floorY) {
+                en.y = floorY - en.h;
+                en.vy = 0;
+            }
+        }
+
+        if (player.invulnTimer === 0 &&
+            rectIntersect(player.x + 8, player.y + 8, player.w - 16, player.h - 14, en.x + 8, en.y + 8, en.w - 16, en.h - 14)) {
             player.hp--;
-            player.invulnTimer = 55;
-            player.vy = -7;
+            player.invulnTimer = 60;
             playSfx('enemy_hit');
+            if (!player.flyingCar) player.vy = -7;
             updateHUD();
             if (player.hp <= 0) {
                 endLevel(false);
@@ -977,327 +1854,691 @@ function update() {
         }
     }
 
-    for (const it of items) {
-        if (!it.collected && rectIntersect(player.x, player.y, player.w, player.h, it.x - 16, it.y - 16, 32, 32)) {
-            it.collected = true;
-            playSfx('pickup');
-            if (it.type === 'knife') player.knives += 4;
-            else if (it.type === 'pistol') player.pistolAmmo += 6;
-            else if (it.type === 'heart') player.hp = Math.min(player.maxHp, player.hp + 1);
-            else if (it.type === 'vodka') { player.drunkTimer = 480; playSfx('vodka'); }
-            else if (it.type === 'diamond') { startMiniGameForLevel(currentLevelIdx); return; }
-            player.coins += 2;
-            updateHUD();
-        }
+    for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].x += particles[i].vx;
+        particles[i].y += particles[i].vy;
+        particles[i].life--;
+        if (particles[i].life <= 0) particles.splice(i, 1);
     }
 
-    for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i];
-        p.x += p.vx;
-        let hit = false;
-        for (const en of enemies) {
-            if (!en.defeated && rectIntersect(p.x - 8, p.y - 8, 16, 16, en.x, en.y, en.w, en.h)) {
-                en.hp -= p.damage;
-                playSfx('enemy_hit');
-                if (en.hp <= 0) {
-                    en.defeated = true;
-                    player.coins += 3;
-                    updateHUD();
-                }
-                hit = true;
-                break;
-            }
-        }
-        if (hit || p.x < 0 || p.x > LEVEL_WIDTH) projectiles.splice(i, 1);
-    }
+    // КАМЕРА ПЛАВНО РУХАЄТЬСЯ ЗА ГЕРОЄМ ПО X ТА ПО Y (З ЛЕГКИМ ВІДДАЛЕННЯМ ДЛЯ БІЛЬШОГО ОГЛЯДУ РІВНЯ)
+    const CAMERA_ZOOM = 0.86;
+    const viewW = canvas.width / CAMERA_ZOOM;
+    const viewH = canvas.height / CAMERA_ZOOM;
+    const maxCamX = Math.max(0, LEVEL_WIDTH - viewW);
+    const maxCamY = Math.max(0, (groundY + 52) - viewH);
 
-    cameraX = Math.max(0, Math.min(LEVEL_WIDTH - canvas.width, player.x + player.w / 2 - canvas.width * 0.35));
+    const camAnchor = player.flyingCar ? 0.68 : 0.35;
+    const targetCamX = Math.max(0, Math.min(maxCamX, player.x + player.w / 2 - viewW * camAnchor));
+    const targetCamY = Math.max(0, Math.min(maxCamY, player.y + player.h / 2 - viewH * 0.58));
+
+    cameraX += (targetCamX - cameraX) * 0.18;
+    cameraY += (targetCamY - cameraY) * 0.16;
+
+    const reachedFinish = player.flyingCar ? (player.x <= 220) : (player.x >= LEVEL_FINISH_X);
+    if (reachedFinish) {
+        endLevel(true);
+    }
 }
 
 function endLevel(victory) {
     gameRunning = false;
     stopBgm();
-    if (!victory) playSfx('defeat');
+    if (!victory) {
+        playSfx('defeat');
+    }
     const lvl = LEVELS[currentLevelIdx];
-    const titleEl = document.getElementById('end-title');
-    const textEl = document.getElementById('end-text');
-    const nextBtn = document.getElementById('next-level-btn');
-    const endModal = document.getElementById('end-modal');
-    if (titleEl) titleEl.innerText = victory ? '🏆 Рівень пройдено! Слава Україні!' : '💀 Тебе перемогли! Спробуй ще раз!';
-    if (textEl) textEl.innerText = victory
+    document.getElementById('end-title').innerText = victory ? "🏆 Рівень пройдено! Слава Україні!" : "💀 Тебе перемогли! Спробуй ще раз!";
+    document.getElementById('end-text').innerText = victory
         ? `Ви успішно пройшли "${lvl.name}"! Шаблі про волю — рабів до раю не пускають!`
         : `Тебе перемогли на рівні "${lvl.name}". Спробуйте ще раз!`;
-    if (nextBtn) nextBtn.classList.toggle('hidden', !victory);
-    if (endModal) endModal.classList.remove('hidden');
+    document.getElementById('next-level-btn').classList.toggle('hidden', !victory);
+    document.getElementById('end-modal').classList.remove('hidden');
 }
 
 function updateHUD() {
-    if (!player) return;
     const lvl = LEVELS[currentLevelIdx];
-    const hpEl = document.getElementById('hp-bar');
-    const lvlEl = document.getElementById('level-label');
+    const hulkTag = player.scale >= 1.44 ? " (ХАЛК!)" : (player.scale > 1.05 ? ` (${player.scale.toFixed(1)}x)` : "");
+    document.getElementById('hp-bar').innerText = "❤️".repeat(Math.max(0, player.hp)) + hulkTag;
+    document.getElementById('level-label').innerText = lvl.shortTitle;
     const coinEl = document.getElementById('coin-count');
-    const knifeEl = document.getElementById('knife-count');
-    const pistolEl = document.getElementById('pistol-ammo');
-    const distEl = document.getElementById('era3-dist');
-    const goalEl = document.getElementById('era3-goal');
+    if (coinEl) coinEl.innerText = `${player.coins || 0}`;
+    document.getElementById('knife-count').innerText = `${player.knives}`;
+    document.getElementById('pistol-ammo').innerText = `${player.pistolAmmo}`;
+}
 
-    if (hpEl) hpEl.innerText = '❤️'.repeat(Math.max(0, player.hp));
-    if (lvlEl) lvlEl.innerText = lvl.shortTitle;
-    if (coinEl) coinEl.innerText = String(player.coins || 0);
-    if (knifeEl) knifeEl.innerText = String(player.knives || 0);
-    if (pistolEl) pistolEl.innerText = String(player.pistolAmmo || 0);
-    if (distEl) distEl.innerText = String(Math.min(ERA3_GOAL_DISTANCE, Math.floor(era3Distance)));
-    if (goalEl) goalEl.innerText = String(ERA3_GOAL_DISTANCE);
+function drawPoppy(ctx, x, y, sway) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    ctx.strokeStyle = "#2e7d32";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -14);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e51c23";
+    ctx.beginPath();
+    ctx.arc(-3, -15, 4.2, 0, Math.PI * 2);
+    ctx.arc(3, -15, 4.2, 0, Math.PI * 2);
+    ctx.arc(0, -18, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1b1b1b";
+    ctx.beginPath();
+    ctx.arc(0, -15, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 }
 
 function drawBackground() {
     const lvl = LEVELS[currentLevelIdx];
     const groundY = getGroundY();
 
-    if (lvl.flyingCar) {
-        const bgImg = lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded ? sprites[lvl.bgKey] : null;
-        if (bgImg) {
-            const offset = ((era3ScrollX * 0.45) % canvas.width + canvas.width) % canvas.width;
-            ctx.drawImage(bgImg, -offset, 0, canvas.width, canvas.height);
-            ctx.drawImage(bgImg, canvas.width - offset, 0, canvas.width, canvas.height);
-        } else {
-            const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            g.addColorStop(0, lvl.sky[0]);
-            g.addColorStop(1, lvl.sky[1]);
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-
-        const era3Theme = {
-            future_1: { tint: 'rgba(10, 25, 85, 0.16)', accent: '#00e5ff', tag: 'РІВЕНЬ 9 • НІЧНИЙ НЕОНОВИЙ КИЇВ (РУХ ВЛІВО • ЛИШЕ ПІСТОЛЬ)' },
-            future_2: { tint: 'rgba(255, 130, 30, 0.18)', accent: '#ffd54f', tag: 'РІВЕНЬ 10 • СВІТАНОК НАД ДНІПРОМ (РУХ ВЛІВО • ЛИШЕ ПІСТОЛЬ)' },
-            future_3: { tint: 'rgba(130, 35, 175, 0.20)', accent: '#ea80fc', tag: 'РІВЕНЬ 11 • ВЕЧІРНІЙ МЕГАПОЛІС (РУХ ВЛІВО • ЛИШЕ ПІСТОЛЬ)' },
-            future_4: { tint: 'rgba(0, 145, 110, 0.18)', accent: '#69f0ae', tag: 'РІВЕНЬ 12 • ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО (РУХ ВЛІВО • ЛИШЕ ПІСТОЛЬ)' }
-        }[lvl.sceneType] || { tint: 'rgba(0,0,0,0.15)', accent: '#00e5ff', tag: lvl.shortTitle };
-
-        ctx.fillStyle = era3Theme.tint;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Смуга руху вліво внизу екрана
-        ctx.fillStyle = lvl.ground;
-        ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
-        ctx.strokeStyle = era3Theme.accent;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, groundY);
-        ctx.lineTo(canvas.width, groundY);
-        ctx.stroke();
-
-        // Стрілки напрямку руху екрана вліво
-        ctx.fillStyle = 'rgba(10, 18, 34, 0.72)';
-        ctx.fillRect(20, 56, 520, 34);
-        ctx.strokeStyle = era3Theme.accent;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(20, 56, 520, 34);
-        ctx.fillStyle = era3Theme.accent;
-        ctx.font = 'bold 16px Oswald, Arial';
-        ctx.fillText('◀ ' + era3Theme.tag, 32, 79);
-        return;
-    }
-
+    // На 4-му рівні 2-го блоку (Кримський міст) показуємо завантажений фон Кримського мосту!
     if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) {
-        const offset = ((cameraX * 0.25) % canvas.width + canvas.width) % canvas.width;
-        ctx.drawImage(sprites[lvl.bgKey], -offset, 0, canvas.width, canvas.height);
-        ctx.drawImage(sprites[lvl.bgKey], canvas.width - offset, 0, canvas.width, canvas.height);
-    } else if (lvl.sceneType === 'modern_bridge' && bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) {
-        const offset = ((cameraX * 0.25) % canvas.width + canvas.width) % canvas.width;
-        ctx.drawImage(bgBridgeVideo, -offset, 0, canvas.width, canvas.height);
-        ctx.drawImage(bgBridgeVideo, canvas.width - offset, 0, canvas.width, canvas.height);
-    } else if (lvl.sceneType === 'cossack_sich' && bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
-        const offset = ((cameraX * 0.25) % canvas.width + canvas.width) % canvas.width;
-        ctx.drawImage(bgSichVideo, -offset, 0, canvas.width, canvas.height);
-        ctx.drawImage(bgSichVideo, canvas.width - offset, 0, canvas.width, canvas.height);
-    } else if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
-        const offset = ((cameraX * 0.25) % canvas.width + canvas.width) % canvas.width;
-        ctx.drawImage(bgVillageVideo, -offset, 0, canvas.width, canvas.height);
-        ctx.drawImage(bgVillageVideo, canvas.width - offset, 0, canvas.width, canvas.height);
+        const bgW = canvas.width;
+        const bgH = canvas.height;
+        const scrollOffset = ((cameraX * 0.22) % bgW + bgW) % bgW;
+        ctx.drawImage(sprites[lvl.bgKey], -scrollOffset, 0, bgW, bgH);
+        ctx.drawImage(sprites[lvl.bgKey], bgW - scrollOffset, 0, bgW, bgH);
+    } else if (lvl.sceneType === 'modern_bridge' && ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
+        const bgW = canvas.width;
+        const bgH = canvas.height;
+        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
+        const bridgeSrc = (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge;
+        ctx.drawImage(bridgeSrc, -scrollOffset, 0, bgW, bgH);
+        ctx.drawImage(bridgeSrc, bgW - scrollOffset, 0, bgW, bgH);
+        ctx.fillStyle = "rgba(10, 15, 25, 0.16)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
+        const bgW = canvas.width;
+        const bgH = canvas.height;
+        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
+        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
+            ensureBgVideosPlaying();
+            ctx.drawImage(bgSichVideo, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(bgSichVideo, bgW - scrollOffset, 0, bgW, bgH);
+        } else {
+            ctx.drawImage(sprites.bg_sich, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(sprites.bg_sich, bgW - scrollOffset, 0, bgW, bgH);
+        }
+    } else if ((bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) || (sprites.bg_village && sprites.bg_village.loaded)) {
+        const bgW = canvas.width;
+        const bgH = canvas.height;
+        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
+        if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
+            ensureBgVideosPlaying();
+            ctx.drawImage(bgVillageVideo, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(bgVillageVideo, bgW - scrollOffset, 0, bgW, bgH);
+        } else {
+            ctx.drawImage(sprites.bg_village, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(sprites.bg_village, bgW - scrollOffset, 0, bgW, bgH);
+        }
     } else {
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, lvl.sky[0]);
-        grad.addColorStop(1, lvl.sky[1]);
-        ctx.fillStyle = grad;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        skyGrad.addColorStop(0, lvl.sky[0]);
+        skyGrad.addColorStop(1, lvl.sky[1]);
+        ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    ctx.fillStyle = lvl.ground;
-    ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+    // Окрема атмосфера та підпис для кожного рівня 3-ї епохи (9–12)
+    if (lvl.sceneType && lvl.sceneType.startsWith('future_')) {
+        ctx.save();
+        const fOverlays = {
+            future_1: { tint: "rgba(10, 25, 85, 0.14)", border: "#00e5ff", text: "РІВЕНЬ 9 • НІЧНИЙ НЕОНОВИЙ КИЇВ" },
+            future_2: { tint: "rgba(255, 145, 0, 0.16)", border: "#ffd54f", text: "РІВЕНЬ 10 • СВІТАНОК НАД ДНІПРОМ" },
+            future_3: { tint: "rgba(123, 31, 162, 0.18)", border: "#ea80fc", text: "РІВЕНЬ 11 • ВЕЧІРНІ ВОГНІ МЕГАПОЛІСУ" },
+            future_4: { tint: "rgba(0, 150, 136, 0.16)", border: "#69f0ae", text: "РІВЕНЬ 12 • ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО" }
+        };
+        const cfg = fOverlays[lvl.sceneType] || fOverlays.future_1;
+        ctx.fillStyle = cfg.tint;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(8, 15, 32, 0.58)";
+        ctx.fillRect(24, 58, 390, 38);
+        ctx.strokeStyle = cfg.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 58, 390, 38);
+        ctx.fillStyle = cfg.border;
+        ctx.font = "bold 18px Oswald, Arial";
+        ctx.fillText(cfg.text, 38, 83);
+        ctx.restore();
+    }
+
+    // Тематичний банер на фоні для Чорнобаївки (3-й рівень 3-го блоку) або Кримського мосту
+    if (lvl.sceneType === 'chornobaivka') {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillRect(24, 58, 360, 42);
+        ctx.strokeStyle = "#ffd700";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 58, 360, 42);
+        ctx.fillStyle = "#ffd700";
+        ctx.font = "bold 20px Oswald, Arial";
+        ctx.fillText("ЧОРНОБАЇВКА • СЕРІЯ 26:0", 42, 86);
+        ctx.restore();
+    } else if (lvl.sceneType === 'modern_bridge') {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.fillRect(24, 58, 370, 42);
+        ctx.strokeStyle = "#ff7043";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 58, 370, 42);
+        ctx.fillStyle = "#ffcc80";
+        ctx.font = "bold 20px Oswald, Arial";
+        ctx.fillText("08.10.2022 • КРИМСЬКИЙ МІСТ УРАЖЕНО", 40, 86);
+        ctx.restore();
+    }
 }
 
 function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawBackground();
-    if (!player) return;
+    const groundY = getGroundY();
 
-    const lvl = LEVELS[currentLevelIdx];
-    const camX = player.flyingCar ? 0 : cameraX;
+    ctx.save();
+    ctx.scale(0.86, 0.86);
+    ctx.translate(-Math.floor(cameraX), -Math.floor(cameraY));
 
-    // Платформи (тільки не в 3-й епосі)
-    if (!player.flyingCar) {
-        for (const pl of platforms) {
-            const dx = pl.x - camX;
-            if (sprites[pl.tex] && sprites[pl.tex].loaded) {
-                ctx.drawImage(sprites[pl.tex], dx, pl.y, pl.w, pl.h);
-            } else {
-                ctx.fillStyle = '#6d4c41';
-                ctx.fillRect(dx, pl.y, pl.w, pl.h);
+
+// Хата / будівля — вища за героя (приблизно 1.75x висоти героя)
+function drawHeroScaleHouse(ctx, x, groundY, heroH, era) {
+    const houseH = Math.round(heroH * 1.75);
+    const houseW = Math.round(houseH * 1.15);
+    const wallH = Math.round(houseH * 0.56);
+    const roofH = houseH - wallH;
+    const left = x;
+    const top = groundY - houseH;
+    const wallTop = top + roofH;
+
+    ctx.save();
+    // Тінь під хатою
+    ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+    ctx.fillRect(left - 4, groundY - 3, houseW + 8, 6);
+
+    // Стіни
+    ctx.fillStyle = era === 0 ? "#f5ebd6" : (era === 1 ? "#e8e4dc" : "#273549");
+    ctx.fillRect(left + 8, wallTop, houseW - 16, wallH);
+    ctx.strokeStyle = "#4a2c11";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(left + 8, wallTop, houseW - 16, wallH);
+
+    // Двері
+    const doorW = Math.max(16, Math.round(houseW * 0.17));
+    const doorH = Math.max(30, Math.round(wallH * 0.62));
+    ctx.fillStyle = "#6d3b1e";
+    ctx.fillRect(left + Math.round(houseW * 0.24), groundY - doorH, doorW, doorH);
+
+    // Вікно
+    const winSize = Math.max(16, Math.round(wallH * 0.28));
+    ctx.fillStyle = era === 2 ? "#38bdf8" : "#87ceeb";
+    ctx.fillRect(left + Math.round(houseW * 0.56), wallTop + Math.round(wallH * 0.22), winSize, winSize);
+    ctx.strokeStyle = "#4a2c11";
+    ctx.strokeRect(left + Math.round(houseW * 0.56), wallTop + Math.round(wallH * 0.22), winSize, winSize);
+
+    // Дах
+    ctx.fillStyle = era === 0 ? "#8b5a2b" : (era === 1 ? "#7c2d12" : "#0ea5e9");
+    ctx.beginPath();
+    ctx.moveTo(left - 6, wallTop + 2);
+    ctx.lineTo(left + houseW / 2, top);
+    ctx.lineTo(left + houseW + 6, wallTop + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#3b1f0e";
+    ctx.stroke();
+    ctx.restore();
+}
+
+// Поле пшениці — приблизно по пояс герою (~0.48 * висоти героя)
+function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
+    const stalkH = Math.round(heroH * 0.48);
+    ctx.save();
+    for (let wx = startX; wx < endX; wx += 14) {
+        const sway = Math.sin(nowSec * 1.4 + wx * 0.04) * 5;
+        const tipX = wx + sway;
+        const tipY = groundY - stalkH;
+
+        ctx.strokeStyle = "#d9a726";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(wx, groundY);
+        ctx.quadraticCurveTo(wx + sway * 0.4, groundY - stalkH * 0.55, tipX, tipY);
+        ctx.stroke();
+
+        // Колосся зверху
+        ctx.fillStyle = "#f2c94c";
+        ctx.beginPath();
+        ctx.ellipse(tipX, tipY - 3, 2.8, 6.5, sway * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+    // Земля вздовж усього рівня (3400px)
+    ctx.fillStyle = "#4b8b3b";
+    ctx.fillRect(0, groundY, LEVEL_WIDTH, 12);
+    ctx.fillStyle = "#6d4423";
+    ctx.fillRect(0, groundY + 12, LEVEL_WIDTH, 24);
+    ctx.fillStyle = "#2b190c";
+    ctx.fillRect(0, groundY + 36, LEVEL_WIDTH, 120);
+
+    const currentHeroH = (player && player.h) ? player.h : BASE_PLAYER_H;
+
+    // ДРАБИНИ (новий спрайт ladder_sprite.png)
+    for (let lad of ladders) {
+        if (sprites.ladder && sprites.ladder.loaded) {
+            const drawW = Math.max(lad.w + 18, 66);
+            const drawX = lad.x + Math.round((lad.w - drawW) / 2);
+            const segH = Math.max(130, Math.round(drawW * 2.4));
+            for (let curY = lad.y; curY < lad.y + lad.h; curY += segH) {
+                const remH = Math.min(segH, (lad.y + lad.h) - curY);
+                const srcH = Math.round(sprites.ladder.naturalHeight * (remH / segH));
+                ctx.drawImage(sprites.ladder, 0, 0, sprites.ladder.naturalWidth, srcH, drawX, curY, drawW, remH);
+            }
+        } else {
+            ctx.fillStyle = "#8d5524";
+            ctx.fillRect(lad.x, lad.y, 6, lad.h);
+            ctx.fillRect(lad.x + lad.w - 6, lad.y, 6, lad.h);
+            ctx.fillStyle = "#d2995b";
+            for (let y = lad.y + 14; y < lad.y + lad.h; y += 22) {
+                ctx.fillRect(lad.x, y, lad.w, 5);
             }
         }
     }
 
-    // Бонуси
-    for (const it of items) {
-        if (it.collected) continue;
-        const dx = it.x - camX;
-        if (it.type === 'heart' && sprites.heart && sprites.heart.loaded) {
-            ctx.drawImage(sprites.heart, dx - 16, it.y - 16, 32, 32);
-        } else if (it.type === 'knife' && sprites.knife && sprites.knife.loaded) {
-            ctx.drawImage(sprites.knife, dx - 16, it.y - 16, 32, 32);
-        } else if (it.type === 'vodka' && sprites.vodka && sprites.vodka.loaded) {
-            ctx.drawImage(sprites.vodka, dx - 16, it.y - 16, 32, 32);
+    // КАНАТИ (новий спрайт rope_sprite.png)
+    for (let rp of ropes) {
+        if (sprites.rope && sprites.rope.loaded) {
+            const ropeW = 18;
+            const tileH = 96;
+            for (let curY = rp.y; curY < rp.y + rp.h; curY += tileH) {
+                const remH = Math.min(tileH, (rp.y + rp.h) - curY);
+                const srcH = Math.round(sprites.rope.naturalHeight * (remH / tileH));
+                ctx.drawImage(sprites.rope, 0, 0, sprites.rope.naturalWidth, srcH, rp.x - ropeW / 2, curY, ropeW, remH);
+            }
         } else {
-            ctx.font = '26px Arial';
-            const icon = it.type === 'diamond' ? '💎' : (it.type === 'pistol' ? '🔫' : '🪙');
-            ctx.fillText(icon, dx - 13, it.y + 9);
+            ctx.save();
+            ctx.strokeStyle = "#e3b341";
+            ctx.lineWidth = 6;
+            ctx.setLineDash([10, 4]);
+            ctx.beginPath();
+            ctx.moveTo(rp.x, rp.y);
+            ctx.lineTo(rp.x, rp.y + rp.h);
+            ctx.stroke();
+            ctx.fillStyle = "#b57238";
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y + rp.h, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
         }
     }
 
-    // Вороги
-    for (const en of enemies) {
-        if (en.defeated) continue;
-        const dx = en.x - camX;
-        const sp = sprites[en.spriteKey];
-        if (sp && sp.loaded) {
-            ctx.drawImage(sp, dx, en.y, en.w, en.h);
+    // ПЛАТФОРМИ 4 ПОВЕРХІВ
+    for (let plat of platforms) {
+        const pspr = plat.cossackSpriteKey && sprites[plat.cossackSpriteKey];
+        if (pspr && pspr.loaded) {
+            ctx.drawImage(pspr, plat.x, plat.drawTop, plat.w, plat.drawH);
         } else {
-            ctx.fillStyle = '#e53935';
-            ctx.fillRect(dx, en.y, en.w, en.h);
+            ctx.fillStyle = "#8c583a";
+            ctx.fillRect(plat.x, plat.y - 6, plat.w, 6);
+            ctx.fillStyle = "#4a2c18";
+            ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
         }
     }
 
-    // Снаряди
-    for (const p of projectiles) {
-        const dx = p.x - camX;
-        if (p.kind === 'knife' && sprites.knife && sprites.knife.loaded) {
-            ctx.drawImage(sprites.knife, dx - 12, p.y - 12, 24, 24);
-        } else {
-            ctx.fillStyle = player.flyingCar ? '#00e5ff' : '#ffd54f';
-            ctx.fillRect(dx - 8, p.y - 3, 16, 6);
-        }
-    }
-
-    // Герой / літаюча машина у 3-й епосі
-    const px = player.x - camX;
-    if (player.flyingCar) {
-        if (sprites.flying_car && sprites.flying_car.loaded) {
-            ctx.drawImage(sprites.flying_car, px, player.y, player.w, player.h);
-        } else {
-            ctx.fillStyle = '#00e5ff';
-            ctx.fillRect(px, player.y, player.w, player.h);
-        }
-    } else {
-        const heroSp = lvl.era === 1 && sprites.hero_era1 && sprites.hero_era1.loaded ? sprites.hero_era1 : sprites.hero;
+    // Бочки
+    for (let b of barrels) {
+        if (b.chopped) continue;
         ctx.save();
-        if (player.facing < 0) {
-            ctx.translate(px + player.w, player.y);
-            ctx.scale(-1, 1);
-            if (heroSp && heroSp.loaded) ctx.drawImage(heroSp, 0, 0, player.w, player.h);
-            else { ctx.fillStyle = '#43a047'; ctx.fillRect(0, 0, player.w, player.h); }
+        ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
+        ctx.rotate(b.angle);
+        if (sprites.barrel && sprites.barrel.loaded) {
+            ctx.drawImage(sprites.barrel, -b.w / 2, -b.h / 2, b.w, b.h);
         } else {
-            if (heroSp && heroSp.loaded) ctx.drawImage(heroSp, px, player.y, player.w, player.h);
-            else { ctx.fillStyle = '#43a047'; ctx.fillRect(px, player.y, player.w, player.h); }
+            ctx.fillStyle = "#8d4e2a";
+            ctx.beginPath();
+            ctx.arc(0, 0, b.w / 2, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.restore();
     }
 
-    // Частинки
-    for (const pt of particles) {
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - camX, pt.y, 5, 5);
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.life--;
+    // Ящики
+    for (let c of crates) {
+        if (c.broken) continue;
+        if (sprites.crate && sprites.crate.loaded) {
+            ctx.drawImage(sprites.crate, c.x, c.y, c.w, c.h);
+        } else {
+            ctx.fillStyle = c.hits === 1 ? "#b57238" : "#9c6635";
+            ctx.fillRect(c.x, c.y, c.w, c.h);
+        }
     }
-    particles = particles.filter(pt => pt.life > 0);
+
+    // Предмети (включно з пляшкою горілки)
+    for (let item of items) {
+        if (item.collected) continue;
+        const sprKey = item.type;
+        if (item.type === 'vodka') {
+            if (sprites.vodka && sprites.vodka.loaded) {
+                ctx.drawImage(sprites.vodka, item.x, item.y - 4, 48, 72);
+            } else {
+                ctx.fillStyle = "#81d4fa";
+                ctx.fillRect(item.x + 8, item.y + 8, 28, 46);
+            }
+            ctx.font = "bold 15px Oswald, Arial";
+            ctx.fillStyle = "#ffeb3b";
+            ctx.fillText("Горілка", item.x - 2, item.y - 10);
+        } else if (item.type === 'diamond') {
+            const pulse = Math.sin(performance.now() * 0.006) * 4;
+            ctx.save();
+            ctx.translate(item.x + 24, item.y + 24 + pulse * 0.5);
+            ctx.fillStyle = "#00e5ff";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -22);
+            ctx.lineTo(20, -4);
+            ctx.lineTo(0, 22);
+            ctx.lineTo(-20, -4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = "bold 14px Oswald, Arial";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#ffd700";
+            ctx.fillText("💎 МІНІ-ГРА", 0, -28);
+            ctx.restore();
+        } else if (item.type === 'coin') {
+            const bob = Math.sin(performance.now() * 0.007 + item.x) * 3;
+            ctx.save();
+            ctx.translate(item.x + 22, item.y + 22 + bob);
+            ctx.fillStyle = "#ffd700";
+            ctx.strokeStyle = "#b8860b";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#7a4900";
+            ctx.font = "bold 16px Oswald, Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("₴", 0, 1);
+            ctx.restore();
+        } else if (sprites[sprKey] && sprites[sprKey].loaded) {
+            const itemDrawW = item.type === 'pistol' ? 66 : 54;
+            const itemDrawH = item.type === 'pistol' ? 42 : 54;
+            ctx.drawImage(sprites[sprKey], item.x, item.y, itemDrawW, itemDrawH);
+        } else {
+            ctx.font = "40px Arial";
+            let icon = item.type === 'heart' ? "❤️" : (item.type === 'knife' ? "🗡️" : "🔫");
+            ctx.fillText(icon, item.x, item.y + 40);
+        }
+    }
+
+    // 6 РІЗНИХ ВОРОГІВ НА РІВЕНЬ (підхоплюють enemy_b1_1..6, enemy_b2_1..6, enemy_b3_1..6)
+    for (let en of enemies) {
+        if (en.defeated || en.hp <= 0) continue;
+        let enemySprite = sprites[en.spriteKey];
+        if (!enemySprite || !enemySprite.loaded) {
+            enemySprite = sprites[en.fallbackKey];
+        }
+        const isStreltsy = (en.spriteKey === 'enemy_b1_6');
+        let usingFrameAnim = false;
+        if (isStreltsy) {
+            if ((en.axeSwingTimer || 0) > 0) {
+                const atkIdx = Math.floor(en.axeSwingTimer / 5) % 6;
+                const atkSpr = sprites[`enemy_b1_6_attack_${atkIdx}`];
+                if (atkSpr && atkSpr.loaded) {
+                    enemySprite = atkSpr;
+                    usingFrameAnim = true;
+                }
+            } else {
+                const walkIdx = Math.floor((en.walkAnimTimer || 0) / 7) % 4;
+                const walkSpr = sprites[`enemy_b1_6_walk_${walkIdx}`];
+                if (walkSpr && walkSpr.loaded) {
+                    enemySprite = walkSpr;
+                    usingFrameAnim = true;
+                }
+            }
+        }
+
+        const phase = en.animPhase || 0;
+        const bobY = usingFrameAnim ? 0 : (en.flying ? Math.sin(phase * 1.2) * 5 : Math.abs(Math.sin(phase)) * -6);
+        const tilt = usingFrameAnim ? 0 : (en.flying ? Math.sin(phase * 0.9) * 0.12 : Math.sin(phase) * 0.06);
+        const scaleX = usingFrameAnim ? 1 : (1 + Math.sin(phase * 2) * 0.035);
+        const scaleY = usingFrameAnim ? 1 : (1 - Math.sin(phase * 2) * 0.035);
+        const dirSign = (typeof en.facingDir === 'number') ? en.facingDir : (en.vx < 0 ? -1 : 1);
+
+        if (enemySprite && enemySprite.loaded) {
+            ctx.save();
+            const cx = en.x + en.w / 2;
+            const cy = en.y + en.h + bobY;
+            ctx.translate(cx, cy);
+            ctx.rotate(tilt);
+            ctx.scale(dirSign * scaleX, scaleY);
+            const drawW = usingFrameAnim ? Math.round(en.w * 1.25) : en.w;
+            const drawH = usingFrameAnim ? Math.round(en.h * 1.08) : en.h;
+            ctx.drawImage(enemySprite, -drawW / 2, -drawH, drawW, drawH);
+            ctx.restore();
+        } else {
+            ctx.fillStyle = en.era === 1 ? "#3e4e2c" : (en.era === 2 ? "#263238" : "#8b0000");
+            ctx.fillRect(en.x, en.y + bobY, en.w, en.h);
+        }
+
+        // Підпис типу ворога над головою
+        if (en.label) {
+            ctx.font = "bold 12px Oswald, Arial";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
+            ctx.fillRect(en.x + en.w / 2 - 58, en.y - 20, 116, 16);
+            ctx.fillStyle = "#ff8a80";
+            ctx.fillText(en.label, en.x + en.w / 2, en.y - 8);
+            ctx.textAlign = "left";
+        }
+    }
+
+    // Герой (сповільнена анімація удару шаблею 42 кадри)
+    ctx.save();
+    if (player.invulnTimer % 10 > 5) ctx.globalAlpha = 0.5;
+
+    if (player.flyingCar) {
+        const boosting = keys.boost || player.boostTimer > 0;
+        const hoverY = Math.sin(nowSec * 3.4) * 5;
+        const tiltAngle = (-player.vy * 0.025) + (boosting ? 0.06 : 0);
+        const carW = Math.round(player.w * 3.4);
+        const carH = Math.round(player.h * 1.75);
+        const carCx = player.x + player.w / 2;
+        const carCy = player.y + player.h * 0.55 + hoverY;
+
+        ctx.save();
+        ctx.translate(carCx, carCy);
+        ctx.rotate(tiltAngle);
+        if (player.facing === -1) ctx.scale(-1, 1);
+
+        const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, carW * 0.62);
+        glow.addColorStop(0, boosting ? "rgba(0, 229, 255, 0.52)" : "rgba(56, 189, 248, 0.32)");
+        glow.addColorStop(1, "rgba(0, 229, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, carW * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+
+        const jetLen = (boosting ? 68 : 30) + Math.sin(nowSec * 24) * 10;
+        ctx.fillStyle = boosting ? "rgba(0, 229, 255, 0.95)" : "rgba(255, 193, 7, 0.9)";
+        ctx.beginPath();
+        ctx.moveTo(-carW * 0.42, -10);
+        ctx.lineTo(-carW * 0.42 - jetLen, 0);
+        ctx.lineTo(-carW * 0.42, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        if (sprites.flying_car && sprites.flying_car.complete && sprites.flying_car.naturalWidth > 0) {
+            ctx.drawImage(sprites.flying_car, -carW / 2, -carH / 2, carW, carH);
+        } else {
+            ctx.fillStyle = "#1565c0";
+            ctx.fillRect(-carW * 0.45, -carH * 0.24, carW * 0.9, carH * 0.48);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(-carW * 0.15, -carH * 0.36, carW * 0.4, carH * 0.2);
+        }
+
+        ctx.restore();
+    } else {
+        const heroEraIdx = (LEVELS[currentLevelIdx] && typeof LEVELS[currentLevelIdx].era === 'number') ? LEVELS[currentLevelIdx].era : 0;
+        const eraBaseSpr = sprites[`hero_era${heroEraIdx}`];
+        const hasCustomEraSprite = !!(eraBaseSpr && eraBaseSpr.loaded);
+        let activeSprite = hasCustomEraSprite ? eraBaseSpr : sprites.hero;
+
+        if (player.attackTimer > 0) {
+            const elapsed = player.attackDuration - player.attackTimer;
+            const frameIdx = Math.min(5, Math.floor((elapsed / player.attackDuration) * 6));
+            const eraAtkSpr = sprites[`hero_era${heroEraIdx}_attack_${frameIdx}`];
+            const atkSpr = (eraAtkSpr && eraAtkSpr.loaded) ? eraAtkSpr : (!hasCustomEraSprite ? sprites[`hero_attack_${frameIdx}`] : null);
+            if (atkSpr && atkSpr.loaded) {
+                activeSprite = atkSpr;
+            }
+        } else if (player.jumpsLeft < 2 && !player.onClimbable) {
+            let jumpIdx = 2;
+            if (player.vy < -10) jumpIdx = 0;
+            else if (player.vy < -4) jumpIdx = 1;
+            else if (player.vy <= 3) jumpIdx = 2;
+            else if (player.vy <= 8) jumpIdx = 3;
+            else if (player.vy <= 13) jumpIdx = 4;
+            else jumpIdx = 5;
+            const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
+            const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
+            if (jmpSpr && jmpSpr.loaded) {
+                activeSprite = jmpSpr;
+            }
+        } else if (Math.abs(player.vx) > 0.35 && !player.onClimbable) {
+            const walkIdx = Math.floor(player.walkAnimTimer / 6) % 6;
+            const eraWlkSpr = sprites[`hero_era${heroEraIdx}_walk_${walkIdx}`];
+            const eraSheetSpr = (heroEraIdx === 1) ? sprites[`hero_era1_attack_${walkIdx}`] : null;
+            const wlkSpr = (eraWlkSpr && eraWlkSpr.loaded)
+                ? eraWlkSpr
+                : ((eraSheetSpr && eraSheetSpr.loaded) ? eraSheetSpr : (!hasCustomEraSprite ? sprites[`hero_walk_${walkIdx}`] : null));
+            if (wlkSpr && wlkSpr.loaded) {
+                activeSprite = wlkSpr;
+            }
+        }
+
+        // Природні пропорції героя без зайвого розтягування по висоті
+        const drawW = Math.round(player.w * 1.14);
+        const drawH = Math.round(player.h * 0.96);
+        const drawX = player.x + Math.round((player.w - drawW) / 2);
+        const drawY = (player.y + player.h) - drawH;
+
+        if (activeSprite && activeSprite.loaded) {
+            if (player.facing === -1) {
+                ctx.translate(drawX + drawW, drawY);
+                ctx.scale(-1, 1);
+                ctx.drawImage(activeSprite, 0, 0, drawW, drawH);
+            } else {
+                ctx.drawImage(activeSprite, drawX, drawY, drawW, drawH);
+            }
+        } else {
+            ctx.fillStyle = "#1e5aa8";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+        }
+    }
+    ctx.restore();
+
+    for (let p of projectiles) {
+        ctx.fillStyle = p.type === 'knife' ? "#dcdcdc" : "#00e5ff";
+        ctx.fillRect(p.x, p.y, p.type === 'knife' ? 20 : 14, 6);
+    }
+
+    for (let pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, 4, 4);
+    }
+
+    // Прапор фінішу рівня (в 3-й епосі польоту вліво — біля 220px)
+    const finishDrawX = (player && player.flyingCar) ? 220 : LEVEL_FINISH_X;
+    if (sprites.flag && sprites.flag.loaded) {
+        ctx.drawImage(sprites.flag, finishDrawX, groundY - 140, 74, 140);
+    } else {
+        ctx.fillStyle = "#5c3317";
+        ctx.fillRect(finishDrawX, groundY - 140, 8, 140);
+        ctx.fillStyle = "#0057b7";
+        ctx.fillRect(finishDrawX + 8, groundY - 140, 60, 20);
+        ctx.fillStyle = "#ffd700";
+        ctx.fillRect(finishDrawX + 8, groundY - 120, 60, 20);
+    }
+
+    // ПАРАЛАКС-ТРАВА ПУЧКАМИ НА ПЕРЕДНЬОМУ ПЛАНІ (трохи вище стопи козака)
+    if (sprites.grass_parallax && sprites.grass_parallax.loaded) {
+        const grassH = Math.round(currentHeroH * 0.25); // ~33px при зрості козака 132px (трохи вище стопи)
+        const grassW = Math.round(grassH * (sprites.grass_parallax.naturalWidth / sprites.grass_parallax.naturalHeight));
+        const parallaxShift = Math.floor(cameraX * 0.14);
+        const stepX = grassW + 175;
+        ctx.save();
+        for (let gx = -stepX; gx < LEVEL_WIDTH + stepX; gx += stepX) {
+            const drawGx = gx - parallaxShift;
+            if (drawGx + grassW < cameraX - 120 || drawGx > cameraX + canvas.width + 120) continue;
+            ctx.drawImage(sprites.grass_parallax, drawGx, groundY - grassH + 4, grassW, grassH);
+        }
+        ctx.restore();
+    }
+
+    ctx.restore();
 }
 
 function gameLoop() {
-    loopScheduled = false;
     if (!gameRunning) return;
     update();
     draw();
-    if (gameRunning) scheduleLoop();
+    requestAnimationFrame(gameLoop);
 }
 
-function scheduleLoop() {
-    if (!loopScheduled) {
-        loopScheduled = true;
-        requestAnimationFrame(gameLoop);
-    }
+function bindTouch(id, keyName) {
+    const btn = document.getElementById(id);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); ensureAudioUnlocked(); keys[keyName] = true; });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyName] = false; });
+    btn.addEventListener('mousedown', () => { ensureAudioUnlocked(); keys[keyName] = true; });
+    btn.addEventListener('mouseup', () => keys[keyName] = false);
 }
 
-function bindHold(id, keyName) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        try { ensureAudioUnlocked(); } catch (err) {}
-        keys[keyName] = true;
-    });
-    const up = (e) => {
-        if (e) e.preventDefault();
-        keys[keyName] = false;
-    };
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('pointerleave', up);
+bindTouch('btn-left', 'left');
+bindTouch('btn-right', 'right');
+bindTouch('btn-up', 'up');
+bindTouch('btn-down', 'down');
+
+const btnBoostEl = document.getElementById('btn-boost');
+if (btnBoostEl) {
+    btnBoostEl.addEventListener('touchstart', (e) => { e.preventDefault(); keys.boost = true; });
+    btnBoostEl.addEventListener('touchend', (e) => { e.preventDefault(); keys.boost = false; });
+    btnBoostEl.addEventListener('mousedown', () => { keys.boost = true; });
 }
-
-bindHold('btn-left', 'left');
-bindHold('btn-right', 'right');
-bindHold('btn-up', 'up');
-bindHold('btn-down', 'down');
-bindHold('btn-boost', 'boost');
-
-const btnJump = document.getElementById('btn-jump');
-if (btnJump) {
-    btnJump.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        keys.jumpHeld = true;
-        jumpOrLift();
-    });
-    const releaseJump = (e) => {
-        if (e) e.preventDefault();
-        keys.jumpHeld = false;
-    };
-    btnJump.addEventListener('pointerup', releaseJump);
-    btnJump.addEventListener('pointercancel', releaseJump);
+const btnJumpEl = document.getElementById('btn-jump');
+if (btnJumpEl) {
+    btnJumpEl.addEventListener('touchstart', (e) => { e.preventDefault(); keys.jumpHeld = true; jumpOrLift(); });
+    btnJumpEl.addEventListener('touchend', (e) => { e.preventDefault(); keys.jumpHeld = false; });
+    btnJumpEl.addEventListener('mousedown', () => { keys.jumpHeld = true; jumpOrLift(); });
 }
+window.addEventListener('mouseup', () => { keys.boost = false; keys.jumpHeld = false; });
 
-const btnSaber = document.getElementById('btn-saber');
-if (btnSaber) btnSaber.addEventListener('pointerdown', (e) => { e.preventDefault(); attackMelee(); });
+document.getElementById('btn-saber').addEventListener('touchstart', (e) => { e.preventDefault(); attackMelee(); });
+document.getElementById('btn-saber').addEventListener('mousedown', attackMelee);
 
-const btnKnife = document.getElementById('btn-knife');
-if (btnKnife) btnKnife.addEventListener('pointerdown', (e) => { e.preventDefault(); throwKnife(); });
+document.getElementById('btn-knife').addEventListener('touchstart', (e) => { e.preventDefault(); throwKnife(); });
+document.getElementById('btn-knife').addEventListener('mousedown', throwKnife);
 
-const btnPistol = document.getElementById('btn-pistol');
-if (btnPistol) btnPistol.addEventListener('pointerdown', (e) => { e.preventDefault(); shootPistol(); });
+document.getElementById('btn-pistol').addEventListener('touchstart', (e) => { e.preventDefault(); shootPistol(); });
+document.getElementById('btn-pistol').addEventListener('mousedown', shootPistol);
 
 window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') keys.boost = true;
-    if (e.code === 'Space') { e.preventDefault(); keys.jumpHeld = true; jumpOrLift(); }
+    if (e.code === 'Space') jumpOrLift();
     if (e.code === 'KeyJ' || e.code === 'KeyZ') attackMelee();
     if (e.code === 'KeyK' || e.code === 'KeyX') throwKnife();
     if (e.code === 'KeyL' || e.code === 'KeyC') shootPistol();
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') keys.boost = true;
     if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
 
@@ -1307,47 +2548,61 @@ window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') keys.boost = false;
-    if (e.code === 'Space') keys.jumpHeld = false;
 });
 
-function toggleFullscreen() {
+function enterFullscreen() {
     const docEl = document.documentElement;
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-        if (req) req.call(docEl).catch(() => {});
-    } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) exit.call(document).catch(() => {});
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        if (req) {
+            req.call(docEl).catch(() => {});
+        }
     }
 }
 
-function closeEnemyLore() {
-    const m = document.getElementById('enemy-lore-modal');
-    if (m) m.classList.add('hidden');
-    gameRunning = true;
-    scheduleLoop();
+function toggleFullscreen() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        enterFullscreen();
+    } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (exit) {
+            exit.call(document).catch(() => {});
+        }
+    }
 }
 
-// ==========================================
-// 12 МІНІ-ІГОР (ПО 1 АЛМАЗУ НА РІВЕНЬ)
-// ==========================================
+function autoLandscapeFullscreen() {
+    if (window.innerWidth > window.innerHeight && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        enterFullscreen();
+    }
+}
+
+window.addEventListener('orientationchange', () => setTimeout(autoLandscapeFullscreen, 150));
+
+renderLevelsGrid();
+
+
+// ================= 12 МІНІ-ІГОР (ПО 1 АЛМАЗУ НА РІВЕНЬ) =================
 let miniGameState = null;
 let miniGameRaf = null;
 const mgInput = { left: false, right: false, up: false, down: false, action: false };
 
 const MINI_GAME_META = [
-    { id: 0, title: "💎 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клік по сектору — 4 позиції козака." },
-    { id: 1, title: "💎 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди." },
-    { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — ухиляйся від перешкод і збирай монети." },
-    { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув, ▲ / Дія — поворот, ▼ — прискорення." },
-    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл, Пробіл / Дія — залп." },
-    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух, Пробіл / Дія — постріл." },
-    { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл та тисни Пробіл / Клік / Дія." },
-    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — платформа, відбивай снаряд по блоках." },
-    { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі та забирай пасажирів." },
-    { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / Дія, щоб крутити барабани." },
-    { id: 10, title: "💎 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — маневруй у небі між перешкодами." },
-    { id: 11, title: "💎 Рівень 12: Пошук артефактів майбутнього", hint: "Наводь курсор або ◀/▶/▲/▼ до артефактів." }
+    // 1 епоха (0..3) — 1-ша міні-гра: Козак ловить яйця по центру екрана (чорно-білий гаджет)
+    { id: 0, title: "💎 Рівень 1: Козак ловить яйця", hint: "Кнопки ◀/▲/▼/▶ або клавіші — ставай козаком у 4 позиції по центру. За кожне спіймане яйце +1 монетка!" },
+    { id: 1, title: "💎 Рівень 2: Похід Маріо-козака", hint: "◀/▶ — рух, ▲ / Пробіл / Дія — стрибок через перешкоди та збір монет!" },
+    { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
+    { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
+    // 2 епоха (4..7)
+    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
+    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
+    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
+    // 3 епоха (8..11)
+    { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
+    { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
+    { id: 10, title: "💎 Рівень 11: Ранер на літаючому авто", hint: "▲/▼/◀/▶ — керування польотом, облітай перешкоди та збирай монетки!" },
+    { id: 11, title: "💎 Рівень 12: Пошук артефактів майбутнього", hint: "Клікай, наводь курсор або рухай приціл ◀/▶/▲/▼ до артефактів!" }
 ];
 
 const TETROMINOES_MG = [
@@ -1357,16 +2612,27 @@ const TETROMINOES_MG = [
     [[1,0,0],[1,1,1]]
 ];
 
+function addMiniCoins(st, amount) {
+    if (!st || amount <= 0) return;
+    st.coins += amount;
+    st.score += amount;
+}
+
 function startMiniGameForLevel(lvlIdx) {
     gameRunning = false;
+    keys.left = keys.right = keys.up = keys.down = false;
+    mgInput.left = mgInput.right = mgInput.up = mgInput.down = mgInput.action = false;
+
     const modal = document.getElementById('minigame-modal');
     const titleEl = document.getElementById('minigame-title');
     const hintEl = document.getElementById('minigame-hint');
     const cvs = document.getElementById('minigameCanvas');
     const meta = MINI_GAME_META[lvlIdx] || MINI_GAME_META[0];
+
+    modal.classList.toggle('minigame-bw-mode', lvlIdx === 0);
     if (titleEl) titleEl.innerText = meta.title;
     if (hintEl) hintEl.innerText = meta.hint;
-    if (modal) modal.classList.remove('hidden');
+    modal.classList.remove('hidden');
 
     const cols = 8, rows = 12;
     const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
@@ -1379,15 +2645,21 @@ function startMiniGameForLevel(lvlIdx) {
 
     miniGameState = {
         lvlIdx,
+        score: 0,
         coins: 0,
         eggsCaught: 0,
+        missed: 0,
         timeLeft: 25,
         lastTs: performance.now(),
-        spawnTimer: 0,
+        actionCooldown: 0,
+        moveCooldown: 0,
+        // 0: Козак ловить яйця по центру екрана (0=верх-ліво, 1=низ-ліво, 2=верх-право, 3=низ-право)
         cossackSlot: 1,
         eggs: [],
+        spawnTimer: 0,
         blocks,
         catcherX: cvs.width / 2,
+        falling: [],
         mX: 80, mY: cvs.height - 64, mVy: 0, mOnGround: true, mCoins: [], mObstacles: [],
         dX: cvs.width / 2, dY: 60, dObstacles: [],
         grid, cols, rows, cell: 24,
@@ -1399,8 +2671,8 @@ function startMiniGameForLevel(lvlIdx) {
             { x: 390, y: 165, r: 22, hit: false },
             { x: 570, y: 110, r: 22, hit: false }
         ],
-        cX: 90, cY: cvs.height - 64, cBullets: [], cEnemies: [],
-        tX: cvs.width / 2, tY: cvs.height - 64, fareX: 580, fareY: 90,
+        cX: 90, cY: cvs.height - 64, cVy: 0, cBullets: [], cEnemies: [],
+        tX: cvs.width / 2, tY: cvs.height - 64, traffic: [], fareActive: true, fareX: 580, fareY: 90,
         reels: ['₿', '🔱', '⚡'], spinning: false, spinFrames: 0,
         fY: cvs.height / 2, fObstacles: [],
         hiddenObjs: [
@@ -1415,19 +2687,33 @@ function startMiniGameForLevel(lvlIdx) {
     miniGameRaf = requestAnimationFrame(stepMiniGame);
 }
 
+function setCossackEggSlot(slot) {
+    if (!miniGameState || miniGameState.lvlIdx !== 0) return;
+    miniGameState.cossackSlot = Math.max(0, Math.min(3, slot));
+}
+
 function handleMiniDirPress(dir) {
     if (!miniGameState) return;
     const st = miniGameState;
     if (st.lvlIdx === 0) {
-        const mapDir = { left: 0, down: 1, up: 2, right: 3 };
-        if (dir in mapDir) st.cossackSlot = mapDir[dir];
+        // 4 позиції козака по центру екрана:
+        // left (◀) = 0 (верх-ліво), down (▼) = 1 (низ-ліво), up (▲) = 2 (верх-право), right (▶) = 3 (низ-право)
+        const dirToSlot = { left: 0, down: 1, up: 2, right: 3 };
+        if (dir in dirToSlot) {
+            setCossackEggSlot(dirToSlot[dir]);
+            playSfx('pickup');
+        }
     } else if (st.lvlIdx === 1 && dir === 'up' && st.mOnGround) {
         st.mVy = -11.5;
         st.mOnGround = false;
-    } else if (st.lvlIdx === 3) {
-        if (dir === 'left' && st.px > 0) st.px--;
-        else if (dir === 'right' && st.px + st.piece[0].length < st.cols) st.px++;
-        else if (dir === 'up') st.piece = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
+        playSfx('jump');
+    } else if (st.lvlIdx === 3 && st.moveCooldown <= 0) {
+        if (dir === 'left' && st.px > 0) { st.px--; st.moveCooldown = 6; }
+        else if (dir === 'right' && st.px + st.piece[0].length < st.cols) { st.px++; st.moveCooldown = 6; }
+        else if (dir === 'up') {
+            st.piece = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
+            st.moveCooldown = 7;
+        }
     } else if (st.lvlIdx === 9 && !st.spinning) {
         triggerMiniAction();
     }
@@ -1436,21 +2722,174 @@ function handleMiniDirPress(dir) {
 function triggerMiniAction() {
     if (!miniGameState) return;
     const st = miniGameState;
-    if (st.lvlIdx === 0) st.cossackSlot = (st.cossackSlot + 1) % 4;
-    else if (st.lvlIdx === 1 && st.mOnGround) { st.mVy = -11.5; st.mOnGround = false; }
-    else if (st.lvlIdx === 2 || st.lvlIdx === 8) st.coins += 1;
-    else if (st.lvlIdx === 3) st.piece = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
-    else if (st.lvlIdx === 4 && Math.hypot(st.aimX - st.shipX, st.aimY - 190) < 95) { st.coins += 5; st.shipX = 140 + Math.random() * 480; }
-    else if (st.lvlIdx === 5) st.cBullets.push({ x: st.cX + 24, y: st.cY - 14, vx: 9 });
-    else if (st.lvlIdx === 6) {
-        for (const tg of st.targets) {
-            if (!tg.hit && Math.hypot(st.aimX - tg.x, st.aimY - tg.y) <= tg.r + 14) { tg.hit = true; st.coins += 4; }
+    if (st.actionCooldown > 0) return;
+    st.actionCooldown = 8;
+
+    if (st.lvlIdx === 0) {
+        st.cossackSlot = (st.cossackSlot + 1) % 4;
+        playSfx('pickup');
+    } else if (st.lvlIdx === 1 && st.mOnGround) {
+        st.mVy = -11.5;
+        st.mOnGround = false;
+        playSfx('jump');
+    } else if (st.lvlIdx === 2) {
+        addMiniCoins(st, 1);
+        playSfx('pickup');
+    } else if (st.lvlIdx === 3) {
+        const rotated = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
+        st.piece = rotated;
+    } else if (st.lvlIdx === 4) {
+        playSfx('pistol');
+        const distShip = Math.hypot(st.aimX - st.shipX, st.aimY - 190);
+        if (distShip < 95) {
+            addMiniCoins(st, 5);
+            st.shipX = 140 + Math.random() * 480;
+            playSfx('enemy_hit');
         }
-    } else if (st.lvlIdx === 9 && !st.spinning) { st.spinning = true; st.spinFrames = 24; }
-    else if (st.lvlIdx === 10) st.fY = Math.max(35, st.fY - 28);
-    else if (st.lvlIdx === 11) {
+    } else if (st.lvlIdx === 5) {
+        playSfx('pistol');
+        st.cBullets.push({ x: st.cX + 24, y: st.cY - 14, vx: 9 });
+    } else if (st.lvlIdx === 6) {
+        playSfx('pistol');
+        for (const tg of st.targets) {
+            if (!tg.hit && Math.hypot(st.aimX - tg.x, st.aimY - tg.y) <= tg.r + 14) {
+                tg.hit = true;
+                addMiniCoins(st, 4);
+                playSfx('enemy_hit');
+            }
+        }
+    } else if (st.lvlIdx === 7) {
+        if (st.ball) {
+            st.ball.vy = -Math.abs(st.ball.vy || -4.5);
+            playSfx('jump');
+        }
+    } else if (st.lvlIdx === 8) {
+        addMiniCoins(st, 1);
+        playSfx('pickup');
+    } else if (st.lvlIdx === 9) {
+        if (!st.spinning) {
+            st.spinning = true;
+            st.spinFrames = 24;
+            playSfx('pickup');
+        }
+    } else if (st.lvlIdx === 10) {
+        st.fY = Math.max(35, st.fY - 28);
+        playSfx('jump');
+    } else if (st.lvlIdx === 11) {
         for (const ho of st.hiddenObjs) {
-            if (!ho.found && Math.hypot(st.aimX - (ho.x + 12), st.aimY - (ho.y - 10)) < 45) { ho.found = true; st.coins += 3; }
+            if (!ho.found && Math.hypot(st.aimX - (ho.x + 12), st.aimY - (ho.y - 10)) < 45) {
+                ho.found = true;
+                addMiniCoins(st, 3);
+                playSfx('pickup');
+            }
+        }
+    }
+}
+
+function drawCossackEggCatcher(ctx, W, H, st) {
+    if (typeof elektronikaGadgetImg === 'undefined') {
+        window.elektronikaGadgetImg = new Image();
+        window.elektronikaGadgetImg.src = 'gadget_cossack_egg.png';
+    }
+    if (typeof kozakSlotImgs === 'undefined') {
+        window.kozakSlotImgs = [
+            'kozak_slot0_up_left.png',
+            'kozak_slot1_down_left.png',
+            'kozak_slot2_up_right.png',
+            'kozak_slot3_down_right.png'
+        ].map(src => {
+            const im = new Image();
+            im.src = src;
+            return im;
+        });
+    }
+
+    const bgImg = window.elektronikaGadgetImg;
+    const slotImgs = window.kozakSlotImgs;
+
+    // 1. Спрайт гаджета у точних пропорціях на весь екран без зайвих написів
+    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+        ctx.drawImage(bgImg, 0, 0, W, H);
+    } else {
+        ctx.fillStyle = '#ececec';
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    // 2. 4 жолоби точно по червоних схилах усередині екрана гаджета (591x266):
+    // slot 0 = верх-ліво (↖), slot 1 = низ-ліво (↙ червоний схил), slot 2 = верх-право (↗), slot 3 = низ-право (↘ червоний схил)
+    const chutes = [
+        { slot: 0, x1: W * 0.295, y1: H * 0.415, x2: W * 0.372, y2: H * 0.495, catchX: W * 0.382, catchY: H * 0.505 },
+        { slot: 1, x1: W * 0.296, y1: H * 0.555, x2: W * 0.374, y2: H * 0.642, catchX: W * 0.382, catchY: H * 0.645 },
+        { slot: 2, x1: W * 0.745, y1: H * 0.415, x2: W * 0.668, y2: H * 0.495, catchX: W * 0.658, catchY: H * 0.505 },
+        { slot: 3, x1: W * 0.744, y1: H * 0.555, x2: W * 0.666, y2: H * 0.642, catchX: W * 0.658, catchY: H * 0.645 }
+    ];
+
+    // 3. Цільний спрайт козака без розрізання тіла у кожній з 4 позицій
+    const slotPlacements = [
+        { x: W * 0.355, y: H * 0.455, w: W * 0.145, h: H * 0.285 },
+        { x: W * 0.360, y: H * 0.545, w: W * 0.135, h: H * 0.255 },
+        { x: W * 0.500, y: H * 0.455, w: W * 0.145, h: H * 0.285 },
+        { x: W * 0.505, y: H * 0.545, w: W * 0.135, h: H * 0.255 }
+    ];
+
+    if (typeof st.catchBounce === 'undefined') st.catchBounce = 0;
+    if (st.catchBounce > 0) st.catchBounce = Math.max(0, st.catchBounce - 0.15);
+
+    const activeSlot = Math.max(0, Math.min(3, st.cossackSlot || 0));
+    const activeImg = slotImgs[activeSlot];
+    const pos = slotPlacements[activeSlot];
+    const bounceY = -Math.sin(st.catchBounce * Math.PI) * (H * 0.016);
+
+    if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+        ctx.drawImage(activeImg, pos.x, pos.y + bounceY, pos.w, pos.h);
+    }
+
+    // 4. Кочення яєць точно по червоному схилу жолоба (без просідання нижче лінії)
+    st.spawnTimer++;
+    const spawnInterval = Math.max(28, 54 - Math.floor(st.eggsCaught / 5));
+    if (st.spawnTimer % spawnInterval === 0) {
+        const slot = Math.floor(Math.random() * 4);
+        st.eggs.push({ slot, t: 0, speed: 0.015 + Math.min(0.015, st.eggsCaught * 0.0005) });
+    }
+
+    for (let i = st.eggs.length - 1; i >= 0; i--) {
+        const eg = st.eggs[i];
+        const ch = chutes[eg.slot];
+        eg.t += eg.speed;
+        const clampedT = Math.min(1, eg.t);
+        const eggRy = H * 0.022;
+        const ex = ch.x1 + (ch.x2 - ch.x1) * clampedT;
+        const ey = (ch.y1 + (ch.y2 - ch.y1) * clampedT) - eggRy * 0.78;
+
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(eg.t * 6 * (eg.slot < 2 ? 1 : -1));
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, W * 0.011, eggRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        if (eg.t >= 1) {
+            if (activeSlot === eg.slot) {
+                st.eggsCaught += 1;
+                st.catchBounce = 1.0;
+                addMiniCoins(st, 1);
+                playSfx('pickup');
+            } else {
+                st.missed += 1;
+                st.coins = Math.max(0, st.coins - 1);
+                st.score = Math.max(0, st.score - 1);
+                playSfx('enemy_hit');
+                ctx.fillStyle = '#141414';
+                ctx.beginPath();
+                ctx.ellipse(ch.catchX, H * 0.815, W * 0.022, H * 0.011, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            st.eggs.splice(i, 1);
         }
     }
 }
@@ -1461,194 +2900,368 @@ function stepMiniGame(ts) {
     const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
     st.lastTs = ts;
     st.timeLeft -= dt;
+    if (st.actionCooldown > 0) st.actionCooldown--;
+    if (st.moveCooldown > 0) st.moveCooldown--;
 
     const cvs = document.getElementById('minigameCanvas');
-    const ctxMg = cvs.getContext('2d');
+    const ctx = cvs.getContext('2d');
     const W = cvs.width, H = cvs.height;
-    ctxMg.fillStyle = '#0f172a';
-    ctxMg.fillRect(0, 0, W, H);
 
     const L = keys.left || mgInput.left;
     const R = keys.right || mgInput.right;
     const U = keys.up || mgInput.up;
     const D = keys.down || mgInput.down;
+    if (mgInput.action) triggerMiniAction();
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
 
     if (st.lvlIdx === 0) {
-        ctxMg.fillStyle = '#ececec';
-        ctxMg.fillRect(40, 24, W - 80, H - 48);
-        ctxMg.strokeStyle = '#141414';
-        ctxMg.lineWidth = 3;
-        ctxMg.strokeRect(40, 24, W - 80, H - 48);
-        const slots = [
-            { x: W * 0.36, y: H * 0.44 },
-            { x: W * 0.36, y: H * 0.64 },
-            { x: W * 0.56, y: H * 0.44 },
-            { x: W * 0.56, y: H * 0.64 }
-        ];
-        st.spawnTimer++;
-        if (st.spawnTimer % 45 === 0) st.eggs.push({ slot: Math.floor(Math.random() * 4), p: 0 });
-        for (let i = st.eggs.length - 1; i >= 0; i--) {
-            const eg = st.eggs[i];
-            eg.p += 0.02;
-            const s = slots[eg.slot];
-            const ex = eg.slot < 2 ? (W * 0.22 + (s.x - W * 0.22) * eg.p) : (W * 0.78 - (W * 0.78 - s.x) * eg.p);
-            const ey = s.y - 24;
-            ctxMg.fillStyle = '#ffffff';
-            ctxMg.beginPath();
-            ctxMg.ellipse(ex, ey, 8, 12, 0, 0, Math.PI * 2);
-            ctxMg.fill();
-            if (eg.p >= 1) {
-                if (st.cossackSlot === eg.slot) { st.coins += 1; st.eggsCaught += 1; }
-                st.eggs.splice(i, 1);
-            }
-        }
-        const cur = slots[st.cossackSlot];
-        ctxMg.font = '34px Arial';
-        ctxMg.fillText('🥷', cur.x - 16, cur.y + 12);
+        drawCossackEggCatcher(ctx, W, H, st);
     } else if (st.lvlIdx === 1) {
-        ctxMg.fillStyle = '#2e5927';
-        ctxMg.fillRect(0, H - 36, W, 36);
-        if (L) st.mX -= 5;
-        if (R) st.mX += 5;
+        ctx.fillStyle = '#2e5927';
+        ctx.fillRect(0, H - 36, W, 36);
+        if (L) st.mX -= 5.5;
+        if (R) st.mX += 5.5;
+        if (U || D) triggerMiniAction();
+        st.mX = Math.max(20, Math.min(W - 40, st.mX));
         st.mVy += 0.55;
         st.mY += st.mVy;
         if (st.mY >= H - 64) { st.mY = H - 64; st.mVy = 0; st.mOnGround = true; }
-        if (st.spawnTimer++ % 70 === 0) st.mObstacles.push({ x: W, y: H - 62, w: 28, h: 26 });
+
+        if (st.spawnTimer % 70 === 0) {
+            st.mObstacles.push({ x: W, y: H - 62, w: 28, h: 26 });
+            st.mCoins.push({ x: W + 90, y: H - 125, taken: false });
+        }
+        st.spawnTimer++;
+        for (const c of st.mCoins) {
+            c.x -= 4;
+            if (!c.taken) {
+                ctx.font = '22px Arial';
+                ctx.fillText('🪙', c.x, c.y);
+                if (Math.hypot(st.mX - c.x, st.mY - c.y) < 34) { c.taken = true; addMiniCoins(st, 2); playSfx('pickup'); }
+            }
+        }
         for (const ob of st.mObstacles) {
             ob.x -= 4.5;
-            ctxMg.fillStyle = '#c62828';
-            ctxMg.fillRect(ob.x, ob.y, ob.w, ob.h);
-            if (ob.x < st.mX && ob.x > st.mX - 10) st.coins += 1;
+            ctx.fillStyle = '#c62828';
+            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+            if (rectIntersect(st.mX - 14, st.mY - 24, 28, 36, ob.x, ob.y, ob.w, ob.h)) {
+                st.coins = Math.max(0, st.coins - 1);
+                st.score = Math.max(0, st.score - 1);
+                ob.x = -50;
+                playSfx('enemy_hit');
+            }
         }
-        ctxMg.font = '32px Arial';
-        ctxMg.fillText('🥷', st.mX - 16, st.mY + 6);
+        ctx.font = '32px Arial';
+        ctx.fillText('🥷', st.mX - 16, st.mY + 6);
     } else if (st.lvlIdx === 2) {
         if (L) st.dX -= 5.5;
         if (R) st.dX += 5.5;
+        if (D) st.dY += 5.5;
         if (U) st.dY -= 4.5;
-        if (D) st.dY += 4.5;
         st.dX = Math.max(24, Math.min(W - 24, st.dX));
         st.dY = Math.max(36, Math.min(H - 24, st.dY));
-        if (st.spawnTimer++ % 35 === 0) st.dObstacles.push({ x: 30 + Math.random() * (W - 60), y: 20, r: 15 });
+        st.spawnTimer++;
+        if (st.spawnTimer % 32 === 0) {
+            st.dObstacles.push({ x: 30 + Math.random() * (W - 60), y: 20, r: 16 });
+        }
         for (let i = st.dObstacles.length - 1; i >= 0; i--) {
             const o = st.dObstacles[i];
-            o.y += 4;
-            ctxMg.fillStyle = '#ff7043';
-            ctxMg.beginPath(); ctxMg.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctxMg.fill();
-            if (o.y > H) { st.coins += 1; st.dObstacles.splice(i, 1); }
+            o.y += 4.2;
+            ctx.fillStyle = '#ff7043';
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+            if (Math.hypot(st.dX - o.x, st.dY - o.y) < o.r + 16) {
+                st.coins = Math.max(0, st.coins - 1);
+                st.score = Math.max(0, st.score - 1);
+                st.dObstacles.splice(i, 1);
+                playSfx('enemy_hit');
+            } else if (o.y > H) {
+                addMiniCoins(st, 1);
+                st.dObstacles.splice(i, 1);
+            }
         }
-        ctxMg.font = '30px Arial';
-        ctxMg.fillText('⚔️', st.dX - 15, st.dY + 10);
+        ctx.font = '30px Arial';
+        ctx.fillText('⚔️', st.dX - 15, st.dY + 10);
     } else if (st.lvlIdx === 3) {
         const ox = Math.floor((W - st.cols * st.cell) / 2);
         const oy = 32;
-        ctxMg.strokeStyle = '#ffd700';
-        ctxMg.strokeRect(ox, oy, st.cols * st.cell, st.rows * st.cell);
+        ctx.strokeStyle = '#ffd700';
+        ctx.strokeRect(ox, oy, st.cols * st.cell, st.rows * st.cell);
+        if (L && st.px > 0 && st.moveCooldown <= 0) { st.px--; st.moveCooldown = 6; }
+        if (R && st.px + st.piece[0].length < st.cols && st.moveCooldown <= 0) { st.px++; st.moveCooldown = 6; }
         st.dropTimer += D ? 4 : 1;
-        if (st.dropTimer >= 24) {
+        if (st.dropTimer >= 22) {
             st.dropTimer = 0;
             st.py++;
             if (st.py + st.piece.length >= st.rows) {
-                st.coins += 3; st.py = 0; st.px = 2;
+                for (let r = 0; r < st.piece.length; r++) {
+                    for (let c = 0; c < st.piece[r].length; c++) {
+                        if (st.piece[r][c]) st.grid[st.py + r][st.px + c] = 1;
+                    }
+                }
+                addMiniCoins(st, 3);
+                playSfx('pickup');
+                st.py = 0;
+                st.px = 2;
                 st.piece = TETROMINOES_MG[Math.floor(Math.random() * TETROMINOES_MG.length)];
             }
         }
-        ctxMg.fillStyle = '#00e5ff';
-        for (let r = 0; r < st.piece.length; r++) {
-            for (let c = 0; c < st.piece[r].length; c++) {
-                if (st.piece[r][c]) ctxMg.fillRect(ox + (st.px + c) * st.cell + 1, oy + (st.py + r) * st.cell + 1, st.cell - 2, st.cell - 2);
-            }
-        }
-    } else if (st.lvlIdx === 4) {
-        ctxMg.fillStyle = '#0a2e52';
-        ctxMg.fillRect(0, H * 0.48, W, H * 0.52);
-        st.shipX += st.shipDir * 2.4;
-        if (st.shipX < 140 || st.shipX > W - 140) st.shipDir *= -1;
-        if (L) st.aimX -= 6; if (R) st.aimX += 6; if (U) st.aimY -= 6; if (D) st.aimY += 6;
-        ctxMg.fillStyle = '#546e7a';
-        ctxMg.fillRect(st.shipX - 75, H * 0.44, 150, 26);
-        ctxMg.strokeStyle = '#00e5ff';
-        ctxMg.beginPath(); ctxMg.arc(st.aimX, st.aimY, 24, 0, Math.PI * 2); ctxMg.stroke();
-    } else if (st.lvlIdx === 5) {
-        if (L) st.cX -= 5; if (R) st.cX += 5; if (U) st.cY -= 4; if (D) st.cY += 4;
-        if (st.spawnTimer++ % 45 === 0) st.cEnemies.push({ x: W, y: H - 64 });
-        for (let i = st.cEnemies.length - 1; i >= 0; i--) {
-            st.cEnemies[i].x -= 3.5;
-            ctxMg.fillStyle = '#ef5350';
-            ctxMg.fillRect(st.cEnemies[i].x, st.cEnemies[i].y, 26, 28);
-            for (let j = st.cBullets.length - 1; j >= 0; j--) {
-                if (rectIntersect(st.cBullets[j].x, st.cBullets[j].y, 12, 5, st.cEnemies[i].x, st.cEnemies[i].y, 26, 28)) {
-                    st.cBullets.splice(j, 1); st.cEnemies.splice(i, 1); st.coins += 2; break;
+        for (let r = 0; r < st.rows; r++) {
+            for (let c = 0; c < st.cols; c++) {
+                if (st.grid[r][c]) {
+                    ctx.fillStyle = '#d4af37';
+                    ctx.fillRect(ox + c * st.cell + 1, oy + r * st.cell + 1, st.cell - 2, st.cell - 2);
                 }
             }
         }
-        ctxMg.fillStyle = '#ffeb3b';
-        for (let i = st.cBullets.length - 1; i >= 0; i--) { st.cBullets[i].x += 9; ctxMg.fillRect(st.cBullets[i].x, st.cBullets[i].y, 12, 5); }
-        ctxMg.fillStyle = '#00e676';
-        ctxMg.fillRect(st.cX - 13, st.cY, 26, 28);
+        ctx.fillStyle = '#00e5ff';
+        for (let r = 0; r < st.piece.length; r++) {
+            for (let c = 0; c < st.piece[r].length; c++) {
+                if (st.piece[r][c]) {
+                    ctx.fillRect(ox + (st.px + c) * st.cell + 1, oy + (st.py + r) * st.cell + 1, st.cell - 2, st.cell - 2);
+                }
+            }
+        }
+    } else if (st.lvlIdx === 4) {
+        ctx.fillStyle = '#0a2e52';
+        ctx.fillRect(0, H * 0.48, W, H * 0.52);
+        st.shipX += st.shipDir * 2.4;
+        if (st.shipX < 140 || st.shipX > W - 140) st.shipDir *= -1;
+        ctx.fillStyle = '#546e7a';
+        ctx.fillRect(st.shipX - 75, H * 0.44, 150, 26);
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(st.shipX - 30, H * 0.36, 60, 22);
+        ctx.fillStyle = '#ffeb3b';
+        ctx.font = 'bold 14px Oswald, Arial';
+        ctx.fillText('КРЕЙСЕР «МОСКВА»', st.shipX - 56, H * 0.33);
+
+        if (L) st.aimX -= 6;
+        if (R) st.aimX += 6;
+        if (U) st.aimY -= 6;
+        if (D) st.aimY += 6;
+        st.aimX = Math.max(30, Math.min(W - 30, st.aimX));
+        st.aimY = Math.max(30, Math.min(H - 30, st.aimY));
+
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(st.aimX, st.aimY, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(st.aimX - 34, st.aimY); ctx.lineTo(st.aimX + 34, st.aimY);
+        ctx.moveTo(st.aimX, st.aimY - 34); ctx.lineTo(st.aimX, st.aimY + 34);
+        ctx.stroke();
+    } else if (st.lvlIdx === 5) {
+        ctx.fillStyle = '#263238';
+        ctx.fillRect(0, H - 36, W, 36);
+        if (L) st.cX -= 5.5;
+        if (R) st.cX += 5.5;
+        if (U) st.cY -= 4.5;
+        if (D) st.cY += 4.5;
+        st.cX = Math.max(20, Math.min(W - 30, st.cX));
+        st.cY = Math.max(40, Math.min(H - 64, st.cY));
+
+        st.spawnTimer++;
+        if (st.spawnTimer % 45 === 0) {
+            st.cEnemies.push({ x: W, y: H - 64 });
+        }
+        ctx.fillStyle = '#ffeb3b';
+        for (let i = st.cBullets.length - 1; i >= 0; i--) {
+            const b = st.cBullets[i];
+            b.x += b.vx;
+            ctx.fillRect(b.x, b.y, 12, 5);
+            if (b.x > W) st.cBullets.splice(i, 1);
+        }
+        for (let i = st.cEnemies.length - 1; i >= 0; i--) {
+            const e = st.cEnemies[i];
+            e.x -= 3.6;
+            ctx.fillStyle = '#ef5350';
+            ctx.fillRect(e.x, e.y, 26, 28);
+            for (let j = st.cBullets.length - 1; j >= 0; j--) {
+                if (rectIntersect(st.cBullets[j].x, st.cBullets[j].y, 12, 5, e.x, e.y, 26, 28)) {
+                    st.cBullets.splice(j, 1);
+                    st.cEnemies.splice(i, 1);
+                    addMiniCoins(st, 2);
+                    playSfx('enemy_hit');
+                    break;
+                }
+            }
+        }
+        ctx.fillStyle = '#00e676';
+        ctx.fillRect(st.cX - 13, st.cY, 26, 28);
     } else if (st.lvlIdx === 6) {
-        if (L) st.aimX -= 6; if (R) st.aimX += 6; if (U) st.aimY -= 6; if (D) st.aimY += 6;
+        if (L) st.aimX -= 6;
+        if (R) st.aimX += 6;
+        if (U) st.aimY -= 6;
+        if (D) st.aimY += 6;
+        st.aimX = Math.max(25, Math.min(W - 25, st.aimX));
+        st.aimY = Math.max(25, Math.min(H - 25, st.aimY));
+
         for (const tg of st.targets) {
             if (!tg.hit) {
                 tg.x += Math.sin(ts * 0.003 + tg.y) * 1.8;
-                ctxMg.fillStyle = '#ff5252';
-                ctxMg.beginPath(); ctxMg.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2); ctxMg.fill();
+                ctx.fillStyle = '#ff5252';
+                ctx.beginPath();
+                ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+                ctx.fill();
             }
         }
-        if (st.targets.every(t => t.hit)) st.targets.forEach(t => { t.hit = false; });
-        ctxMg.strokeStyle = '#ffd700';
-        ctxMg.beginPath(); ctxMg.arc(st.aimX, st.aimY, 20, 0, Math.PI * 2); ctxMg.stroke();
+        if (st.targets.every(t => t.hit)) {
+            st.targets.forEach(t => { t.hit = false; t.x = 120 + Math.random() * (W - 240); });
+        }
+        ctx.strokeStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(st.aimX, st.aimY, 20, 0, Math.PI * 2);
+        ctx.stroke();
     } else if (st.lvlIdx === 7) {
-        if (L) st.catcherX -= 7; if (R) st.catcherX += 7;
+        if (L) st.catcherX -= 7.5;
+        if (R) st.catcherX += 7.5;
+        if (U) st.catcherX -= 4.0;
+        if (D) st.catcherX += 4.0;
         st.catcherX = Math.max(50, Math.min(W - 50, st.catcherX));
-        if (!st.ball) st.ball = { x: W / 2, y: H - 90, vx: 4.5, vy: -4.5 };
+        if (!st.ball) {
+            st.ball = { x: W / 2, y: H - 90, vx: 4.5, vy: -4.5 };
+        }
         const bl = st.ball;
-        bl.x += bl.vx; bl.y += bl.vy;
+        bl.x += bl.vx;
+        bl.y += bl.vy;
         if (bl.x < 10 || bl.x > W - 10) bl.vx *= -1;
         if (bl.y < 10) bl.vy *= -1;
         if (bl.y > H) { bl.x = st.catcherX; bl.y = H - 80; bl.vy = -4.5; }
-        if (bl.y >= H - 56 && bl.y <= H - 40 && Math.abs(bl.x - st.catcherX) < 52) bl.vy = -Math.abs(bl.vy);
-        for (const blk of st.blocks) {
-            if (blk.alive && rectIntersect(bl.x - 8, bl.y - 8, 16, 16, blk.x, blk.y, blk.w, blk.h)) { blk.alive = false; bl.vy *= -1; st.coins += 2; }
-            if (blk.alive) { ctxMg.fillStyle = '#0288d1'; ctxMg.fillRect(blk.x, blk.y, blk.w, blk.h); }
+        if (bl.y >= H - 56 && bl.y <= H - 40 && Math.abs(bl.x - st.catcherX) < 52) {
+            bl.vy = -Math.abs(bl.vy);
+            playSfx('jump');
         }
-        ctxMg.fillStyle = '#ffd700'; ctxMg.fillRect(st.catcherX - 50, H - 50, 100, 14);
-        ctxMg.fillStyle = '#ffffff'; ctxMg.beginPath(); ctxMg.arc(bl.x, bl.y, 8, 0, Math.PI * 2); ctxMg.fill();
+        for (const blk of st.blocks) {
+            if (blk.alive && rectIntersect(bl.x - 8, bl.y - 8, 16, 16, blk.x, blk.y, blk.w, blk.h)) {
+                blk.alive = false;
+                bl.vy *= -1;
+                addMiniCoins(st, 2);
+                playSfx('crate_break');
+            }
+            if (blk.alive) {
+                ctx.fillStyle = '#0288d1';
+                ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+            }
+        }
+        ctx.fillStyle = '#ffd700';
+        ctx.fillRect(st.catcherX - 50, H - 50, 100, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bl.x, bl.y, 8, 0, Math.PI * 2);
+        ctx.fill();
     } else if (st.lvlIdx === 8) {
-        if (L) st.tX -= 6; if (R) st.tX += 6; if (U) st.tY -= 5; if (D) st.tY += 5;
-        ctxMg.font = '26px Arial'; ctxMg.fillText('🙋', st.fareX, st.fareY);
-        if (Math.hypot(st.tX - st.fareX, st.tY - st.fareY) < 36) { st.coins += 4; st.fareX = 80 + Math.random() * (W - 160); st.fareY = 60 + Math.random() * (H - 120); }
-        ctxMg.font = '30px Arial'; ctxMg.fillText('🚕', st.tX - 15, st.tY + 10);
+        if (L) st.tX -= 6;
+        if (R) st.tX += 6;
+        if (U) st.tY -= 5;
+        if (D) st.tY += 5;
+        st.tX = Math.max(30, Math.min(W - 30, st.tX));
+        st.tY = Math.max(40, Math.min(H - 30, st.tY));
+        ctx.font = '26px Arial';
+        ctx.fillText('🙋', st.fareX, st.fareY);
+        if (Math.hypot(st.tX - st.fareX, st.tY - st.fareY) < 36) {
+            addMiniCoins(st, 4);
+            st.fareX = 80 + Math.random() * (W - 160);
+            st.fareY = 60 + Math.random() * (H - 120);
+            playSfx('pickup');
+        }
+        ctx.font = '30px Arial';
+        ctx.fillText('🚕', st.tX - 15, st.tY + 10);
     } else if (st.lvlIdx === 9) {
         const syms = ['₿', '🔱', '⚡', '💎'];
-        if (st.spinning && --st.spinFrames >= 0) {
-            st.reels = [syms[Math.floor(Math.random() * 4)], syms[Math.floor(Math.random() * 4)], syms[Math.floor(Math.random() * 4)]];
-            if (st.spinFrames === 0) { st.spinning = false; st.coins += (st.reels[0] === st.reels[1] || st.reels[1] === st.reels[2]) ? 5 : 1; }
+        if (st.spinning) {
+            st.spinFrames--;
+            st.reels = [
+                syms[Math.floor(Math.random() * syms.length)],
+                syms[Math.floor(Math.random() * syms.length)],
+                syms[Math.floor(Math.random() * syms.length)]
+            ];
+            if (st.spinFrames <= 0) {
+                st.spinning = false;
+                if (st.reels[0] === st.reels[1] || st.reels[1] === st.reels[2]) {
+                    addMiniCoins(st, 5);
+                    playSfx('pickup');
+                } else {
+                    addMiniCoins(st, 1);
+                }
+            }
         }
-        ctxMg.font = 'bold 44px Arial'; ctxMg.fillStyle = '#ffd700';
-        ctxMg.fillText(st.reels.join('  |  '), W / 2 - 120, H / 2 + 14);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(W / 2 - 170, H / 2 - 55, 340, 110);
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(W / 2 - 170, H / 2 - 55, 340, 110);
+        ctx.font = 'bold 46px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd700';
+        ctx.fillText(st.reels.join('  |  '), W / 2, H / 2 + 16);
+        ctx.textAlign = 'left';
     } else if (st.lvlIdx === 10) {
-        if (U) st.fY -= 5.5; if (D) st.fY += 5.5;
+        if (U) st.fY -= 5.5;
+        if (D) st.fY += 5.5;
+        if (L) st.fY -= 2.5;
+        if (R) st.fY += 2.5;
         st.fY = Math.max(35, Math.min(H - 35, st.fY));
-        if (st.spawnTimer++ % 42 === 0) st.fObstacles.push({ x: W, y: 40 + Math.random() * (H - 80), w: 30, h: 30 });
+        st.spawnTimer++;
+        if (st.spawnTimer % 42 === 0) {
+            st.fObstacles.push({ x: W, y: 40 + Math.random() * (H - 80), w: 30, h: 30 });
+        }
         for (let i = st.fObstacles.length - 1; i >= 0; i--) {
-            st.fObstacles[i].x -= 6;
-            ctxMg.fillStyle = '#ff5252'; ctxMg.fillRect(st.fObstacles[i].x, st.fObstacles[i].y, 30, 30);
-            if (st.fObstacles[i].x < -40) { st.coins += 2; st.fObstacles.splice(i, 1); }
+            const ob = st.fObstacles[i];
+            ob.x -= 6;
+            ctx.fillStyle = '#ff5252';
+            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+            if (rectIntersect(110, st.fY - 14, 38, 24, ob.x, ob.y, ob.w, ob.h)) {
+                st.coins = Math.max(0, st.coins - 1);
+                st.score = Math.max(0, st.score - 1);
+                st.fObstacles.splice(i, 1);
+                playSfx('enemy_hit');
+            } else if (ob.x < -40) {
+                addMiniCoins(st, 2);
+                st.fObstacles.splice(i, 1);
+            }
         }
-        ctxMg.font = '32px Arial'; ctxMg.fillText('🛸', 105, st.fY + 10);
+        ctx.font = '32px Arial';
+        ctx.fillText('🛸', 105, st.fY + 10);
     } else if (st.lvlIdx === 11) {
-        if (L) st.aimX -= 6; if (R) st.aimX += 6; if (U) st.aimY -= 6; if (D) st.aimY += 6;
+        if (L) st.aimX -= 6;
+        if (R) st.aimX += 6;
+        if (U) st.aimY -= 6;
+        if (D) st.aimY += 6;
+        st.aimX = Math.max(25, Math.min(W - 25, st.aimX));
+        st.aimY = Math.max(25, Math.min(H - 25, st.aimY));
         for (const ho of st.hiddenObjs) {
-            if (!ho.found && Math.hypot(st.aimX - (ho.x + 12), st.aimY - (ho.y - 10)) < 26) { ho.found = true; st.coins += 3; }
-            if (!ho.found) { ctxMg.font = '26px Arial'; ctxMg.fillText(ho.icon, ho.x, ho.y); }
+            if (!ho.found && Math.hypot(st.aimX - (ho.x + 12), st.aimY - (ho.y - 10)) < 26) {
+                ho.found = true;
+                addMiniCoins(st, 3);
+                playSfx('pickup');
+            }
+            if (!ho.found) {
+                ctx.font = '26px Arial';
+                ctx.fillText(ho.icon, ho.x, ho.y);
+            }
         }
-        if (st.hiddenObjs.every(o => o.found)) st.hiddenObjs.forEach(o => { o.found = false; });
-        ctxMg.strokeStyle = '#ffd700'; ctxMg.beginPath(); ctxMg.arc(st.aimX, st.aimY, 16, 0, Math.PI * 2); ctxMg.stroke();
+        if (st.hiddenObjs.every(o => o.found)) {
+            st.hiddenObjs.forEach(o => { o.found = false; o.x = 70 + Math.random() * (W - 140); o.y = 60 + Math.random() * (H - 120); });
+        }
+        ctx.strokeStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(st.aimX, st.aimY, 16, 0, Math.PI * 2);
+        ctx.stroke();
     }
 
     const statsEl = document.getElementById('minigame-hud-stats');
-    if (statsEl) statsEl.innerText = `🪙 Монеток: ${st.coins} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
+    if (statsEl) {
+        if (st.lvlIdx === 0) {
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Яєць: ${st.eggsCaught} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
+        } else {
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
+        }
+    }
 
     if (st.timeLeft <= 0) {
         finishMiniGame(true);
@@ -1658,56 +3271,120 @@ function stepMiniGame(ts) {
 }
 
 function finishMiniGame(claimReward) {
-    if (miniGameRaf) { cancelAnimationFrame(miniGameRaf); miniGameRaf = null; }
+    if (miniGameRaf) {
+        cancelAnimationFrame(miniGameRaf);
+        miniGameRaf = null;
+    }
     const modal = document.getElementById('minigame-modal');
-    if (modal) modal.classList.add('hidden');
-    if (claimReward && miniGameState && player) {
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('minigame-bw-mode');
+    }
+
+    if (claimReward && miniGameState) {
         player.coins = (player.coins || 0) + (miniGameState.coins || 0);
         player.hp = Math.min(player.maxHp, player.hp + 1);
+        player.knives += 3;
+        player.pistolAmmo += 3;
+        playSfx('pickup');
         updateHUD();
     }
     miniGameState = null;
     gameRunning = true;
-    scheduleLoop();
+    requestAnimationFrame(gameLoop);
 }
 
-(function bindMiniGameUi() {
+(function bindMiniGameControls() {
     const cvs = document.getElementById('minigameCanvas');
     if (cvs) {
         cvs.addEventListener('pointermove', (e) => {
             if (!miniGameState) return;
-            const r = cvs.getBoundingClientRect();
-            miniGameState.aimX = ((e.clientX - r.left) / r.width) * cvs.width;
-            miniGameState.aimY = ((e.clientY - r.top) / r.height) * cvs.height;
-            if (miniGameState.lvlIdx === 7) miniGameState.catcherX = miniGameState.aimX;
+            const rect = cvs.getBoundingClientRect();
+            const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+            const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+            miniGameState.aimX = mx;
+            miniGameState.aimY = my;
+            if (miniGameState.lvlIdx === 7) miniGameState.catcherX = mx;
+            if (miniGameState.lvlIdx === 11) {
+                for (const ho of miniGameState.hiddenObjs) {
+                    if (!ho.found && Math.hypot(mx - (ho.x + 12), my - (ho.y - 10)) < 28) {
+                        ho.found = true;
+                        addMiniCoins(miniGameState, 3);
+                        playSfx('pickup');
+                    }
+                }
+            }
         });
         cvs.addEventListener('pointerdown', (e) => {
             if (!miniGameState) return;
-            const r = cvs.getBoundingClientRect();
-            miniGameState.aimX = ((e.clientX - r.left) / r.width) * cvs.width;
-            miniGameState.aimY = ((e.clientY - r.top) / r.height) * cvs.height;
+            const rect = cvs.getBoundingClientRect();
+            const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+            const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+            miniGameState.aimX = mx;
+            miniGameState.aimY = my;
+            if (miniGameState.lvlIdx === 0) {
+                const topHalf = my < cvs.height * 0.48;
+                const rightHalf = mx >= cvs.width * 0.5;
+                if (topHalf && !rightHalf) setCossackEggSlot(0);
+                else if (!topHalf && !rightHalf) setCossackEggSlot(1);
+                else if (topHalf && rightHalf) setCossackEggSlot(2);
+                else setCossackEggSlot(3);
+                playSfx('pickup');
+                return;
+            }
+            if (miniGameState.lvlIdx === 11) {
+                for (const ho of miniGameState.hiddenObjs) {
+                    if (!ho.found && Math.hypot(mx - (ho.x + 12), my - (ho.y - 10)) < 32) {
+                        ho.found = true;
+                        addMiniCoins(miniGameState, 3);
+                        playSfx('pickup');
+                    }
+                }
+            }
             triggerMiniAction();
         });
     }
-    const bindBtn = (id, prop) => {
+
+    const bindMgBtn = (id, prop) => {
         const btn = document.getElementById(id);
         if (!btn) return;
         btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             mgInput[prop] = true;
-            if (prop === 'action') triggerMiniAction();
-            else handleMiniDirPress(prop);
+            if (prop === 'action') {
+                triggerMiniAction();
+            } else {
+                btn.classList.add('is-pressed');
+                handleMiniDirPress(prop);
+            }
         });
-        const rel = (e) => { if (e) e.preventDefault(); mgInput[prop] = false; };
-        btn.addEventListener('pointerup', rel);
-        btn.addEventListener('pointercancel', rel);
-        btn.addEventListener('pointerleave', rel);
+        const release = (e) => {
+            if (e) e.preventDefault();
+            btn.classList.remove('is-pressed');
+            mgInput[prop] = false;
+        };
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('pointerleave', release);
     };
-    bindBtn('mg-btn-left', 'left');
-    bindBtn('mg-btn-right', 'right');
-    bindBtn('mg-btn-up', 'up');
-    bindBtn('mg-btn-down', 'down');
-    bindBtn('mg-btn-action', 'action');
-})();
 
-renderLevelsGrid();
+    bindMgBtn('mg-btn-left', 'left');
+    bindMgBtn('mg-btn-up', 'up');
+    bindMgBtn('mg-btn-down', 'down');
+    bindMgBtn('mg-btn-right', 'right');
+    bindMgBtn('mg-btn-action', 'action');
+
+    window.addEventListener('keydown', (e) => {
+        if (!miniGameState) return;
+        if (miniGameState.lvlIdx === 0) {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyQ' || e.code === 'Digit1') { e.preventDefault(); setCossackEggSlot(0); }
+            else if (e.code === 'ArrowDown' || e.code === 'KeyA' || e.code === 'Digit2') { e.preventDefault(); setCossackEggSlot(1); }
+            else if (e.code === 'ArrowUp' || e.code === 'KeyE' || e.code === 'Digit3') { e.preventDefault(); setCossackEggSlot(2); }
+            else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'Digit4') { e.preventDefault(); setCossackEggSlot(3); }
+        }
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyJ') {
+            e.preventDefault();
+            triggerMiniAction();
+        }
+    });
+})();
