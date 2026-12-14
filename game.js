@@ -132,6 +132,10 @@ const SPRITE_PATHS = {
     cossack_plat_isl_2: 'cossack_plat_isl_2.png',
     cossack_plat_isl_3: 'cossack_plat_isl_3.png',
     cossack_plat_isl_4: 'cossack_plat_isl_4.png',
+    modern_plat_1: 'modern_plat_1.png',
+    modern_plat_2: 'modern_plat_2.png',
+    modern_plat_3: 'modern_plat_3.png',
+    modern_plat_4: 'modern_plat_4.png',
 
     // Запасні базові спрайти епох
     enemy_era0: 'russian_shooter.png',
@@ -1039,11 +1043,76 @@ const COSSACK_PLAT_CATALOG = [
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
+const MODERN_PLAT_CATALOG = [
+    { key: 'modern_plat_1', natW: 281, natH: 95, walkRatio: 0.6217 },
+    { key: 'modern_plat_2', natW: 539, natH: 186, walkRatio: 0.3463 },
+    { key: 'modern_plat_3', natW: 424, natH: 192, walkRatio: 0.3496 },
+    { key: 'modern_plat_4', natW: 375, natH: 142, walkRatio: 0.3436 }
+];
+
+// Рівномірне збільшення розмірів платформ першої епохи
 const PLATFORM_SCALE = 2.22;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
     const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.15;
+
+    // ЕПОХА 2 (Сучасність, війна, АТО): платформи з розбитого мосту та дороги.
+    // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
+    if (lvl.era === 1) {
+        const modernLayout = [
+            // 1-й ярус (1 стрибок від землі = 155px)
+            { specIdx: 0, x: 260,  roadY: groundY - 155, w: 340 },
+            { specIdx: 2, x: 820,  roadY: groundY - 155, w: 380 },
+            { specIdx: 1, x: 1440, roadY: groundY - 155, w: 480 },
+            { specIdx: 3, x: 2140, roadY: groundY - 155, w: 400 },
+            { specIdx: 0, x: 2760, roadY: groundY - 155, w: 340 },
+            { specIdx: 2, x: 3320, roadY: groundY - 155, w: 380 },
+
+            // 2-й ярус (на 170px вище 1-го ярусу)
+            { specIdx: 2, x: 520,  roadY: groundY - 325, w: 370 },
+            { specIdx: 1, x: 1120, roadY: groundY - 325, w: 470, moveAxis: 'x', moveRange: 75, moveSpeed: 1.2 },
+            { specIdx: 3, x: 1840, roadY: groundY - 325, w: 390 },
+            { specIdx: 0, x: 2480, roadY: groundY - 325, w: 340, moveAxis: 'y', moveRange: 30, moveSpeed: 1.15 },
+            { specIdx: 1, x: 3040, roadY: groundY - 325, w: 470 },
+
+            // 3-й ярус (на 180px вище 2-го ярусу)
+            { specIdx: 0, x: 780,  roadY: groundY - 505, w: 340 },
+            { specIdx: 2, x: 1560, roadY: groundY - 505, w: 390 },
+            { specIdx: 1, x: 2260, roadY: groundY - 505, w: 480 },
+            { specIdx: 3, x: 2980, roadY: groundY - 505, w: 390 },
+
+            // 4-й ярус (верхній ярус)
+            { specIdx: 1, x: 1080, roadY: groundY - 685, w: 480 },
+            { specIdx: 2, x: 1980, roadY: groundY - 685, w: 410 },
+            { specIdx: 0, x: 2780, roadY: groundY - 685, w: 360 }
+        ];
+
+        return modernLayout.map((item, idx) => {
+            const sp = MODERN_PLAT_CATALOG[item.specIdx];
+            const scaledW = Math.round(item.w * scale);
+            const drawH = Math.round(scaledW * (sp.natH / sp.natW));
+            const walkOffset = Math.round(drawH * sp.walkRatio);
+            return {
+                x: item.x,
+                baseX: item.x,
+                y: item.roadY,          // Колайдер рівно по білій розмітці посередині дороги
+                baseY: item.roadY,
+                w: scaledW,
+                h: 20,
+                spriteKey: sp.key,
+                walkOffset: walkOffset,
+                drawTop: item.roadY - walkOffset,
+                drawH: drawH,
+                moveAxis: item.moveAxis || null,
+                moveRange: item.moveRange || 0,
+                moveSpeed: item.moveSpeed || 0,
+                movePhase: idx * 1.1,
+                dx: 0,
+                dy: 0
+            };
+        });
+    }
 
     if (lvl.era !== 0) {
         const rawPlats = [
@@ -1338,7 +1407,7 @@ function initLevel(levelIdx) {
         { x: 2850, y: groundY - 190, type: 'pistol',  vx: 0, vy: 0, collected: false },
         { x: 2550, y: groundY - 310, type: 'coin',    vx: 0, vy: 0, collected: false },
         { x: 2250, y: groundY - 220, type: 'heart',   vx: 0, vy: 0, collected: false },
-        { x: 1950, y: groundY - 260, type: 'diamond', vx: 0, vy: 0, collected: false },
+        { x: 1200 + Math.floor(Math.random() * 2100), y: groundY - (180 + Math.floor(Math.random() * 280)), type: 'diamond', vx: 0, vy: 0, collected: false },
         { x: 1650, y: groundY - 350, type: 'coin',    vx: 0, vy: 0, collected: false },
         { x: 1350, y: groundY - 210, type: 'pistol',  vx: 0, vy: 0, collected: false },
         { x: 1050, y: groundY - 300, type: 'heart',   vx: 0, vy: 0, collected: false },
@@ -1351,8 +1420,13 @@ function initLevel(levelIdx) {
         { x: platforms[5].x + Math.round(platforms[5].w * 0.62), y: platforms[5].y - 58, type: 'heart',   vx: 0, vy: 0, collected: false },
         // Пляшка горілки висить прямо над стежкою 4-ї платформи
         { x: platforms[3].x + Math.round(platforms[3].w * 0.50), y: platforms[3].y - 74, type: 'vodka',   vx: 0, vy: 0, collected: false },
-        // Алмаз міні-гри висить прямо над стежкою 7-ї платформи
-        { x: platforms[6].x + Math.round(platforms[6].w * 0.48), y: platforms[6].y - 68, type: 'diamond', vx: 0, vy: 0, collected: false }
+        // Алмаз міні-гри випадково з'являється над однією з платформ рівня
+        (() => {
+            const candPlats = platforms.filter((_, idx) => idx >= 2 && idx <= Math.min(13, platforms.length - 1));
+            const chosenPlat = candPlats[Math.floor(Math.random() * candPlats.length)] || platforms[6];
+            const ratio = 0.25 + Math.random() * 0.5;
+            return { x: chosenPlat.x + Math.round(chosenPlat.w * ratio), y: chosenPlat.y - 68, type: 'diamond', vx: 0, vy: 0, collected: false };
+        })()
     ] : [
         { x: 430,  y: groundY - 210, type: 'knife',  vx: 0, vy: 0, collected: false },
         { x: 820,  y: groundY - 540, type: 'pistol', vx: 0, vy: 0, collected: false },
@@ -1361,8 +1435,15 @@ function initLevel(levelIdx) {
         { x: 2540, y: groundY - 705, type: 'heart',  vx: 0, vy: 0, collected: false },
         // Пляшка горілки (1 шт. на рівень — при взятті на 10с інвертує кнопки вліво/вправо і вгору/вниз)
         { x: 1440, y: groundY - 380, type: 'vodka',  vx: 0, vy: 0, collected: false },
-        // 1 АЛМАЗ НА РІВЕНЬ — запускає тематичну міні-ігру рівня
-        { x: 1720, y: groundY - 520, type: 'diamond', vx: 0, vy: 0, collected: false }
+        // 1 АЛМАЗ НА РІВЕНЬ — випадково розкиданий по рівню, запускає рандомну міні-гру
+        (() => {
+            if (platforms && platforms.length > 0) {
+                const chosenPlat = platforms[Math.floor(Math.random() * platforms.length)];
+                const ratio = 0.25 + Math.random() * 0.5;
+                return { x: chosenPlat.x + Math.round(chosenPlat.w * ratio), y: chosenPlat.y - 68, type: 'diamond', vx: 0, vy: 0, collected: false };
+            }
+            return { x: 850 + Math.floor(Math.random() * 2100), y: groundY - (220 + Math.floor(Math.random() * 320)), type: 'diamond', vx: 0, vy: 0, collected: false };
+        })()
     ]);
 
     const saberBtn = document.getElementById('btn-saber');
@@ -1699,7 +1780,7 @@ function update() {
 
         // Колізія з платформами 4 поверхів (по стежці + перенесення гравця рухомою платформою)
         for (let plat of platforms) {
-            const pathInset = plat.cossackSpriteKey ? Math.round(plat.w * 0.08) : 6;
+            const pathInset = (plat.cossackSpriteKey || plat.spriteKey) ? Math.round(plat.w * 0.05) : 6;
             if (player.vy >= 0 &&
                 player.x + player.w > plat.x + pathInset &&
                 player.x < plat.x + plat.w - pathInset &&
@@ -1864,7 +1945,8 @@ function update() {
         const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
         const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
-        const isNearPlayer = isStreltsy && Math.abs(distX) <= 135 && distY <= 95;
+        const isPikeman = (en.spriteKey === 'enemy_b1_5');
+        const isNearPlayer = (isStreltsy || isPikeman) && Math.abs(distX) <= 155 && distY <= 105;
         if (isNearPlayer) {
             en.facingDir = distX >= 0 ? 1 : -1;
             en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
@@ -2240,7 +2322,8 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
 
     // ПЛАТФОРМИ 4 ПОВЕРХІВ
     for (let plat of platforms) {
-        const pspr = plat.cossackSpriteKey && sprites[plat.cossackSpriteKey];
+        const platSprKey = plat.cossackSpriteKey || plat.spriteKey;
+        const pspr = platSprKey && sprites[platSprKey];
         if (pspr && pspr.loaded) {
             ctx.drawImage(pspr, plat.x, plat.drawTop, plat.w, plat.drawH);
         } else {
