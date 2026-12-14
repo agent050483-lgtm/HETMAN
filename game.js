@@ -1010,78 +1010,81 @@ function onEnemyDefeated(en) {
 }
 
 const COSSACK_PLAT_CATALOG = [
-    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.2987 },
-    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.3292 },
-    { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.3801 },
-    { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.3939 },
-    { key: 'cossack_plat_isl_1', natW: 1226, natH: 510, walkRatio: 0.3725 },
-    { key: 'cossack_plat_isl_2', natW: 1220, natH: 441, walkRatio: 0.3628 },
-    { key: 'cossack_plat_isl_3', natW: 1201, natH: 436, walkRatio: 0.3028 },
-    { key: 'cossack_plat_isl_4', natW: 1288, natH: 457, walkRatio: 0.326 }
+    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.285 },
+    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.315 },
+    { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.365 },
+    { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.375 },
+    { key: 'cossack_plat_isl_1',  natW: 1226, natH: 510, walkRatio: 0.365 },
+    { key: 'cossack_plat_isl_2',  natW: 1220, natH: 441, walkRatio: 0.355 },
+    { key: 'cossack_plat_isl_3',  natW: 1201, natH: 436, walkRatio: 0.310 },
+    { key: 'cossack_plat_isl_4',  natW: 1288, natH: 457, walkRatio: 0.325 }
 ];
 
-// Рівномірне масштабування платформ (1.35x) для просторіших ярусів
-const PLATFORM_SCALE = 1.12;
+// Рівномірне збільшення розмірів платформ першої епохи
+const PLATFORM_SCALE = 1.48;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
-    const scale = 1.15;
+    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.15;
+
     if (lvl.era !== 0) {
         const rawPlats = [
             // 1-й поверх (1 стрибок)
-            { x: 320,  y: groundY - 120, w: 280, h: 18 },
-            { x: 920,  y: groundY - 120, w: 300, h: 18 },
-            { x: 1580, y: groundY - 120, w: 290, h: 18 },
-            { x: 2240, y: groundY - 120, w: 310, h: 18 },
-            { x: 2920, y: groundY - 120, w: 320, h: 18 },
-            { x: 3520, y: groundY - 120, w: 280, h: 18 },
+            { x: 320,  y: groundY - 155, w: 280, h: 18 },
+            { x: 920,  y: groundY - 155, w: 300, h: 18 },
+            { x: 1580, y: groundY - 155, w: 290, h: 18 },
+            { x: 2240, y: groundY - 155, w: 310, h: 18 },
+            { x: 2920, y: groundY - 155, w: 320, h: 18 },
+            { x: 3520, y: groundY - 155, w: 280, h: 18 },
             // 2-й поверх (2 стрибки)
-            { x: 560,  y: groundY - 265, w: 300, h: 18 },
-            { x: 1260, y: groundY - 265, w: 320, h: 18 },
-            { x: 1960, y: groundY - 265, w: 300, h: 18 },
-            { x: 2640, y: groundY - 265, w: 320, h: 18 },
-            { x: 3280, y: groundY - 265, w: 300, h: 18 },
+            { x: 560,  y: groundY - 325, w: 300, h: 18 },
+            { x: 1260, y: groundY - 325, w: 320, h: 18 },
+            { x: 1960, y: groundY - 325, w: 300, h: 18 },
+            { x: 2640, y: groundY - 325, w: 320, h: 18 },
+            { x: 3280, y: groundY - 325, w: 300, h: 18 },
             // 3-й поверх (канат / підйом)
-            { x: 820,  y: groundY - 475, w: 320, h: 18 },
-            { x: 1680, y: groundY - 475, w: 340, h: 18 },
-            { x: 2480, y: groundY - 475, w: 320, h: 18 },
-            { x: 3120, y: groundY - 475, w: 320, h: 18 },
-            // 4-й поверх (драбина / 3-4 стрибки)
-            { x: 1160, y: groundY - 695, w: 360, h: 18 },
-            { x: 2140, y: groundY - 695, w: 420, h: 18 },
-            { x: 2960, y: groundY - 695, w: 380, h: 18 }
+            { x: 820,  y: groundY - 505, w: 320, h: 18 },
+            { x: 1680, y: groundY - 505, w: 340, h: 18 },
+            { x: 2480, y: groundY - 505, w: 320, h: 18 },
+            { x: 3120, y: groundY - 505, w: 320, h: 18 },
+            // 4-й поверх
+            { x: 1160, y: groundY - 685, w: 360, h: 18 },
+            { x: 2140, y: groundY - 685, w: 420, h: 18 },
+            { x: 2960, y: groundY - 685, w: 380, h: 18 }
         ];
         return rawPlats.map(p => ({
             x: p.x, y: p.y, w: Math.round(p.w * scale), h: p.h
         }));
     }
 
+    // ЕПОХА 1: Рівномірно збільшені платформи без перекриття.
+    // 1 стрибок: ~160px по Y або ~180px по X; подвійний стрибок: ~330px по Y або ~340px по X.
     const layout = [
-        // 1-й поверх (мінімум висота 1 стрибка від землі)
-        { specIdx: 4, x: 260,  pathY: groundY - 120, w: 260 },
-        { specIdx: 0, x: 820,  pathY: groundY - 120, w: 310 },
-        { specIdx: 5, x: 1440, pathY: groundY - 120, w: 260 },
-        { specIdx: 1, x: 2020, pathY: groundY - 120, w: 310 },
-        { specIdx: 6, x: 2640, pathY: groundY - 120, w: 260 },
-        { specIdx: 2, x: 3200, pathY: groundY - 120, w: 310 },
+        // 1-й ярус (висота 1 стрибка від землі = 160px; між платформами по горизонталі 180..330px)
+        { specIdx: 4, x: 220,  pathY: groundY - 160, w: 230 },
+        { specIdx: 0, x: 740,  pathY: groundY - 160, w: 270 },
+        { specIdx: 5, x: 1470, pathY: groundY - 160, w: 230 },
+        { specIdx: 1, x: 2000, pathY: groundY - 160, w: 270 },
+        { specIdx: 6, x: 2740, pathY: groundY - 160, w: 230 },
+        { specIdx: 2, x: 3270, pathY: groundY - 160, w: 270 },
 
-        // 2-й поверх (2 стрибки, з рухом вліво-вправо та вгору-вниз)
-        { specIdx: 6, x: 520,  pathY: groundY - 265, w: 250, moveAxis: 'x', moveRange: 95, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1180, pathY: groundY - 265, w: 300 },
-        { specIdx: 7, x: 1800, pathY: groundY - 265, w: 250, moveAxis: 'y', moveRange: 38, moveSpeed: 1.2 },
-        { specIdx: 3, x: 2420, pathY: groundY - 265, w: 300, moveAxis: 'x', moveRange: 90, moveSpeed: 1.4 },
-        { specIdx: 0, x: 3020, pathY: groundY - 265, w: 300 },
+        // 2-й ярус (на 165px вище 1-го ярусу = 1 стрибок з 1-го ярусу або подвійний стрибок із землі)
+        { specIdx: 6, x: 460,  pathY: groundY - 325, w: 230, moveAxis: 'x', moveRange: 85, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1120, pathY: groundY - 325, w: 265 },
+        { specIdx: 7, x: 1820, pathY: groundY - 325, w: 230, moveAxis: 'y', moveRange: 34, moveSpeed: 1.2 },
+        { specIdx: 3, x: 2420, pathY: groundY - 325, w: 265, moveAxis: 'x', moveRange: 85, moveSpeed: 1.35 },
+        { specIdx: 0, x: 3060, pathY: groundY - 325, w: 265 },
 
-        // 3-й поверх (канат / драбина)
-        { specIdx: 2, x: 780,  pathY: groundY - 475, w: 300 },
-        { specIdx: 5, x: 1560, pathY: groundY - 475, w: 270 },
-        { specIdx: 0, x: 2260, pathY: groundY - 475, w: 310 },
-        { specIdx: 4, x: 2920, pathY: groundY - 475, w: 260 },
+        // 3-й ярус (на 175px вище 2-го ярусу = 1 стрибок з 2-го або подвійний стрибок з 1-го)
+        { specIdx: 2, x: 760,  pathY: groundY - 500, w: 260 },
+        { specIdx: 5, x: 1520, pathY: groundY - 500, w: 235 },
+        { specIdx: 0, x: 2220, pathY: groundY - 500, w: 270 },
+        { specIdx: 4, x: 2920, pathY: groundY - 500, w: 235 },
 
-        // 4-й поверх (драбина / 3-4 стрибки)
-        { specIdx: 3, x: 1120, pathY: groundY - 695, w: 330 },
-        { specIdx: 0, x: 2060, pathY: groundY - 695, w: 350 },
-        { specIdx: 1, x: 2820, pathY: groundY - 695, w: 330 }
+        // 4-й ярус (верхній ярус: на 180px вище 3-го або підйом по канату/драбині)
+        { specIdx: 3, x: 1120, pathY: groundY - 680, w: 280 },
+        { specIdx: 0, x: 2040, pathY: groundY - 680, w: 290 },
+        { specIdx: 1, x: 2820, pathY: groundY - 680, w: 280 }
     ];
 
     return layout.map((item, idx) => {
@@ -1092,7 +1095,7 @@ function buildLevelPlatforms(lvl, groundY) {
         return {
             x: item.x,
             baseX: item.x,
-            y: item.pathY,
+            y: item.pathY,          // Колайдер проходить рівно по стежці платформи
             baseY: item.pathY,
             w: scaledW,
             h: 20,
@@ -1678,9 +1681,12 @@ function update() {
 
         // Колізія з платформами 4 поверхів (по стежці + перенесення гравця рухомою платформою)
         for (let plat of platforms) {
+            const pathInset = plat.cossackSpriteKey ? Math.round(plat.w * 0.08) : 6;
             if (player.vy >= 0 &&
-                player.x + player.w > plat.x + 6 && player.x < plat.x + plat.w - 6 &&
-                player.y + player.h >= plat.y && player.y + player.h - player.vy <= plat.y + 20) {
+                player.x + player.w > plat.x + pathInset &&
+                player.x < plat.x + plat.w - pathInset &&
+                player.y + player.h >= plat.y &&
+                player.y + player.h - player.vy <= plat.y + 22) {
                 player.x += (plat.dx || 0);
                 player.y = plat.y - player.h;
                 player.vy = 0;
