@@ -150,6 +150,18 @@ const SPRITE_PATHS = {
     enemy_b1_3_walk_5: 'enemy_b1_3_walk_5.png',
     enemy_b1_4: 'enemy_b1_4.png', // Крилатий гусар
     enemy_b1_5: 'enemy_b1_5.png', // Рейтар-пікінер
+    enemy_b1_5_walk_0: 'enemy_b1_5_walk_0.png',
+    enemy_b1_5_walk_1: 'enemy_b1_5_walk_1.png',
+    enemy_b1_5_walk_2: 'enemy_b1_5_walk_2.png',
+    enemy_b1_5_walk_3: 'enemy_b1_5_walk_3.png',
+    enemy_b1_5_walk_4: 'enemy_b1_5_walk_4.png',
+    enemy_b1_5_walk_5: 'enemy_b1_5_walk_5.png',
+    enemy_b1_5_attack_0: 'enemy_b1_5_attack_0.png',
+    enemy_b1_5_attack_1: 'enemy_b1_5_attack_1.png',
+    enemy_b1_5_attack_2: 'enemy_b1_5_attack_2.png',
+    enemy_b1_5_attack_3: 'enemy_b1_5_attack_3.png',
+    enemy_b1_5_attack_4: 'enemy_b1_5_attack_4.png',
+    enemy_b1_5_attack_5: 'enemy_b1_5_attack_5.png',
     enemy_b1_6: 'enemy_b1_6.png', // Стрілець-бердишник
     enemy_b1_6_walk_0: 'russian_shooter_walk_0.png',
     enemy_b1_6_walk_1: 'russian_shooter_walk_1.png',
@@ -1848,7 +1860,7 @@ function update() {
     const nowSec = performance.now() * 0.003;
     for (let en of enemies) {
         if (en.defeated || en.hp <= 0) continue;
-        en.animPhase = (en.animPhase || 0) + 0.14;
+        en.animPhase = (en.animPhase || 0) + 0.08;
         const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
         const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
@@ -2338,17 +2350,18 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         }
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
         const isHordeRaider = (en.spriteKey === 'enemy_b1_3');
+        const isPikeman = (en.spriteKey === 'enemy_b1_5');
         let usingFrameAnim = false;
         if (isStreltsy) {
             if ((en.axeSwingTimer || 0) > 0) {
-                const atkIdx = Math.floor(en.axeSwingTimer / 5) % 6;
+                const atkIdx = Math.floor(en.axeSwingTimer / 10) % 6;
                 const atkSpr = sprites[`enemy_b1_6_attack_${atkIdx}`];
                 if (atkSpr && atkSpr.loaded) {
                     enemySprite = atkSpr;
                     usingFrameAnim = true;
                 }
             } else {
-                const walkIdx = Math.floor((en.walkAnimTimer || 0) / 7) % 4;
+                const walkIdx = Math.floor((en.walkAnimTimer || 0) / 12) % 4;
                 const walkSpr = sprites[`enemy_b1_6_walk_${walkIdx}`];
                 if (walkSpr && walkSpr.loaded) {
                     enemySprite = walkSpr;
@@ -2356,11 +2369,27 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
                 }
             }
         } else if (isHordeRaider) {
-            const walkIdx = Math.floor((en.walkAnimTimer || 0) / 6) % 6;
+            const walkIdx = Math.floor((en.walkAnimTimer || 0) / 11) % 6;
             const walkSpr = sprites[`enemy_b1_3_walk_${walkIdx}`];
             if (walkSpr && walkSpr.loaded) {
                 enemySprite = walkSpr;
                 usingFrameAnim = true;
+            }
+        } else if (isPikeman) {
+            if ((en.axeSwingTimer || 0) > 0) {
+                const atkIdx = Math.floor(en.axeSwingTimer / 10) % 6;
+                const atkSpr = sprites[`enemy_b1_5_attack_${atkIdx}`];
+                if (atkSpr && atkSpr.loaded) {
+                    enemySprite = atkSpr;
+                    usingFrameAnim = true;
+                }
+            } else {
+                const walkIdx = Math.floor((en.walkAnimTimer || 0) / 11) % 6;
+                const walkSpr = sprites[`enemy_b1_5_walk_${walkIdx}`];
+                if (walkSpr && walkSpr.loaded) {
+                    enemySprite = walkSpr;
+                    usingFrameAnim = true;
+                }
             }
         }
 
