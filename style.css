@@ -655,3 +655,46 @@ button:active {
     color: #fff;
     cursor: pointer;
 }
+
+
+/* 2 великі круглі кнопки Вліво / Вправо для Арканоїду Кримського мосту */
+.ark-dir-btn {
+    position: absolute;
+    bottom: 14px;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8 70%, #1e3a8a);
+    color: #ffffff;
+    font-size: 34px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    z-index: 12;
+    padding: 0;
+    transition: transform 0.08s ease, filter 0.08s ease;
+}
+
+.ark-dir-btn.hidden {
+    display: none !important;
+}
+
+.ark-dir-left {
+    left: 18px;
+}
+
+.ark-dir-right {
+    right: 18px;
+}
+
+.ark-dir-btn:active,
+.ark-dir-btn.is-pressed {
+    transform: scale(0.92);
+    filter: brightness(1.18);
+}

@@ -2768,7 +2768,7 @@ const MINI_GAME_META = [
     { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
     { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
     { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
-    { id: 7, title: "💎 Рівень 8: Арканоїд Перемоги", hint: "◀/▶ або миша — рух платформи, відбивай снаряд по блоках мосту!" },
+    { id: 7, title: "💎 Рівень 8: Арканоїд — Кримський міст", hint: "2 кнопки ◀ / ▶ — керуй морським дроном, розбивай секції Кримського мосту та збирай монетки!" },
     // 3 епоха (8..11)
     { id: 8, title: "💎 Рівень 9: Крейзі Таксі Майбутнього", hint: "◀/▶/▲/▼ — кермуй таксі, забирай пасажирів і збирай монетки!" },
     { id: 9, title: "💎 Рівень 10: Біткоїн-автомати", hint: "Тисни Пробіл / Клік / «Дія» або будь-яку кнопку, щоб крутити барабани та вибивати монети!" },
@@ -2801,6 +2801,10 @@ function startMiniGameForLevel(lvlIdx) {
     const meta = MINI_GAME_META[lvlIdx] || MINI_GAME_META[0];
 
     modal.classList.toggle('minigame-bw-mode', lvlIdx === 0);
+    const arkLeftBtn = document.getElementById('mg-ark-left');
+    const arkRightBtn = document.getElementById('mg-ark-right');
+    if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7);
+    if (arkRightBtn) arkRightBtn.classList.toggle('hidden', lvlIdx !== 7);
     if (titleEl) titleEl.innerText = meta.title;
     if (hintEl) hintEl.innerText = meta.hint;
     modal.classList.remove('hidden');
@@ -2808,9 +2812,32 @@ function startMiniGameForLevel(lvlIdx) {
     const cols = 8, rows = 12;
     const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
     const blocks = [];
-    for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 8; c++) {
-            blocks.push({ x: 50 + c * 82, y: 36 + r * 30, w: 72, h: 20, alive: true });
+    if (lvlIdx === 7) {
+        // Секції дорожнього полотна Кримського мосту (відповідають розмірам canvas 1182x532)
+        const bridgeCols = 14;
+        const marginX = 56;
+        const spanW = (1182 - marginX * 2) / bridgeCols;
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < bridgeCols; c++) {
+                // Під центральною судноплавною аркою (c = 5..8) залишаємо просвіт під прольотом, як на референсі
+                if (r === 1 && c >= 5 && c <= 8) continue;
+                blocks.push({
+                    x: marginX + c * spanW + 3,
+                    y: 158 + r * 28,
+                    w: spanW - 6,
+                    h: 22,
+                    alive: true,
+                    isArch: (c >= 4 && c <= 9),
+                    row: r,
+                    col: c
+                });
+            }
+        }
+    } else {
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 8; c++) {
+                blocks.push({ x: 50 + c * 82, y: 36 + r * 30, w: 72, h: 20, alive: true });
+            }
         }
     }
 
@@ -2830,6 +2857,11 @@ function startMiniGameForLevel(lvlIdx) {
         spawnTimer: 0,
         blocks,
         catcherX: cvs.width / 2,
+        bridgeWave: 1,
+        bridgeExplosions: [],
+        bridgeCoins: [],
+        bridgeParticles: [],
+        bridgeBallsLeft: 3,
         falling: [],
         mX: 80, mY: cvs.height - 64, mVy: 0, mOnGround: true, mCoins: [], mObstacles: [],
         dX: cvs.width / 2, dY: 60, dObstacles: [],
@@ -2930,10 +2962,400 @@ function triggerMiniAction() {
             }
         }
     } else if (st.lvlIdx === 7) {
-        if (st.ball) {
-            st.ball.vy = -Math.abs(st.ball.vy || -4.5);
+        // Рух платформи (морського дрона ЗСУ) 2 кнопками Вліво / Вправо або стрілками
+        const boatSpeed = 10.5;
+        if (L) st.catcherX -= boatSpeed;
+        if (R) st.catcherX += boatSpeed;
+        st.catcherX = Math.max(95, Math.min(W - 95, st.catcherX));
+
+        // Перехід на наступну хвилю (зміна дня на вечірній захід, як на референсі), якщо всі секції мосту зруйновано
+        if (!st.blocks.some(b => b.alive)) {
+            st.bridgeWave = (st.bridgeWave || 1) + 1;
+            const bridgeCols = 14;
+            const marginX = 56;
+            const spanW = (W - marginX * 2) / bridgeCols;
+            st.blocks = [];
+            for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < bridgeCols; c++) {
+                    if (r === 1 && c >= 5 && c <= 8) continue;
+                    st.blocks.push({
+                        x: marginX + c * spanW + 3,
+                        y: 158 + r * 28,
+                        w: spanW - 6,
+                        h: 22,
+                        alive: true,
+                        isArch: (c >= 4 && c <= 9),
+                        row: r,
+                        col: c
+                    });
+                }
+            }
+        }
+
+        const isSunset = (st.bridgeWave % 2 === 0);
+        const nowT = performance.now() * 0.001;
+
+        // 1. НЕБО ТА ГОРИЗОНТ (День / Захід сонця)
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.56);
+        if (!isSunset) {
+            skyGrad.addColorStop(0, '#0b5ed7');
+            skyGrad.addColorStop(0.55, '#3b9eff');
+            skyGrad.addColorStop(1, '#bce3ff');
+        } else {
+            skyGrad.addColorStop(0, '#1e1b4b');
+            skyGrad.addColorStop(0.45, '#be185d');
+            skyGrad.addColorStop(0.8, '#f97316');
+            skyGrad.addColorStop(1, '#fde047');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H * 0.56);
+
+        // Сонце або хмаринки + чайки
+        if (isSunset) {
+            ctx.fillStyle = '#fffbeb';
+            ctx.beginPath();
+            ctx.arc(W * 0.72, H * 0.49, 34, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            const drawCloud = (cx, cy, s) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 22 * s, 0, Math.PI * 2);
+                ctx.arc(cx + 22 * s, cy - 8 * s, 26 * s, 0, Math.PI * 2);
+                ctx.arc(cx + 46 * s, cy, 20 * s, 0, Math.PI * 2);
+                ctx.fill();
+            };
+            drawCloud(190, 95, 1.1);
+            drawCloud(880, 88, 1.0);
+        }
+
+        // Далекі береги
+        ctx.fillStyle = isSunset ? '#27172a' : '#1b5e20';
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.55);
+        ctx.quadraticCurveTo(95, H * 0.45, 225, H * 0.55);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(W - 210, H * 0.55);
+        ctx.quadraticCurveTo(W - 90, H * 0.47, W, H * 0.55);
+        ctx.fill();
+
+        // 2. МОРЕ ТА БЛІКИ НА ВОДІ
+        const seaY = H * 0.54;
+        const seaGrad = ctx.createLinearGradient(0, seaY, 0, H);
+        if (!isSunset) {
+            seaGrad.addColorStop(0, '#0284c7');
+            seaGrad.addColorStop(0.5, '#0369a1');
+            seaGrad.addColorStop(1, '#082f49');
+        } else {
+            seaGrad.addColorStop(0, '#9a3412');
+            seaGrad.addColorStop(0.4, '#1e3a8a');
+            seaGrad.addColorStop(1, '#090d16');
+        }
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, seaY, W, H - seaY);
+
+        // Брижі на воді
+        ctx.strokeStyle = isSunset ? 'rgba(253, 186, 116, 0.32)' : 'rgba(186, 230, 253, 0.28)';
+        ctx.lineWidth = 2;
+        for (let wy = seaY + 14; wy < H - 10; wy += 18) {
+            const shift = Math.sin(nowT * 2.2 + wy * 0.1) * 18;
+            ctx.beginPath();
+            ctx.moveTo(40 + shift, wy);
+            ctx.lineTo(W - 40 - shift, wy);
+            ctx.stroke();
+        }
+
+        // 3. КОНСТРУКЦІЯ КРИМСЬКОГО МОСТУ (Бетонні опори + біла центральна арка + каркас)
+        const pillarXs = [105, 345, 835, 1075];
+        for (const px of pillarXs) {
+            // Стовп опори
+            const pGrad = ctx.createLinearGradient(px - 18, 0, px + 18, 0);
+            pGrad.addColorStop(0, '#475569');
+            pGrad.addColorStop(0.5, '#cbd5e1');
+            pGrad.addColorStop(1, '#334155');
+            ctx.fillStyle = pGrad;
+            ctx.fillRect(px - 16, 178, 32, seaY - 172);
+            // Основа опори у воді
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(px - 24, seaY - 10, 48, 16);
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillRect(px - 28, seaY + 5, 56, 3);
+        }
+
+        // Біла судноплавна арка по центру мосту
+        const archLeft = 365, archRight = 815, archMid = (archLeft + archRight) / 2;
+        ctx.save();
+        ctx.strokeStyle = isSunset ? '#fed7aa' : '#f8fafc';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(archLeft, 162);
+        ctx.quadraticCurveTo(archMid, 68, archRight, 162);
+        ctx.stroke();
+
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(archLeft + 18, 162);
+        ctx.quadraticCurveTo(archMid, 92, archRight - 18, 162);
+        ctx.stroke();
+
+        // Вертикальні ванти арки
+        ctx.lineWidth = 2;
+        for (let vx = archLeft + 34; vx <= archRight - 34; vx += 26) {
+            const t = (vx - archLeft) / (archRight - archLeft);
+            const topY = (1 - t) * (1 - t) * 162 + 2 * (1 - t) * t * 68 + t * t * 162;
+            ctx.beginPath();
+            ctx.moveTo(vx, topY);
+            ctx.lineTo(vx, 162);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. ЯДРО / РАКЕТА ЗІ ШЛЕЙФОМ
+        if (!st.ball) {
+            st.ball = { x: st.catcherX, y: H - 108, vx: 5.2, vy: -5.6, trail: [] };
+        }
+        const bl = st.ball;
+        if (!bl.trail) bl.trail = [];
+        bl.trail.push({ x: bl.x, y: bl.y });
+        if (bl.trail.length > 14) bl.trail.shift();
+
+        bl.x += bl.vx;
+        bl.y += bl.vy;
+        if (bl.x < 18) { bl.x = 18; bl.vx = Math.abs(bl.vx); }
+        if (bl.x > W - 18) { bl.x = W - 18; bl.vx = -Math.abs(bl.vx); }
+        if (bl.y < 52) { bl.y = 52; bl.vy = Math.abs(bl.vy); }
+
+        // Падіння у воду — повернення на катер
+        if (bl.y > H - 12) {
+            st.bridgeBallsLeft = Math.max(1, (st.bridgeBallsLeft || 3) - 1);
+            bl.x = st.catcherX;
+            bl.y = H - 108;
+            bl.vx = (Math.random() < 0.5 ? -1 : 1) * 5.0;
+            bl.vy = -5.6;
+            bl.trail = [];
+        }
+
+        // Відбиття від катера-дрона ЗСУ
+        const boatY = H - 72;
+        if (bl.vy > 0 && bl.y + 11 >= boatY - 14 && bl.y - 11 <= boatY + 18 && Math.abs(bl.x - st.catcherX) <= 92) {
+            const hitOffset = (bl.x - st.catcherX) / 92; // -1..1
+            const speed = Math.hypot(bl.vx, bl.vy) || 7.6;
+            const angle = hitOffset * 1.05;
+            bl.vx = Math.sin(angle) * speed;
+            bl.vy = -Math.cos(angle) * speed;
+            bl.y = boatY - 26;
             playSfx('jump');
         }
+
+        // 5. СЕКЦІЇ КРИМСЬКОГО МОСТУ (Блоки) + МІНІ-ВИБУХИ ПРИ ВЛУЧАННІ
+        for (const blk of st.blocks) {
+            if (blk.alive && rectIntersect(bl.x - 10, bl.y - 10, 20, 20, blk.x, blk.y, blk.w, blk.h)) {
+                blk.alive = false;
+                bl.vy *= -1;
+                addMiniCoins(st, 2);
+                playSfx('crate_break');
+
+                const cx = blk.x + blk.w / 2;
+                const cy = blk.y + blk.h / 2;
+                // Міні-вибух (вогняна куля + дим)
+                st.bridgeExplosions.push({ x: cx, y: cy, timer: 0, maxTimer: 26, r: 34 });
+                // Уламки бетону та арматури
+                for (let p = 0; p < 12; p++) {
+                    const ang = (Math.PI * 2 * p) / 12 + Math.random() * 0.4;
+                    const spd = 1.8 + Math.random() * 4.2;
+                    st.bridgeParticles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 1.5,
+                        size: 4 + Math.random() * 6,
+                        color: p % 3 === 0 ? '#ff6d00' : (p % 3 === 1 ? '#ffd600' : '#475569'),
+                        life: 28 + Math.floor(Math.random() * 14)
+                    });
+                }
+                // З вибитої секції іноді падає золота монетка у воду
+                if (Math.random() < 0.45) {
+                    st.bridgeCoins.push({ x: cx, y: cy, vy: 2.6, phase: Math.random() * 6 });
+                }
+            }
+
+            if (blk.alive) {
+                // Бетонна секція мосту з асфальтом та відбійником
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+                // Верхній металевий відбійник
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(blk.x + 1, blk.y + 1, blk.w - 2, 4);
+                // Дорожнє полотно з білою розміткою
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(blk.x + 2, blk.y + 6, blk.w - 4, 8);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(blk.x + blk.w * 0.25, blk.y + 9, blk.w * 0.5, 2);
+                // Нижня бетонна балка
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(blk.x + 1, blk.y + 15, blk.w - 2, 6);
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(blk.x, blk.y, blk.w, blk.h);
+            }
+        }
+
+        // 6. ПАДАЮЧІ ЗОЛОТІ МОНЕТКИ (можна ловити катером)
+        for (let i = st.bridgeCoins.length - 1; i >= 0; i--) {
+            const cn = st.bridgeCoins[i];
+            cn.y += cn.vy;
+            cn.phase += 0.15;
+            if (Math.abs(cn.x - st.catcherX) < 88 && Math.abs(cn.y - boatY) < 28) {
+                addMiniCoins(st, 3);
+                playSfx('pickup');
+                st.bridgeCoins.splice(i, 1);
+                continue;
+            }
+            if (cn.y > H + 20) {
+                st.bridgeCoins.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.translate(cn.x, cn.y);
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#78350f';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₴', 0, 1);
+            ctx.restore();
+        }
+
+        // 7. МАЛЮВАННЯ МІНІ-ВИБУХІВ ТА УЛАМКІВ
+        for (let i = st.bridgeParticles.length - 1; i >= 0; i--) {
+            const pt = st.bridgeParticles[i];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vy += 0.18;
+            pt.life--;
+            if (pt.life <= 0) {
+                st.bridgeParticles.splice(i, 1);
+                continue;
+            }
+            ctx.fillStyle = pt.color;
+            ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+
+        for (let i = st.bridgeExplosions.length - 1; i >= 0; i--) {
+            const ex = st.bridgeExplosions[i];
+            ex.timer++;
+            if (ex.timer >= ex.maxTimer) {
+                st.bridgeExplosions.splice(i, 1);
+                continue;
+            }
+            const prog = ex.timer / ex.maxTimer;
+            const curR = ex.r * (0.45 + prog * 1.15);
+            const alpha = 1 - prog;
+            ctx.save();
+            // Клуби диму
+            ctx.fillStyle = `rgba(30, 41, 59, ${alpha * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(ex.x - 10, ex.y - 12 * prog, curR * 0.9, 0, Math.PI * 2);
+            ctx.arc(ex.x + 12, ex.y - 16 * prog, curR * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+            // Вогняне ядро вибуху
+            const expGrad = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, curR);
+            expGrad.addColorStop(0, `rgba(255, 255, 224, ${alpha})`);
+            expGrad.addColorStop(0.45, `rgba(255, 140, 0, ${alpha})`);
+            expGrad.addColorStop(1, `rgba(220, 38, 38, 0)`);
+            ctx.fillStyle = expGrad;
+            ctx.beginPath();
+            ctx.arc(ex.x, ex.y, curR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 8. ПЛАТФОРМА-КАТЕР ЗСУ З ЖОВТО-ЧОРНИМ БОРТОМ ТА ПРАПОРОМ УКРАЇНИ
+        ctx.save();
+        ctx.translate(st.catcherX, boatY);
+        // Білий бурун хвиль під катером
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 96, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Корпус катера
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-84, 14);
+        ctx.lineTo(-72, -4);
+        ctx.lineTo(72, -4);
+        ctx.lineTo(84, 14);
+        ctx.closePath();
+        ctx.fill();
+        // Жовто-чорний захисний пояс (як на референсі)
+        for (let sx = -68; sx < 64; sx += 18) {
+            ctx.fillStyle = (Math.abs(sx) % 36 === 0) ? '#facc15' : '#0f172a';
+            ctx.fillRect(sx, 0, 14, 10);
+        }
+        // Башта-рубка та турель
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-20, -20, 36, 16);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-42, -14, 24, 5);
+        // Прапор України на кормі
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(18, -38, 3, 34);
+        const wave = Math.sin(nowT * 7) * 2.5;
+        ctx.fillStyle = '#0057b7';
+        ctx.fillRect(21, -37, 34, 10 + wave * 0.2);
+        ctx.fillStyle = '#ffd700';
+        ctx.fillRect(21, -27, 34, 10 - wave * 0.2);
+        ctx.restore();
+
+        // 9. ШЛЕЙФ ТА ЧОРНЕ ЯДРО / БОМБА
+        for (let i = 0; i < bl.trail.length; i++) {
+            const tr = bl.trail[i];
+            const ratio = (i + 1) / bl.trail.length;
+            ctx.fillStyle = `rgba(255, 255, 255, ${ratio * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, 10 * ratio, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(bl.x, bl.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(bl.x - 3, bl.y - 3, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 10. ВЕРХНІЙ HUD У СТИЛІ РЕФЕРЕНСУ (РАХУНОК, ХВИЛЯ, БОМБИ)
+        ctx.save();
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.fillRect(18, 12, 235, 34);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.fillText('РАХУНОК: ', 28, 19);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(String(st.coins).padStart(5, '0'), 138, 19);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.fillRect(W / 2 - 85, 12, 170, 34);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`ХВИЛЯ: ${st.bridgeWave || 1}`, W / 2, 19);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.fillRect(W - 150, 12, 132, 34);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(`💣 x${st.bridgeBallsLeft || 3}`, W - 28, 19);
+        ctx.restore();
     } else if (st.lvlIdx === 8) {
         addMiniCoins(st, 1);
         playSfx('pickup');
@@ -3451,6 +3873,10 @@ function finishMiniGame(claimReward) {
         modal.classList.add('hidden');
         modal.classList.remove('minigame-bw-mode');
     }
+    const arkLeftBtn = document.getElementById('mg-ark-left');
+    const arkRightBtn = document.getElementById('mg-ark-right');
+    if (arkLeftBtn) arkLeftBtn.classList.add('hidden');
+    if (arkRightBtn) arkRightBtn.classList.add('hidden');
 
     if (claimReward && miniGameState) {
         player.coins = (player.coins || 0) + (miniGameState.coins || 0);
@@ -3544,6 +3970,8 @@ function finishMiniGame(claimReward) {
     bindMgBtn('mg-btn-down', 'down');
     bindMgBtn('mg-btn-right', 'right');
     bindMgBtn('mg-btn-action', 'action');
+    bindMgBtn('mg-ark-left', 'left');
+    bindMgBtn('mg-ark-right', 'right');
 
     window.addEventListener('keydown', (e) => {
         if (!miniGameState) return;
