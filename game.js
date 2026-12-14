@@ -142,6 +142,12 @@ const SPRITE_PATHS = {
     enemy_b1_1: 'enemy_b1_1.png', // Яничар-мечник
     enemy_b1_2: 'enemy_b1_2.png', // Яничар-стрілець
     enemy_b1_3: 'enemy_b1_3.png', // Ординець-нападник
+    enemy_b1_3_walk_0: 'enemy_b1_3_walk_0.png',
+    enemy_b1_3_walk_1: 'enemy_b1_3_walk_1.png',
+    enemy_b1_3_walk_2: 'enemy_b1_3_walk_2.png',
+    enemy_b1_3_walk_3: 'enemy_b1_3_walk_3.png',
+    enemy_b1_3_walk_4: 'enemy_b1_3_walk_4.png',
+    enemy_b1_3_walk_5: 'enemy_b1_3_walk_5.png',
     enemy_b1_4: 'enemy_b1_4.png', // Крилатий гусар
     enemy_b1_5: 'enemy_b1_5.png', // Рейтар-пікінер
     enemy_b1_6: 'enemy_b1_6.png', // Стрілець-бердишник
@@ -916,8 +922,8 @@ let cameraY = 0;
 const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
-const LEVEL_WIDTH = 4100;
-const LEVEL_FINISH_X = 3900;
+const LEVEL_WIDTH = 5600;
+const LEVEL_FINISH_X = 5380;
 
 const BASE_PLAYER_W = 78;
 const BASE_PLAYER_H = 132;
@@ -1021,7 +1027,7 @@ const COSSACK_PLAT_CATALOG = [
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
-const PLATFORM_SCALE = 1.48;
+const PLATFORM_SCALE = 2.22;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
@@ -1057,34 +1063,34 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // ЕПОХА 1: Рівномірно збільшені платформи без перекриття.
-    // 1 стрибок: ~160px по Y або ~180px по X; подвійний стрибок: ~330px по Y або ~340px по X.
+    // ЕПОХА 1: Платформи збільшені ще у 1.5 раза (PLATFORM_SCALE = 2.22) без накладання.
+    // 1 стрибок: ~160px по Y або ~180px по X; подвійний стрибок: ~325px по Y або ~340px по X.
     const layout = [
-        // 1-й ярус (висота 1 стрибка від землі = 160px; між платформами по горизонталі 180..330px)
-        { specIdx: 4, x: 220,  pathY: groundY - 160, w: 230 },
-        { specIdx: 0, x: 740,  pathY: groundY - 160, w: 270 },
-        { specIdx: 5, x: 1470, pathY: groundY - 160, w: 230 },
-        { specIdx: 1, x: 2000, pathY: groundY - 160, w: 270 },
-        { specIdx: 6, x: 2740, pathY: groundY - 160, w: 230 },
-        { specIdx: 2, x: 3270, pathY: groundY - 160, w: 270 },
+        // 1-й ярус (висота 1 стрибка = 160px; ширина платформ ~510..600px, проміжки 180..330px)
+        { specIdx: 4, x: 240,  pathY: groundY - 160, w: 230 }, // ~511px (240..751)
+        { specIdx: 0, x: 930,  pathY: groundY - 160, w: 270 }, // ~599px (930..1529) -> розрив 179px (1 стрибок)
+        { specIdx: 5, x: 1860, pathY: groundY - 160, w: 230 }, // ~511px (1860..2371) -> розрив 331px (подвійний стрибок)
+        { specIdx: 1, x: 2560, pathY: groundY - 160, w: 270 }, // ~599px (2560..3159) -> розрив 189px (1 стрибок)
+        { specIdx: 6, x: 3500, pathY: groundY - 160, w: 230 }, // ~511px (3500..4011) -> розрив 341px (подвійний стрибок)
+        { specIdx: 2, x: 4200, pathY: groundY - 160, w: 270 }, // ~599px (4200..4799) -> розрив 189px (1 стрибок)
 
-        // 2-й ярус (на 165px вище 1-го ярусу = 1 стрибок з 1-го ярусу або подвійний стрибок із землі)
-        { specIdx: 6, x: 460,  pathY: groundY - 325, w: 230, moveAxis: 'x', moveRange: 85, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1120, pathY: groundY - 325, w: 265 },
-        { specIdx: 7, x: 1820, pathY: groundY - 325, w: 230, moveAxis: 'y', moveRange: 34, moveSpeed: 1.2 },
-        { specIdx: 3, x: 2420, pathY: groundY - 325, w: 265, moveAxis: 'x', moveRange: 85, moveSpeed: 1.35 },
-        { specIdx: 0, x: 3060, pathY: groundY - 325, w: 265 },
+        // 2-й ярус (на 165px вище 1-го = 1 стрибок з 1-го або подвійний стрибок із землі)
+        { specIdx: 6, x: 580,  pathY: groundY - 325, w: 230, moveAxis: 'x', moveRange: 85, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1460, pathY: groundY - 325, w: 265 },
+        { specIdx: 7, x: 2360, pathY: groundY - 325, w: 230, moveAxis: 'y', moveRange: 34, moveSpeed: 1.2 },
+        { specIdx: 3, x: 3180, pathY: groundY - 325, w: 265, moveAxis: 'x', moveRange: 85, moveSpeed: 1.35 },
+        { specIdx: 0, x: 4060, pathY: groundY - 325, w: 265 },
 
-        // 3-й ярус (на 175px вище 2-го ярусу = 1 стрибок з 2-го або подвійний стрибок з 1-го)
-        { specIdx: 2, x: 760,  pathY: groundY - 500, w: 260 },
-        { specIdx: 5, x: 1520, pathY: groundY - 500, w: 235 },
-        { specIdx: 0, x: 2220, pathY: groundY - 500, w: 270 },
-        { specIdx: 4, x: 2920, pathY: groundY - 500, w: 235 },
+        // 3-й ярус (на 175px вище 2-го = 1 стрибок з 2-го або подвійний стрибок з 1-го)
+        { specIdx: 2, x: 960,  pathY: groundY - 500, w: 260 },
+        { specIdx: 5, x: 1940, pathY: groundY - 500, w: 235 },
+        { specIdx: 0, x: 2860, pathY: groundY - 500, w: 270 },
+        { specIdx: 4, x: 3820, pathY: groundY - 500, w: 235 },
 
         // 4-й ярус (верхній ярус: на 180px вище 3-го або підйом по канату/драбині)
-        { specIdx: 3, x: 1120, pathY: groundY - 680, w: 280 },
-        { specIdx: 0, x: 2040, pathY: groundY - 680, w: 290 },
-        { specIdx: 1, x: 2820, pathY: groundY - 680, w: 280 }
+        { specIdx: 3, x: 1420, pathY: groundY - 680, w: 280 },
+        { specIdx: 0, x: 2640, pathY: groundY - 680, w: 290 },
+        { specIdx: 1, x: 3720, pathY: groundY - 680, w: 280 }
     ];
 
     return layout.map((item, idx) => {
@@ -2331,6 +2337,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             enemySprite = sprites[en.fallbackKey];
         }
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
+        const isHordeRaider = (en.spriteKey === 'enemy_b1_3');
         let usingFrameAnim = false;
         if (isStreltsy) {
             if ((en.axeSwingTimer || 0) > 0) {
@@ -2347,6 +2354,13 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
                     enemySprite = walkSpr;
                     usingFrameAnim = true;
                 }
+            }
+        } else if (isHordeRaider) {
+            const walkIdx = Math.floor((en.walkAnimTimer || 0) / 6) % 6;
+            const walkSpr = sprites[`enemy_b1_3_walk_${walkIdx}`];
+            if (walkSpr && walkSpr.loaded) {
+                enemySprite = walkSpr;
+                usingFrameAnim = true;
             }
         }
 
