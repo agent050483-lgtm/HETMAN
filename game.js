@@ -210,6 +210,14 @@ const SPRITE_PATHS = {
     flag: 'flag_sprite.png'
 };
 
+
+const periscopeImgs = {
+    ship: new Image(),
+    soldier: new Image()
+};
+periscopeImgs.ship.src = 'cruiser_moskva.png';
+periscopeImgs.soldier.src = 'zmiinyi_soldier_score.png';
+
 const sprites = {};
 for (let key in SPRITE_PATHS) {
     const img = new Image();
@@ -1051,11 +1059,11 @@ const MODERN_PLAT_CATALOG = [
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
-const PLATFORM_SCALE = 2.65;
+const PLATFORM_SCALE = 2.85;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
-    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.42;
+    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.50;
 
     // ЕПОХА 2 (Сучасність, війна, АТО): платформи з розбитого мосту та дороги.
     // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
@@ -2758,7 +2766,7 @@ const MINI_GAME_META = [
     { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
     // 2 епоха (4..7)
     { id: 4, title: "💎 Рівень 5: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
-    { id: 5, title: "💎 Рівень 6: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
+    { id: 5, title: "💎 Рівень 6: Перископ — Ракета «Нептун»", hint: "◀/▶ — поворот перископа, Пробіл / Клік / Дія — пуск ракети-торпеди «Нептун» (2.5–3 с до цілі)!" },
     { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
     { id: 7, title: "💎 Рівень 8: Арканоїд — Кримський міст", hint: "2 кнопки ◀ / ▶ — керуй морським дроном, розбивай секції Кримського мосту та збирай монетки!" },
     // 3 епоха (8..11)
@@ -2854,6 +2862,11 @@ function startMiniGameForLevel(lvlIdx) {
         bridgeCoins: [],
         bridgeParticles: [],
         bridgeBallsLeft: 3,
+        neptuneTorpedo: null,
+        periscopeShips: [],
+        periscopeExplosions: [],
+        periscopeSunkCount: 0,
+        periscopeYaw: 0,
         falling: [],
         mX: 80, mY: cvs.height - 64, mVy: 0, mOnGround: true, mCoins: [], mObstacles: [],
         dX: cvs.width / 2, dY: 60, dObstacles: [],
@@ -2934,24 +2947,22 @@ function triggerMiniAction() {
         const rotated = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
         st.piece = rotated;
     } else if (st.lvlIdx === 5) {
-        playSfx('pistol');
-        const distShip = Math.hypot(st.aimX - st.shipX, st.aimY - 190);
-        if (distShip < 95) {
-            addMiniCoins(st, 5);
-            st.shipX = 140 + Math.random() * 480;
-            playSfx('enemy_hit');
-        }
-    } else if (st.lvlIdx === 4) {
-        playSfx('pistol');
-        st.cBullets.push({ x: st.cX + 24, y: st.cY - 14, vx: 9 });
-    } else if (st.lvlIdx === 6) {
-        playSfx('pistol');
-        for (const tg of st.targets) {
-            if (!tg.hit && Math.hypot(st.aimX - tg.x, st.aimY - tg.y) <= tg.r + 14) {
-                tg.hit = true;
-                addMiniCoins(st, 4);
-                playSfx('enemy_hit');
-            }
+        if (!st.neptuneTorpedo) {
+            const cvs = document.getElementById('minigameCanvas');
+            const W = cvs ? cvs.width : 1182;
+            const H = cvs ? cvs.height : 532;
+            const targetX = st.aimX || (W * 0.5);
+            st.neptuneTorpedo = {
+                startX: W * 0.5,
+                startY: H - 55,
+                x: W * 0.5,
+                y: H - 55,
+                targetX: targetX,
+                targetY: H * 0.47,
+                elapsed: 0,
+                duration: 2.75
+            };
+            playSfx('pistol');
         }
     } else if (st.lvlIdx === 7) {
         // Рух платформи (морського дрона ЗСУ) 2 кнопками Вліво / Вправо або стрілками
