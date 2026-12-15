@@ -91,12 +91,12 @@ const SPRITE_PATHS = {
     hero_era1_attack_3: 'hero_era1_attack_3.png',
     hero_era1_attack_4: 'hero_era1_attack_4.png',
     hero_era1_attack_5: 'hero_era1_attack_5.png',
-    hero_era1_walk_0: 'hero_walk_0.png',
-    hero_era1_walk_1: 'hero_walk_0.png',
-    hero_era1_walk_2: 'hero_walk_0.png',
-    hero_era1_walk_3: 'hero_walk_0.png',
-    hero_era1_walk_4: 'hero_walk_0.png',
-    hero_era1_walk_5: 'hero_walk_0.png',
+    hero_era1_walk_0: 'hero_era1_attack_0.png',
+    hero_era1_walk_1: 'hero_era1_attack_1.png',
+    hero_era1_walk_2: 'hero_era1_attack_2.png',
+    hero_era1_walk_3: 'hero_era1_attack_3.png',
+    hero_era1_walk_4: 'hero_era1_attack_4.png',
+    hero_era1_walk_5: 'hero_era1_attack_5.png',
     hero_era1_jump_0: 'hero_era2_jump_0.png',
     hero_era1_jump_1: 'hero_era2_jump_1.png',
     hero_era1_jump_2: 'hero_era2_jump_2.png',
@@ -2680,13 +2680,19 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             }
         } else if (Math.abs(player.vx) > 0.35 && !player.onClimbable) {
             const walkIdx = Math.floor(player.walkAnimTimer / 6) % 6;
-            const eraWlkSpr = sprites[`hero_era${heroEraIdx}_walk_${walkIdx}`];
-            const eraSheetSpr = (heroEraIdx === 1) ? sprites[`hero_era1_attack_${walkIdx}`] : null;
-            const wlkSpr = (eraWlkSpr && eraWlkSpr.loaded)
-                ? eraWlkSpr
-                : ((eraSheetSpr && eraSheetSpr.loaded) ? eraSheetSpr : (!hasCustomEraSprite ? sprites[`hero_walk_${walkIdx}`] : null));
-            if (wlkSpr && wlkSpr.loaded) {
-                activeSprite = wlkSpr;
+            if (heroEraIdx === 1) {
+                const zsuWalkSpr = sprites[`hero_era1_attack_${walkIdx}`] || sprites.hero_era1;
+                if (zsuWalkSpr && zsuWalkSpr.loaded) {
+                    activeSprite = zsuWalkSpr;
+                }
+            } else {
+                const eraWlkSpr = sprites[`hero_era${heroEraIdx}_walk_${walkIdx}`];
+                const wlkSpr = (eraWlkSpr && eraWlkSpr.loaded)
+                    ? eraWlkSpr
+                    : (!hasCustomEraSprite ? sprites[`hero_walk_${walkIdx}`] : null);
+                if (wlkSpr && wlkSpr.loaded) {
+                    activeSprite = wlkSpr;
+                }
             }
         }
 

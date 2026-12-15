@@ -626,7 +626,7 @@ button:active {
     display: none;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(180deg, #0b4ea2 0%, #1d70b8 52%, #ffd700 53%, #e6b800 100%);
+    background: linear-gradient(180deg, #0057b7 0%, #1d70b8 50%, #ffd700 50%, #eab308 100%);
     padding: 16px;
 }
 @media (orientation: portrait) and (max-width: 900px) {
