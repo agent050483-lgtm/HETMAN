@@ -218,6 +218,9 @@ const periscopeImgs = {
 periscopeImgs.ship.src = 'cruiser_moskva.png';
 periscopeImgs.soldier.src = 'zmiinyi_soldier_score.png';
 
+
+const kholodnyiYarBgImg = new Image(); kholodnyiYarBgImg.src = 'kholodnyi_yar_bg.jpg';
+
 const sprites = {};
 for (let key in SPRITE_PATHS) {
     const img = new Image();
@@ -649,10 +652,10 @@ const LEVELS = [
     {
         era: 0,
         shortTitle: "4. ХОЛОДНИЙ ЯР ТА УНР (1918)",
-        desc: "Ліси Холодного Яру та визвольна боротьба УНР.",
+        desc: "Холодноярська республіка (1919–1922), брати Чучупаки та боротьба УНР.",
         name: "РІВЕНЬ 4: ХОЛОДНИЙ ЯР ТА УНР (1918)",
-        historyTitle: "1918 РІК — ХОЛОДНИЙ ЯР ТА УКРАЇНСЬКА НАРОДНА РЕСПУБЛІКА",
-        historyText: "Повстанські загони Холодного Яру боронять волю України. Пробийся крізь усі яруси до синьо-жовтого стяга!",
+        historyTitle: "ХОЛОДНИЙ ЯР ТА УНР (1919–1922)",
+        historyText: "Холодноярська республіка (1919–1922) у Черкащині діяла на землях УНР з центром у с. Мельники та осередком біля Мотронинського монастиря. Під проводом братів Чучупаків повстанці боролися проти окупантів і взаємодіяли з Армією УНР під час Першого Зимового походу (1920). Гасло — «Воля України — або смерть»; спадщину збережено у спогадах Ю. Горліса-Горського та нацпарку «Холодний Яр» (6833 га, 2022).",
         sky: ["#232526", "#414345"],
         ground: "#2e3b27",
         sceneType: "cossack_kholodnyi",
@@ -1059,6 +1062,20 @@ const MODERN_PLAT_CATALOG = [
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
+
+const UNR_ENEMY_TYPES = [
+    { key: 'enemy_unr_red',    label: 'Червона армія' },
+    { key: 'enemy_unr_cheka',  label: 'ЧК' },
+    { key: 'enemy_unr_white',  label: 'Біла армія Денікіна' },
+    { key: 'enemy_unr_polish', label: 'Польські війська' }
+];
+function getUnrEnemySprite(enemyIndex, animTimer) {
+    const t = UNR_ENEMY_TYPES[enemyIndex % UNR_ENEMY_TYPES.length];
+    const frame = Math.floor((animTimer || 0) / 8) % 6;
+    const spr = sprites[`${t.key}_walk_${frame}`] || sprites[t.key];
+    return (spr && (spr.loaded || (spr.complete && spr.naturalWidth > 0))) ? { spr, label: t.label } : null;
+}
+
 const PLATFORM_SCALE = 2.85;
 
 function buildLevelPlatforms(lvl, groundY) {
@@ -2075,6 +2092,13 @@ function drawPoppy(ctx, x, y, sway) {
 }
 
 function drawBackground() {
+    if (currentLevelIdx === 3 && kholodnyiYarBgImg && kholodnyiYarBgImg.complete && kholodnyiYarBgImg.naturalWidth > 0) {
+        const scrollX = -(cameraX * 0.35) % canvas.width;
+        ctx.drawImage(kholodnyiYarBgImg, scrollX, 0, canvas.width, canvas.height);
+        ctx.drawImage(kholodnyiYarBgImg, scrollX + canvas.width, 0, canvas.width, canvas.height);
+        return;
+    }
+    
     const lvl = LEVELS[currentLevelIdx];
     const groundY = getGroundY();
 
