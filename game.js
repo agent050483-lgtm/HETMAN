@@ -218,6 +218,10 @@ const periscopeImgs = {
 periscopeImgs.ship.src = 'cruiser_moskva.png';
 periscopeImgs.soldier.src = 'zmiinyi_soldier_score.png';
 
+
+const era2KickFrames = [0,1,2,3,4,5].map(i => { const im = new Image(); im.src = `hero_era2_kick_${i}.png`; return im; });
+const era2JumpFrames = [0,1,2,3,4,5].map(i => { const im = new Image(); im.src = `hero_era2_jump_${i}.png`; return im; });
+
 const sprites = {};
 for (let key in SPRITE_PATHS) {
     const img = new Image();
@@ -2039,6 +2043,16 @@ function endLevel(victory) {
 }
 
 function updateHUD() {
+
+    const knifeImg = document.querySelector('#btn-knife img');
+    if (knifeImg) {
+        knifeImg.src = (currentLevel && currentLevel.era === 1) ? 'hero_era2_kick_3.png' : 'knife_sprite.png';
+    }
+    const knifeSmall = document.querySelector('#btn-knife small');
+    if (knifeSmall) {
+        knifeSmall.innerText = (currentLevel && currentLevel.era === 1) ? 'Удар ногою' : 'Ніж';
+    }
+    
     const lvl = LEVELS[currentLevelIdx];
     const hulkTag = player.scale >= 1.44 ? " (ХАЛК!)" : (player.scale > 1.05 ? ` (${player.scale.toFixed(1)}x)` : "");
     document.getElementById('hp-bar').innerText = "❤️".repeat(Math.max(0, player.hp)) + hulkTag;
