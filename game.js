@@ -63,58 +63,58 @@ const SPRITE_PATHS = {
     enemy_unr_polish_walk_5: 'enemy_unr_polish_walk_5.png',
     hero: 'hero_sprite.png',
     // ОКРЕМІ СПРАЙТИ ГЕРОЯ ПІД КОЖНУ ЕПОХУ (просто закинь відповідний PNG у корінь гри)
-    hero_era0: 'hero_era0.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
+    hero_era0: 'hero_era1.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
     hero_era1: 'hero_era1.png', // Епоха 2: АТО / Сучасна війна
-    hero_era2: 'hero_era2.png', // Епоха 3: Переможне Майбутнє
+    hero_era2: 'hero_sprite.png', // Епоха 3: Переможне Майбутнє
     // Опціональні кадри анімації під кожну епоху (hero_era1_walk_0..5.png, hero_era1_attack_0..5.png, hero_era1_jump_0..5.png)
-    hero_era0_attack_0: 'hero_era0_attack_0.png',
-    hero_era0_attack_1: 'hero_era0_attack_1.png',
-    hero_era0_attack_2: 'hero_era0_attack_2.png',
-    hero_era0_attack_3: 'hero_era0_attack_3.png',
-    hero_era0_attack_4: 'hero_era0_attack_4.png',
-    hero_era0_attack_5: 'hero_era0_attack_5.png',
-    hero_era0_walk_0: 'hero_era0_walk_0.png',
-    hero_era0_walk_1: 'hero_era0_walk_1.png',
-    hero_era0_walk_2: 'hero_era0_walk_2.png',
-    hero_era0_walk_3: 'hero_era0_walk_3.png',
-    hero_era0_walk_4: 'hero_era0_walk_4.png',
-    hero_era0_walk_5: 'hero_era0_walk_5.png',
-    hero_era0_jump_0: 'hero_era0_jump_0.png',
-    hero_era0_jump_1: 'hero_era0_jump_1.png',
-    hero_era0_jump_2: 'hero_era0_jump_2.png',
-    hero_era0_jump_3: 'hero_era0_jump_3.png',
-    hero_era0_jump_4: 'hero_era0_jump_4.png',
-    hero_era0_jump_5: 'hero_era0_jump_5.png',
+    hero_era0_attack_0: 'hero_era1_attack_0.png',
+    hero_era0_attack_1: 'hero_era1_attack_0.png',
+    hero_era0_attack_2: 'hero_era1_attack_0.png',
+    hero_era0_attack_3: 'hero_era1_attack_0.png',
+    hero_era0_attack_4: 'hero_era1_attack_0.png',
+    hero_era0_attack_5: 'hero_era1_attack_0.png',
+    hero_era0_walk_0: 'hero_walk_0.png',
+    hero_era0_walk_1: 'hero_walk_0.png',
+    hero_era0_walk_2: 'hero_walk_0.png',
+    hero_era0_walk_3: 'hero_walk_0.png',
+    hero_era0_walk_4: 'hero_walk_0.png',
+    hero_era0_walk_5: 'hero_walk_0.png',
+    hero_era0_jump_0: 'hero_jump_0.png',
+    hero_era0_jump_1: 'hero_jump_0.png',
+    hero_era0_jump_2: 'hero_jump_0.png',
+    hero_era0_jump_3: 'hero_jump_0.png',
+    hero_era0_jump_4: 'hero_jump_0.png',
+    hero_era0_jump_5: 'hero_jump_0.png',
     hero_era1_attack_0: 'hero_era1_attack_0.png',
     hero_era1_attack_1: 'hero_era1_attack_1.png',
     hero_era1_attack_2: 'hero_era1_attack_2.png',
     hero_era1_attack_3: 'hero_era1_attack_3.png',
     hero_era1_attack_4: 'hero_era1_attack_4.png',
     hero_era1_attack_5: 'hero_era1_attack_5.png',
-    hero_era1_walk_0: 'hero_era1_walk_0.png',
-    hero_era1_walk_1: 'hero_era1_walk_1.png',
-    hero_era1_walk_2: 'hero_era1_walk_2.png',
-    hero_era1_walk_3: 'hero_era1_walk_3.png',
-    hero_era1_walk_4: 'hero_era1_walk_4.png',
-    hero_era1_walk_5: 'hero_era1_walk_5.png',
+    hero_era1_walk_0: 'hero_walk_0.png',
+    hero_era1_walk_1: 'hero_walk_0.png',
+    hero_era1_walk_2: 'hero_walk_0.png',
+    hero_era1_walk_3: 'hero_walk_0.png',
+    hero_era1_walk_4: 'hero_walk_0.png',
+    hero_era1_walk_5: 'hero_walk_0.png',
     hero_era1_jump_0: 'hero_era2_jump_0.png',
     hero_era1_jump_1: 'hero_era2_jump_1.png',
     hero_era1_jump_2: 'hero_era2_jump_2.png',
     hero_era1_jump_3: 'hero_era2_jump_3.png',
     hero_era1_jump_4: 'hero_era2_jump_4.png',
     hero_era1_jump_5: 'hero_era2_jump_5.png',
-    hero_era2_attack_0: 'hero_era2_attack_0.png',
-    hero_era2_attack_1: 'hero_era2_attack_1.png',
-    hero_era2_attack_2: 'hero_era2_attack_2.png',
-    hero_era2_attack_3: 'hero_era2_attack_3.png',
-    hero_era2_attack_4: 'hero_era2_attack_4.png',
-    hero_era2_attack_5: 'hero_era2_attack_5.png',
-    hero_era2_walk_0: 'hero_era2_walk_0.png',
-    hero_era2_walk_1: 'hero_era2_walk_1.png',
-    hero_era2_walk_2: 'hero_era2_walk_2.png',
-    hero_era2_walk_3: 'hero_era2_walk_3.png',
-    hero_era2_walk_4: 'hero_era2_walk_4.png',
-    hero_era2_walk_5: 'hero_era2_walk_5.png',
+    hero_era2_attack_0: 'hero_sprite.png',
+    hero_era2_attack_1: 'hero_sprite.png',
+    hero_era2_attack_2: 'hero_sprite.png',
+    hero_era2_attack_3: 'hero_sprite.png',
+    hero_era2_attack_4: 'hero_sprite.png',
+    hero_era2_attack_5: 'hero_sprite.png',
+    hero_era2_walk_0: 'hero_sprite.png',
+    hero_era2_walk_1: 'hero_sprite.png',
+    hero_era2_walk_2: 'hero_sprite.png',
+    hero_era2_walk_3: 'hero_sprite.png',
+    hero_era2_walk_4: 'hero_sprite.png',
+    hero_era2_walk_5: 'hero_sprite.png',
     hero_era2_jump_0: 'hero_era2_jump_0.png',
     hero_era2_jump_1: 'hero_era2_jump_1.png',
     hero_era2_jump_2: 'hero_era2_jump_2.png',
@@ -207,12 +207,12 @@ const SPRITE_PATHS = {
     enemy_b1_6_attack_5: 'russian_shooter_attack_5.png',
 
     // 6 ОКРЕМИХ ВОРОГІВ ДЛЯ БЛОКУ 2 (Сучасність та Війна)
-    enemy_b2_1: 'enemy_b2_1.png', // Окупант-автоматник
-    enemy_b2_2: 'enemy_b2_2.png', // Штурмовик-найманець
-    enemy_b2_3: 'enemy_b2_3.png', // Ворожий FPV-дрон
-    enemy_b2_4: 'enemy_b2_4.png', // Десантник РФ
-    enemy_b2_5: 'enemy_b2_5.png', // Тікток-бойовик
-    enemy_b2_6: 'enemy_b2_6.png', // Оператор ПТРК
+    enemy_b2_1: 'enemy_b2_7.png', // Окупант-автоматник
+    enemy_b2_2: 'enemy_b2_8.png', // Штурмовик-найманець
+    enemy_b2_3: 'enemy_b2_9.png', // Ворожий FPV-дрон
+    enemy_b2_4: 'enemy_b2_10.png', // Десантник РФ
+    enemy_b2_5: 'enemy_b2_11.png', // Тікток-бойовик
+    enemy_b2_6: 'enemy_b2_12.png', // Оператор ПТРК
     enemy_b2_7: 'enemy_b2_7.png', // Мутант-автоматник
     enemy_b2_8: 'enemy_b2_8.png', // Мутант-кулеметник
     enemy_b2_9: 'enemy_b2_9.png', // Мутант-снайпер
@@ -2138,7 +2138,7 @@ function drawBackground() {
     }
     
     const lvl = LEVELS[currentLevelIdx];
-    const groundY = getGroundY();
+    groundY = (typeof getGroundY === 'function') ? getGroundY() : Math.round(canvas.height * 0.78);
 
     // На 4-му рівні 2-го блоку (Кримський міст) показуємо завантажений фон Кримського мосту!
     if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) {
