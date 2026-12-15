@@ -699,16 +699,7 @@ button:active {
     filter: brightness(1.18);
 }
 
-.tetris-controls {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 18px;
-    z-index: 25;
-}
+.tetris-controls { position: absolute; inset: 0; pointer-events: none; display: none; justify-content: space-between; align-items: center; padding: 12px 18px; z-index: 25; }
 .minigame-modal.tetris-mode #tetris-controls,
 .tetris-mode #tetris-controls {
     display: flex;
@@ -743,4 +734,15 @@ button:active {
 }
 .tet-neon-btn:active {
     transform: scale(0.93);
+}
+
+#minigame-modal.tetris-mode #tetris-controls { display: flex !important; }
+
+#rotate-warning {
+    background: linear-gradient(180deg, #0b4ea2 0%, #2a85d6 48%, #facc15 52%, #eab308 100%) !important;
+}
+#rotate-warning .rotate-poster-box {
+    background: rgba(10, 25, 52, 0.94) !important;
+    border: 3px solid #ffd700 !important;
+    box-shadow: 0 0 28px rgba(0, 0, 0, 0.45) !important;
 }

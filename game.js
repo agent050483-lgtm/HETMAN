@@ -2994,6 +2994,8 @@ function startMiniGameForLevel(lvlIdx) {
 
     modal.classList.toggle('minigame-bw-mode', lvlIdx === 0);
     modal.classList.toggle('tetris-mode', lvlIdx === 3);
+    const tetCtrls = document.getElementById('tetris-controls');
+    if (tetCtrls) tetCtrls.classList.toggle('hidden', lvlIdx !== 3);
     const arkLeftBtn = document.getElementById('mg-ark-left');
     const arkRightBtn = document.getElementById('mg-ark-right');
     if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
