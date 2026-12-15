@@ -1072,27 +1072,27 @@ function buildLevelPlatforms(lvl, groundY) {
     // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
     if (lvl.era === 1) {
         const modernLayout = [
-            // 1-й ярус (збільшена висота та горизонтальні розриви)
-            { specIdx: 0, x: 300,  roadY: groundY - 195, w: 380 },
-            { specIdx: 2, x: 1080, roadY: groundY - 195, w: 430 },
-            { specIdx: 1, x: 1920, roadY: groundY - 195, w: 540 },
-            { specIdx: 3, x: 2880, roadY: groundY - 195, w: 450 },
-            { specIdx: 0, x: 3740, roadY: groundY - 195, w: 390 },
+            // 1-й ярус (збільшена дистанція між платформами 2-ї епохи)
+            { specIdx: 0, x: 320,  roadY: groundY - 215, w: 380 },
+            { specIdx: 2, x: 1320, roadY: groundY - 215, w: 430 },
+            { specIdx: 1, x: 2380, roadY: groundY - 215, w: 540 },
+            { specIdx: 3, x: 3560, roadY: groundY - 215, w: 450 },
+            { specIdx: 0, x: 4640, roadY: groundY - 215, w: 390 },
 
-            // 2-й ярус (+200px по вертикалі)
-            { specIdx: 2, x: 680,  roadY: groundY - 395, w: 420 },
-            { specIdx: 1, x: 1520, roadY: groundY - 395, w: 530, moveAxis: 'x', moveRange: 85, moveSpeed: 1.2 },
-            { specIdx: 3, x: 2460, roadY: groundY - 395, w: 440 },
-            { specIdx: 0, x: 3320, roadY: groundY - 395, w: 390, moveAxis: 'y', moveRange: 34, moveSpeed: 1.15 },
+            // 2-й ярус (+225px по вертикалі)
+            { specIdx: 2, x: 820,  roadY: groundY - 440, w: 420 },
+            { specIdx: 1, x: 1860, roadY: groundY - 440, w: 530, moveAxis: 'x', moveRange: 95, moveSpeed: 1.2 },
+            { specIdx: 3, x: 3020, roadY: groundY - 440, w: 440 },
+            { specIdx: 0, x: 4120, roadY: groundY - 440, w: 390, moveAxis: 'y', moveRange: 38, moveSpeed: 1.15 },
 
-            // 3-й ярус (+205px по вертикалі)
-            { specIdx: 0, x: 1040, roadY: groundY - 600, w: 400 },
-            { specIdx: 2, x: 2040, roadY: groundY - 600, w: 440 },
-            { specIdx: 1, x: 3020, roadY: groundY - 600, w: 530 },
+            // 3-й ярус (+225px по вертикалі)
+            { specIdx: 0, x: 1320, roadY: groundY - 665, w: 400 },
+            { specIdx: 2, x: 2540, roadY: groundY - 665, w: 440 },
+            { specIdx: 1, x: 3740, roadY: groundY - 665, w: 530 },
 
-            // 4-й ярус (+210px по вертикалі)
-            { specIdx: 1, x: 1460, roadY: groundY - 810, w: 530 },
-            { specIdx: 2, x: 2560, roadY: groundY - 810, w: 460 }
+            // 4-й ярус (+225px по вертикалі)
+            { specIdx: 1, x: 1860, roadY: groundY - 890, w: 530 },
+            { specIdx: 2, x: 3180, roadY: groundY - 890, w: 460 }
         ];
 
         return modernLayout.map((item, idx) => {
@@ -1239,27 +1239,27 @@ function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
         });
     }
     const placements = (lvl.era === 0 && currentLevelIdx === 0) ? [
-        { platIdx: null, x: 520,  range: 180 }, // Земля
-        { platIdx: 0,    x: 330,  range: 220 }, // Нижня платформа 1
-        { platIdx: 1,    x: 840,  range: 320 }, // Нижня платформа 2
-        { platIdx: null, x: 1240, range: 180 }, // Земля
-        { platIdx: 2,    x: 1460, range: 240 }, // Нижня платформа 3
-        { platIdx: 3,    x: 1980, range: 340 }, // Нижня платформа 4
-        { platIdx: null, x: 2380, range: 190 }, // Земля
-        { platIdx: 4,    x: 2600, range: 230 }, // Нижня платформа 5
-        { platIdx: 5,    x: 3090, range: 340 }, // Нижня платформа 6
-        { platIdx: null, x: 3480, range: 180 }  // Земля перед фінішем
+        { platIdx: null, x: 634,  range: 180 }, // Земля
+        { platIdx: 0,    x: 403,  range: 220 }, // Нижня платформа 1
+        { platIdx: 1,    x: 1025,  range: 320 }, // Нижня платформа 2
+        { platIdx: null, x: 1513, range: 180 }, // Земля
+        { platIdx: 2,    x: 1781, range: 240 }, // Нижня платформа 3
+        { platIdx: 4,    x: 2416, range: 340 }, // Нижня платформа 4
+        { platIdx: null, x: 2904, range: 190 }, // Земля
+        { platIdx: 5,    x: 3172, range: 230 }, // Нижня платформа 5
+        { platIdx: 6,    x: 3770, range: 340 }, // Нижня платформа 6
+        { platIdx: null, x: 4246, range: 180 }  // Земля перед фінішем
     ] : [
-        { platIdx: null, x: 560,  range: 200 }, // Земля (groundY)
-        { platIdx: 1,    x: 920,  range: 180 }, // Платформа 1-го поверху
-        { platIdx: null, x: 1480, range: 220 }, // Земля (центр)
-        { platIdx: 7,    x: 1340, range: 190 }, // Платформа 2-го поверху
-        { platIdx: 12,   x: 1840, range: 200 }, // Платформа 3-го поверху
-        { platIdx: null, x: 2350, range: 230 }, // Земля (далі)
-        { platIdx: 16,   x: 2360, range: 210 }, // Платформа 4-го поверху
-        { platIdx: 4,    x: 2840, range: 180 }, // Платформа 1-го поверху
-        { platIdx: 14,   x: 3120, range: 190 }, // Платформа 3-го поверху
-        { platIdx: null, x: 3520, range: 220 }  // Земля перед фінішем
+        { platIdx: null, x: 683,  range: 200 }, // Земля (groundY)
+        { platIdx: 1,    x: 1122,  range: 180 }, // Платформа 1-го поверху
+        { platIdx: null, x: 1806, range: 220 }, // Земля (центр)
+        { platIdx: 9,    x: 1635, range: 190 }, // Платформа 2-го поверху
+        { platIdx: 15,   x: 2245, range: 200 }, // Платформа 3-го поверху
+        { platIdx: null, x: 2867, range: 230 }, // Земля (далі)
+        { platIdx: 20,   x: 2879, range: 210 }, // Платформа 4-го поверху
+        { platIdx: 5,    x: 3465, range: 180 }, // Платформа 1-го поверху
+        { platIdx: 17,   x: 3806, range: 190 }, // Платформа 3-го поверху
+        { platIdx: null, x: 4294, range: 220 }  // Земля перед фінішем
     ];
 
     return placements.map((pl, i) => {
@@ -2573,7 +2573,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             if (atkSpr && atkSpr.loaded) {
                 activeSprite = atkSpr;
             }
-        } else if (player.jumpsLeft < 2 && !player.onClimbable) {
+        } else if (!player.onGround && !player.onClimbable) {
             let jumpIdx = 2;
             if (player.vy < -10) jumpIdx = 0;
             else if (player.vy < -4) jumpIdx = 1;
@@ -2581,10 +2581,18 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             else if (player.vy <= 8) jumpIdx = 3;
             else if (player.vy <= 13) jumpIdx = 4;
             else jumpIdx = 5;
-            const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
-            const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
-            if (jmpSpr && jmpSpr.loaded) {
-                activeSprite = jmpSpr;
+            if (heroEraIdx === 1 && era2JumpFrames && era2JumpFrames[jumpIdx]) {
+                const e2Img = era2JumpFrames[jumpIdx];
+                if (e2Img.complete && e2Img.naturalWidth > 0) {
+                    activeSprite = e2Img;
+                }
+            }
+            if (activeSprite === (hasCustomEraSprite ? eraBaseSpr : sprites.hero)) {
+                const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
+                const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
+                if (jmpSpr && jmpSpr.loaded) {
+                    activeSprite = jmpSpr;
+                }
             }
         } else if (Math.abs(player.vx) > 0.35 && !player.onClimbable) {
             const walkIdx = Math.floor(player.walkAnimTimer / 6) % 6;
