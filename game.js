@@ -2612,7 +2612,8 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         const drawX = player.x + Math.round((player.w - drawW) / 2);
         const drawY = (player.y + player.h) - drawH;
 
-        if (activeSprite && activeSprite.loaded) {
+        const isSpriteReady = !!(activeSprite && (activeSprite.loaded || (activeSprite.complete && activeSprite.naturalWidth > 0)));
+        if (isSpriteReady) {
             if (player.facing === -1) {
                 ctx.translate(drawX + drawW, drawY);
                 ctx.scale(-1, 1);
