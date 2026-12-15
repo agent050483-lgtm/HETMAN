@@ -667,10 +667,10 @@ const LEVELS = [
     {
         era: 1,
         shortTitle: "6. ПОВНОМАСШТАБНА ВІЙНА (2022)",
-        desc: "Оборона міст, контрнаступи ЗСУ та затоплення крейсера «Москва».",
-        name: "РІВЕНЬ 6: ПОВНОМАСШТАБНА ВІЙНА — БИТВА ЗА ВОЛЮ",
-        historyTitle: "ПОВНОМАСШТАБНА ВІЙНА ТА ЗНИЩЕННЯ КРЕЙСЕРА «МОСКВА»",
-        historyText: "Від оборони столиці й півдня до звільнення українських міст від окупантів. Ракетний крейсер «Москва» затонув 14 квітня 2022 року внаслідок удару двома ракетами «Нептун» берегового ракетного комплексу РК-360МЦ «Нептун» ВМС України, коли крейсер перебував у районі острова Зміїний.",
+        desc: "Оборона Києва й острова Зміїний, контрнаступи ЗСУ та затоплення крейсера «Москва».",
+        name: "РІВЕНЬ 6: ПОВНОМАСШТАБНА ВІЙНА — ЗМІЇНИЙ ТА КРЕЙСЕР «МОСКВА»",
+        historyTitle: "ПОВНОМАСШТАБНА ВІЙНА (2022) — ОСТРІВ ЗМІЇНИЙ ТА ЗАТОПЛЕННЯ КРЕЙСЕРА «МОСКВА»",
+        historyText: "24 лютого 2022 року російський флагман крейсер «Москва» атакував острів Зміїний, де українські прикордонники та морпіхи дали легендарну відповідь ворожому кораблю. А вже 13–14 квітня 2022 року в районі острова Зміїний ВМС України вразили крейсер «Москва» двома крилатими ракетами РК-360МЦ «Нептун», після чого флагман Чорноморського флоту РФ пішов на дно!",
         sky: ["#263238", "#546e7a"],
         ground: "#3e4732",
         sceneType: "modern_war",
@@ -1051,41 +1051,37 @@ const MODERN_PLAT_CATALOG = [
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
-const PLATFORM_SCALE = 2.22;
+const PLATFORM_SCALE = 2.65;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
-    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.15;
+    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.42;
 
     // ЕПОХА 2 (Сучасність, війна, АТО): платформи з розбитого мосту та дороги.
     // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
     if (lvl.era === 1) {
         const modernLayout = [
-            // 1-й ярус (1 стрибок від землі = 155px)
-            { specIdx: 0, x: 260,  roadY: groundY - 155, w: 340 },
-            { specIdx: 2, x: 820,  roadY: groundY - 155, w: 380 },
-            { specIdx: 1, x: 1440, roadY: groundY - 155, w: 480 },
-            { specIdx: 3, x: 2140, roadY: groundY - 155, w: 400 },
-            { specIdx: 0, x: 2760, roadY: groundY - 155, w: 340 },
-            { specIdx: 2, x: 3320, roadY: groundY - 155, w: 380 },
+            // 1-й ярус (збільшена висота та горизонтальні розриви)
+            { specIdx: 0, x: 300,  roadY: groundY - 195, w: 380 },
+            { specIdx: 2, x: 1080, roadY: groundY - 195, w: 430 },
+            { specIdx: 1, x: 1920, roadY: groundY - 195, w: 540 },
+            { specIdx: 3, x: 2880, roadY: groundY - 195, w: 450 },
+            { specIdx: 0, x: 3740, roadY: groundY - 195, w: 390 },
 
-            // 2-й ярус (на 170px вище 1-го ярусу)
-            { specIdx: 2, x: 520,  roadY: groundY - 325, w: 370 },
-            { specIdx: 1, x: 1120, roadY: groundY - 325, w: 470, moveAxis: 'x', moveRange: 75, moveSpeed: 1.2 },
-            { specIdx: 3, x: 1840, roadY: groundY - 325, w: 390 },
-            { specIdx: 0, x: 2480, roadY: groundY - 325, w: 340, moveAxis: 'y', moveRange: 30, moveSpeed: 1.15 },
-            { specIdx: 1, x: 3040, roadY: groundY - 325, w: 470 },
+            // 2-й ярус (+200px по вертикалі)
+            { specIdx: 2, x: 680,  roadY: groundY - 395, w: 420 },
+            { specIdx: 1, x: 1520, roadY: groundY - 395, w: 530, moveAxis: 'x', moveRange: 85, moveSpeed: 1.2 },
+            { specIdx: 3, x: 2460, roadY: groundY - 395, w: 440 },
+            { specIdx: 0, x: 3320, roadY: groundY - 395, w: 390, moveAxis: 'y', moveRange: 34, moveSpeed: 1.15 },
 
-            // 3-й ярус (на 180px вище 2-го ярусу)
-            { specIdx: 0, x: 780,  roadY: groundY - 505, w: 340 },
-            { specIdx: 2, x: 1560, roadY: groundY - 505, w: 390 },
-            { specIdx: 1, x: 2260, roadY: groundY - 505, w: 480 },
-            { specIdx: 3, x: 2980, roadY: groundY - 505, w: 390 },
+            // 3-й ярус (+205px по вертикалі)
+            { specIdx: 0, x: 1040, roadY: groundY - 600, w: 400 },
+            { specIdx: 2, x: 2040, roadY: groundY - 600, w: 440 },
+            { specIdx: 1, x: 3020, roadY: groundY - 600, w: 530 },
 
-            // 4-й ярус (верхній ярус)
-            { specIdx: 1, x: 1080, roadY: groundY - 685, w: 480 },
-            { specIdx: 2, x: 1980, roadY: groundY - 685, w: 410 },
-            { specIdx: 0, x: 2780, roadY: groundY - 685, w: 360 }
+            // 4-й ярус (+210px по вертикалі)
+            { specIdx: 1, x: 1460, roadY: groundY - 810, w: 530 },
+            { specIdx: 2, x: 2560, roadY: groundY - 810, w: 460 }
         ];
 
         return modernLayout.map((item, idx) => {
@@ -1147,31 +1143,27 @@ function buildLevelPlatforms(lvl, groundY) {
     // ЕПОХА 1: Платформи збільшені ще у 1.5 раза (PLATFORM_SCALE = 2.22) без накладання.
     // 1 стрибок: ~160px по Y або ~180px по X; подвійний стрибок: ~325px по Y або ~340px по X.
     const layout = [
-        // 1-й ярус (висота 1 стрибка = 160px; ширина платформ ~510..600px, проміжки 180..330px)
-        { specIdx: 4, x: 240,  pathY: groundY - 160, w: 230 }, // ~511px (240..751)
-        { specIdx: 0, x: 930,  pathY: groundY - 160, w: 270 }, // ~599px (930..1529) -> розрив 179px (1 стрибок)
-        { specIdx: 5, x: 1860, pathY: groundY - 160, w: 230 }, // ~511px (1860..2371) -> розрив 331px (подвійний стрибок)
-        { specIdx: 1, x: 2560, pathY: groundY - 160, w: 270 }, // ~599px (2560..3159) -> розрив 189px (1 стрибок)
-        { specIdx: 6, x: 3500, pathY: groundY - 160, w: 230 }, // ~511px (3500..4011) -> розрив 341px (подвійний стрибок)
-        { specIdx: 2, x: 4200, pathY: groundY - 160, w: 270 }, // ~599px (4200..4799) -> розрив 189px (1 стрибок)
+        // 1-й ярус (збільшені розміри та розриви по горизонталі/вертикалі)
+        { specIdx: 4, x: 280,  pathY: groundY - 195, w: 260 },
+        { specIdx: 0, x: 1240, pathY: groundY - 195, w: 300 },
+        { specIdx: 5, x: 2360, pathY: groundY - 195, w: 260 },
+        { specIdx: 1, x: 3360, pathY: groundY - 195, w: 300 },
+        { specIdx: 6, x: 4520, pathY: groundY - 195, w: 260 },
 
-        // 2-й ярус (на 165px вище 1-го = 1 стрибок з 1-го або подвійний стрибок із землі)
-        { specIdx: 6, x: 580,  pathY: groundY - 325, w: 230, moveAxis: 'x', moveRange: 85, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1460, pathY: groundY - 325, w: 265 },
-        { specIdx: 7, x: 2360, pathY: groundY - 325, w: 230, moveAxis: 'y', moveRange: 34, moveSpeed: 1.2 },
-        { specIdx: 3, x: 3180, pathY: groundY - 325, w: 265, moveAxis: 'x', moveRange: 85, moveSpeed: 1.35 },
-        { specIdx: 0, x: 4060, pathY: groundY - 325, w: 265 },
+        // 2-й ярус (+200px по вертикалі)
+        { specIdx: 6, x: 760,  pathY: groundY - 395, w: 265, moveAxis: 'x', moveRange: 95, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1860, pathY: groundY - 395, w: 295 },
+        { specIdx: 7, x: 2980, pathY: groundY - 395, w: 265, moveAxis: 'y', moveRange: 38, moveSpeed: 1.2 },
+        { specIdx: 3, x: 4060, pathY: groundY - 395, w: 295, moveAxis: 'x', moveRange: 95, moveSpeed: 1.35 },
 
-        // 3-й ярус (на 175px вище 2-го = 1 стрибок з 2-го або подвійний стрибок з 1-го)
-        { specIdx: 2, x: 960,  pathY: groundY - 500, w: 260 },
-        { specIdx: 5, x: 1940, pathY: groundY - 500, w: 235 },
-        { specIdx: 0, x: 2860, pathY: groundY - 500, w: 270 },
-        { specIdx: 4, x: 3820, pathY: groundY - 500, w: 235 },
+        // 3-й ярус (+205px по вертикалі)
+        { specIdx: 2, x: 1260, pathY: groundY - 600, w: 290 },
+        { specIdx: 5, x: 2440, pathY: groundY - 600, w: 265 },
+        { specIdx: 0, x: 3580, pathY: groundY - 600, w: 300 },
 
-        // 4-й ярус (верхній ярус: на 180px вище 3-го або підйом по канату/драбині)
-        { specIdx: 3, x: 1420, pathY: groundY - 680, w: 280 },
-        { specIdx: 0, x: 2640, pathY: groundY - 680, w: 290 },
-        { specIdx: 1, x: 3720, pathY: groundY - 680, w: 280 }
+        // 4-й ярус (+210px по вертикалі)
+        { specIdx: 3, x: 1820, pathY: groundY - 810, w: 310 },
+        { specIdx: 0, x: 3260, pathY: groundY - 810, w: 315 }
     ];
 
     return layout.map((item, idx) => {
@@ -1361,25 +1353,25 @@ function initLevel(levelIdx) {
     ladders = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
         { x: 560,  y: groundY - 475, w: 54, h: 475 },
         { x: 1580, y: groundY - 475, w: 54, h: 355 },
-        { x: 2100, y: groundY - 695, w: 54, h: 575 },
+        { x: 2100, y: groundY - 825, w: 54, h: 575 },
         { x: 2940, y: groundY - 475, w: 54, h: 475 },
-        { x: 3180, y: groundY - 695, w: 54, h: 430 }
+        { x: 3180, y: groundY - 825, w: 54, h: 430 }
     ] : [
         { x: 580,  y: groundY - 475, w: 54, h: 475 },
         { x: 1620, y: groundY - 475, w: 54, h: 355 },
-        { x: 2140, y: groundY - 695, w: 54, h: 430 },
+        { x: 2140, y: groundY - 825, w: 54, h: 430 },
         { x: 2980, y: groundY - 475, w: 54, h: 475 }
     ]);
 
     ropes = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
-        { x: 960,  y: groundY - 695, h: 575 },
-        { x: 1280, y: groundY - 695, h: 430 },
-        { x: 2480, y: groundY - 695, h: 430 },
+        { x: 960,  y: groundY - 825, h: 575 },
+        { x: 1280, y: groundY - 825, h: 430 },
+        { x: 2480, y: groundY - 825, h: 430 },
         { x: 3340, y: groundY - 475, h: 475 }
     ] : [
-        { x: 980,  y: groundY - 695, h: 430 },
-        { x: 1320, y: groundY - 695, h: 430 },
-        { x: 2540, y: groundY - 695, h: 430 }
+        { x: 980,  y: groundY - 825, h: 430 },
+        { x: 1320, y: groundY - 825, h: 430 },
+        { x: 2540, y: groundY - 825, h: 430 }
     ]);
 
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
@@ -2765,8 +2757,8 @@ const MINI_GAME_META = [
     { id: 2, title: "💎 Рівень 3: Прорив крізь стрій", hint: "◀/▶/▲/▼ — рух у всі боки крізь перешкоди та збір монеток!" },
     { id: 3, title: "💎 Рівень 4: Козацький тетріс", hint: "◀/▶ — зсув фігури, ▲ / Дія — поворот, ▼ — прискорення падіння!" },
     // 2 епоха (4..7)
-    { id: 4, title: "💎 Рівень 5: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
-    { id: 5, title: "💎 Рівень 6: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 4, title: "💎 Рівень 5: Контра 8-біт", hint: "◀/▶/▲/▼ — рух бійця, Пробіл / Клік / Дія — 8-бітний постріл!" },
+    { id: 5, title: "💎 Рівень 6: Перископ — Крейсер «Москва»", hint: "◀/▶/▲/▼ або миша — приціл у перископі. Пробіл / Клік / Дія — залп!" },
     { id: 6, title: "💎 Рівень 7: Снайперський рубіж", hint: "Наводь приціл (◀/▶/▲/▼ або миша) та тисни Пробіл / Клік / Дія!" },
     { id: 7, title: "💎 Рівень 8: Арканоїд — Кримський міст", hint: "2 кнопки ◀ / ▶ — керуй морським дроном, розбивай секції Кримського мосту та збирай монетки!" },
     // 3 епоха (8..11)
@@ -2941,7 +2933,7 @@ function triggerMiniAction() {
     } else if (st.lvlIdx === 3) {
         const rotated = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
         st.piece = rotated;
-    } else if (st.lvlIdx === 4) {
+    } else if (st.lvlIdx === 5) {
         playSfx('pistol');
         const distShip = Math.hypot(st.aimX - st.shipX, st.aimY - 190);
         if (distShip < 95) {
@@ -2949,7 +2941,7 @@ function triggerMiniAction() {
             st.shipX = 140 + Math.random() * 480;
             playSfx('enemy_hit');
         }
-    } else if (st.lvlIdx === 5) {
+    } else if (st.lvlIdx === 4) {
         playSfx('pistol');
         st.cBullets.push({ x: st.cX + 24, y: st.cY - 14, vx: 9 });
     } else if (st.lvlIdx === 6) {
@@ -3619,7 +3611,7 @@ function stepMiniGame(ts) {
                 }
             }
         }
-    } else if (st.lvlIdx === 4) {
+    } else if (st.lvlIdx === 5) {
         ctx.fillStyle = '#0a2e52';
         ctx.fillRect(0, H * 0.48, W, H * 0.52);
         st.shipX += st.shipDir * 2.4;
@@ -3648,7 +3640,7 @@ function stepMiniGame(ts) {
         ctx.moveTo(st.aimX - 34, st.aimY); ctx.lineTo(st.aimX + 34, st.aimY);
         ctx.moveTo(st.aimX, st.aimY - 34); ctx.lineTo(st.aimX, st.aimY + 34);
         ctx.stroke();
-    } else if (st.lvlIdx === 5) {
+    } else if (st.lvlIdx === 4) {
         ctx.fillStyle = '#263238';
         ctx.fillRect(0, H - 36, W, 36);
         if (L) st.cX -= 5.5;

@@ -198,20 +198,20 @@ html, body {
 
 .enemy-lore-details h2 {
     font-family: 'Oswald', sans-serif;
-    font-size: 1.45rem;
+    font-size: 1.72rem;
     color: #8b0000;
     margin-bottom: 4px;
 }
 
 .lore-meta {
-    font-size: 0.94rem;
+    font-size: 1.14rem;
     font-weight: 700;
     color: #1b3b5a;
     margin-bottom: 3px;
 }
 
 .enemy-lore-details p {
-    font-size: 0.92rem;
+    font-size: 1.08rem;
     line-height: 1.32;
     color: #2b180a;
     margin-bottom: 0;
