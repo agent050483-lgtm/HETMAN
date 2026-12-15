@@ -63,28 +63,28 @@ const SPRITE_PATHS = {
     enemy_unr_polish_walk_5: 'enemy_unr_polish_walk_5.png',
     hero: 'hero_sprite.png',
     // ОКРЕМІ СПРАЙТИ ГЕРОЯ ПІД КОЖНУ ЕПОХУ (просто закинь відповідний PNG у корінь гри)
-    hero_era0: 'hero_era1.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
+    hero_era0: 'hero_sprite.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
     hero_era1: 'hero_era1.png', // Епоха 2: АТО / Сучасна війна
     hero_era2: 'hero_sprite.png', // Епоха 3: Переможне Майбутнє
     // Опціональні кадри анімації під кожну епоху (hero_era1_walk_0..5.png, hero_era1_attack_0..5.png, hero_era1_jump_0..5.png)
-    hero_era0_attack_0: 'hero_era1_attack_0.png',
-    hero_era0_attack_1: 'hero_era1_attack_0.png',
-    hero_era0_attack_2: 'hero_era1_attack_0.png',
-    hero_era0_attack_3: 'hero_era1_attack_0.png',
-    hero_era0_attack_4: 'hero_era1_attack_0.png',
-    hero_era0_attack_5: 'hero_era1_attack_0.png',
+    hero_era0_attack_0: 'hero_attack_0.png',
+    hero_era0_attack_1: 'hero_attack_1.png',
+    hero_era0_attack_2: 'hero_attack_2.png',
+    hero_era0_attack_3: 'hero_attack_3.png',
+    hero_era0_attack_4: 'hero_attack_4.png',
+    hero_era0_attack_5: 'hero_attack_5.png',
     hero_era0_walk_0: 'hero_walk_0.png',
-    hero_era0_walk_1: 'hero_walk_0.png',
-    hero_era0_walk_2: 'hero_walk_0.png',
-    hero_era0_walk_3: 'hero_walk_0.png',
-    hero_era0_walk_4: 'hero_walk_0.png',
-    hero_era0_walk_5: 'hero_walk_0.png',
+    hero_era0_walk_1: 'hero_walk_1.png',
+    hero_era0_walk_2: 'hero_walk_2.png',
+    hero_era0_walk_3: 'hero_walk_3.png',
+    hero_era0_walk_4: 'hero_walk_4.png',
+    hero_era0_walk_5: 'hero_walk_5.png',
     hero_era0_jump_0: 'hero_jump_0.png',
-    hero_era0_jump_1: 'hero_jump_0.png',
-    hero_era0_jump_2: 'hero_jump_0.png',
-    hero_era0_jump_3: 'hero_jump_0.png',
-    hero_era0_jump_4: 'hero_jump_0.png',
-    hero_era0_jump_5: 'hero_jump_0.png',
+    hero_era0_jump_1: 'hero_jump_1.png',
+    hero_era0_jump_2: 'hero_jump_2.png',
+    hero_era0_jump_3: 'hero_jump_3.png',
+    hero_era0_jump_4: 'hero_jump_4.png',
+    hero_era0_jump_5: 'hero_jump_5.png',
     hero_era1_attack_0: 'hero_era1_attack_0.png',
     hero_era1_attack_1: 'hero_era1_attack_1.png',
     hero_era1_attack_2: 'hero_era1_attack_2.png',
@@ -1246,7 +1246,33 @@ function buildLevelPlatforms(lvl, groundY) {
 }
 
 function buildSixEnemiesForLevel(lvl, groundY, levelPlatforms) {
-    const pool = ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0];
+    const UNR_POOL = [
+        {
+            spriteKey: 'enemy_unr_red', fallbackKey: 'enemy_unr_red', label: 'Більшовицька Червона армія', hp: 3, vx: -1.9, flying: false,
+            country: 'РСФРР (більшовики)',
+            weapon: 'Гвинтівка Мосіна зі штиком',
+            lore: 'Регулярні частини Червоної армії — головний противник Армії УНР та повстанців Холодного Яру.'
+        },
+        {
+            spriteKey: 'enemy_unr_cheka', fallbackKey: 'enemy_unr_cheka', label: 'ЧК (чекісти)', hp: 3, vx: 2.1, flying: false,
+            country: 'ВЧК (радянські каральні органи)',
+            weapon: 'Пістолет-кулемет / карабін',
+            lore: 'Радянські каральні загони, які переслідували повстанців Холодного Яру та підпілля УНР.'
+        },
+        {
+            spriteKey: 'enemy_unr_white', fallbackKey: 'enemy_unr_white', label: 'Біла армія Денікіна', hp: 3, vx: -1.8, flying: false,
+            country: 'ЗСПР (білогвардійці)',
+            weapon: 'Гвинтівка зі штиком',
+            lore: 'Добровольча армія генерала Денікіна, що вела бойові дії проти українських сил.'
+        },
+        {
+            spriteKey: 'enemy_unr_polish', fallbackKey: 'enemy_unr_polish', label: 'Польські війська', hp: 3, vx: 2.0, flying: false,
+            country: 'Польська Республіка (1918–1919)',
+            weapon: 'Карабін зі штиком',
+            lore: 'Противник УНР та ЗУНР у польсько-українській війні 1918–1919 років; у 1920 році УНР уклала союз із Польщею.'
+        }
+    ];
+    const pool = (currentLevelIdx === 3) ? UNR_POOL : (ERA_ENEMY_TYPES[lvl.era] || ERA_ENEMY_TYPES[0]);
     if (lvl.flyingCar) {
         const skyHeights = [140, 260, 380, 200, 440, 170, 320, 460, 230, 350];
         const skyX = [600, 950, 1300, 1650, 2000, 2350, 2700, 3050, 3300, 3520];
@@ -2120,25 +2146,24 @@ function drawPoppy(ctx, x, y, sway) {
 }
 
 function drawBackground() {
+    const lvl = LEVELS[currentLevelIdx];
+    groundY = (typeof getGroundY === 'function') ? getGroundY() : Math.round(canvas.height * 0.78);
     if (currentLevelIdx === 3) {
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, '#3b78c8');
-        grad.addColorStop(0.65, '#8ec5fc');
-        grad.addColorStop(1, '#4f7a3e');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
         if (kholodnyiYarBgImg && kholodnyiYarBgImg.complete && kholodnyiYarBgImg.naturalWidth > 0) {
-            const bgH = Math.max(120, Math.min(canvas.height * 0.42, 260));
-            const bgY = Math.max(0, groundY - bgH * 0.72);
-            const scrollX = -(cameraX * 0.35) % canvas.width;
-            ctx.drawImage(kholodnyiYarBgImg, scrollX, bgY, canvas.width, bgH);
-            ctx.drawImage(kholodnyiYarBgImg, scrollX + canvas.width, bgY, canvas.width, bgH);
+            const bgW = canvas.width;
+            const bgH = canvas.height;
+            const scrollOffset = ((cameraX * 0.22) % bgW + bgW) % bgW;
+            ctx.drawImage(kholodnyiYarBgImg, -scrollOffset, 0, bgW, bgH);
+            ctx.drawImage(kholodnyiYarBgImg, bgW - scrollOffset, 0, bgW, bgH);
+        } else {
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#1e3c72');
+            grad.addColorStop(1, '#4f7a3e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
         return;
     }
-    
-    const lvl = LEVELS[currentLevelIdx];
-    groundY = (typeof getGroundY === 'function') ? getGroundY() : Math.round(canvas.height * 0.78);
 
     // На 4-му рівні 2-го блоку (Кримський міст) показуємо завантажений фон Кримського мосту!
     if (lvl.bgKey && sprites[lvl.bgKey] && sprites[lvl.bgKey].loaded) {
