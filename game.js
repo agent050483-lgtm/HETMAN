@@ -69,12 +69,12 @@ const SPRITE_PATHS = {
     hero_era1_walk_3: 'hero_era1_walk_3.png',
     hero_era1_walk_4: 'hero_era1_walk_4.png',
     hero_era1_walk_5: 'hero_era1_walk_5.png',
-    hero_era1_jump_0: 'hero_era1_jump_0.png',
-    hero_era1_jump_1: 'hero_era1_jump_1.png',
-    hero_era1_jump_2: 'hero_era1_jump_2.png',
-    hero_era1_jump_3: 'hero_era1_jump_3.png',
-    hero_era1_jump_4: 'hero_era1_jump_4.png',
-    hero_era1_jump_5: 'hero_era1_jump_5.png',
+    hero_era1_jump_0: 'hero_era2_jump_0.png',
+    hero_era1_jump_1: 'hero_era2_jump_1.png',
+    hero_era1_jump_2: 'hero_era2_jump_2.png',
+    hero_era1_jump_3: 'hero_era2_jump_3.png',
+    hero_era1_jump_4: 'hero_era2_jump_4.png',
+    hero_era1_jump_5: 'hero_era2_jump_5.png',
     hero_era2_attack_0: 'hero_era2_attack_0.png',
     hero_era2_attack_1: 'hero_era2_attack_1.png',
     hero_era2_attack_2: 'hero_era2_attack_2.png',
@@ -217,9 +217,6 @@ const periscopeImgs = {
 };
 periscopeImgs.ship.src = 'cruiser_moskva.png';
 periscopeImgs.soldier.src = 'zmiinyi_soldier_score.png';
-
-
-const era2JumpFrames = [0,1,2,3,4,5].map(i => { const im = new Image(); im.src = `hero_era2_jump_${i}.png`; return im; });
 
 const sprites = {};
 for (let key in SPRITE_PATHS) {
@@ -2573,7 +2570,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             if (atkSpr && atkSpr.loaded) {
                 activeSprite = atkSpr;
             }
-        } else if (!player.onGround && !player.onClimbable) {
+        } else if (player.jumpsLeft < 2 && !player.onClimbable) {
             let jumpIdx = 2;
             if (player.vy < -10) jumpIdx = 0;
             else if (player.vy < -4) jumpIdx = 1;
@@ -2581,18 +2578,10 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             else if (player.vy <= 8) jumpIdx = 3;
             else if (player.vy <= 13) jumpIdx = 4;
             else jumpIdx = 5;
-            if (heroEraIdx === 1 && era2JumpFrames && era2JumpFrames[jumpIdx]) {
-                const e2Img = era2JumpFrames[jumpIdx];
-                if (e2Img.complete && e2Img.naturalWidth > 0) {
-                    activeSprite = e2Img;
-                }
-            }
-            if (activeSprite === (hasCustomEraSprite ? eraBaseSpr : sprites.hero)) {
-                const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
-                const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
-                if (jmpSpr && jmpSpr.loaded) {
-                    activeSprite = jmpSpr;
-                }
+            const eraJmpSpr = sprites[`hero_era${heroEraIdx}_jump_${jumpIdx}`];
+            const jmpSpr = (eraJmpSpr && eraJmpSpr.loaded) ? eraJmpSpr : (!hasCustomEraSprite ? sprites[`hero_jump_${jumpIdx}`] : null);
+            if (jmpSpr && jmpSpr.loaded) {
+                activeSprite = jmpSpr;
             }
         } else if (Math.abs(player.vx) > 0.35 && !player.onClimbable) {
             const walkIdx = Math.floor(player.walkAnimTimer / 6) % 6;
@@ -2612,8 +2601,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         const drawX = player.x + Math.round((player.w - drawW) / 2);
         const drawY = (player.y + player.h) - drawH;
 
-        const isSpriteReady = !!(activeSprite && (activeSprite.loaded || (activeSprite.complete && activeSprite.naturalWidth > 0)));
-        if (isSpriteReady) {
+        if (activeSprite && activeSprite.loaded) {
             if (player.facing === -1) {
                 ctx.translate(drawX + drawW, drawY);
                 ctx.scale(-1, 1);
