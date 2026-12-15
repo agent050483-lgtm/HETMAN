@@ -2803,9 +2803,11 @@ function startMiniGameForLevel(lvlIdx) {
     modal.classList.toggle('minigame-bw-mode', lvlIdx === 0);
     const arkLeftBtn = document.getElementById('mg-ark-left');
     const arkRightBtn = document.getElementById('mg-ark-right');
-    if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7);
-    if (arkRightBtn) arkRightBtn.classList.toggle('hidden', lvlIdx !== 7);
+    if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
+    if (arkRightBtn) arkRightBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
     if (titleEl) titleEl.innerText = meta.title;
+    const actBtnEl = document.getElementById('mg-btn-action');
+    if (actBtnEl) actBtnEl.innerText = (lvlIdx === 5) ? '🚀 ТОРПЕДУВАННЯ «НЕПТУН»' : '⚡ Дія / Постріл';
     if (hintEl) hintEl.innerText = meta.hint;
     modal.classList.remove('hidden');
 
@@ -3623,73 +3625,267 @@ function stepMiniGame(ts) {
             }
         }
     } else if (st.lvlIdx === 5) {
-        ctx.fillStyle = '#0a2e52';
-        ctx.fillRect(0, H * 0.48, W, H * 0.52);
-        st.shipX += st.shipDir * 2.4;
-        if (st.shipX < 140 || st.shipX > W - 140) st.shipDir *= -1;
-        ctx.fillStyle = '#546e7a';
-        ctx.fillRect(st.shipX - 75, H * 0.44, 150, 26);
-        ctx.fillStyle = '#37474f';
-        ctx.fillRect(st.shipX - 30, H * 0.36, 60, 22);
-        ctx.fillStyle = '#ffeb3b';
-        ctx.font = 'bold 14px Oswald, Arial';
-        ctx.fillText('КРЕЙСЕР «МОСКВА»', st.shipX - 56, H * 0.33);
+        // Перископ: вид з перископу, крейсер «Москва» (борт 121) та кораблі, ракета-торпеда «Нептун» (2.75 с), бали — бійці зі Зміїного
+        if (L) st.periscopeYaw = Math.max(-1, (st.periscopeYaw || 0) - 0.032);
+        if (R) st.periscopeYaw = Math.min(1, (st.periscopeYaw || 0) + 0.032);
+        if (!L && !R) st.periscopeYaw = (st.periscopeYaw || 0) * 0.92;
+        st.aimX = W * 0.5 + (st.periscopeYaw || 0) * (W * 0.36);
 
-        if (L) st.aimX -= 6;
-        if (R) st.aimX += 6;
-        if (U) st.aimY -= 6;
-        if (D) st.aimY += 6;
-        st.aimX = Math.max(30, Math.min(W - 30, st.aimX));
-        st.aimY = Math.max(30, Math.min(H - 30, st.aimY));
+        if (!st.periscopeShips || st.periscopeShips.length === 0) {
+            st.periscopeShips = [
+                { id: 1, name: 'Москва', isMoskva: true, x: W * 0.25, y: H * 0.45, w: 280, h: 96, vx: 1.35, sinking: 0, sunk: false },
+                { id: 2, name: 'Фрегат', isMoskva: false, x: W * 0.72, y: H * 0.48, w: 165, h: 60, vx: -1.65, sinking: 0, sunk: false },
+                { id: 3, name: 'Катер', isMoskva: false, x: W * 0.52, y: H * 0.51, w: 125, h: 46, vx: 1.9, sinking: 0, sunk: false }
+            ];
+        }
 
-        ctx.strokeStyle = '#00e5ff';
+        // Небо та море в об'єктиві перископу
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#14324d');
+        skyGrad.addColorStop(0.49, '#6ca4cc');
+        skyGrad.addColorStop(0.50, '#0c4366');
+        skyGrad.addColorStop(1, '#041929');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Морські хвилі
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(st.aimX, st.aimY, 26, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(st.aimX - 34, st.aimY); ctx.lineTo(st.aimX + 34, st.aimY);
-        ctx.moveTo(st.aimX, st.aimY - 34); ctx.lineTo(st.aimX, st.aimY + 34);
-        ctx.stroke();
-    } else if (st.lvlIdx === 4) {
-        ctx.fillStyle = '#263238';
-        ctx.fillRect(0, H - 36, W, 36);
-        if (L) st.cX -= 5.5;
-        if (R) st.cX += 5.5;
-        if (U) st.cY -= 4.5;
-        if (D) st.cY += 4.5;
-        st.cX = Math.max(20, Math.min(W - 30, st.cX));
-        st.cY = Math.max(40, Math.min(H - 64, st.cY));
+        for (let wy = H * 0.53; wy < H; wy += 22) {
+            ctx.beginPath();
+            for (let wx = 0; wx <= W; wx += 40) {
+                const oy = Math.sin(wx * 0.02 + performance.now() * 0.003 + wy) * 4;
+                if (wx === 0) ctx.moveTo(wx, wy + oy);
+                else ctx.lineTo(wx, wy + oy);
+            }
+            ctx.stroke();
+        }
 
-        st.spawnTimer++;
-        if (st.spawnTimer % 45 === 0) {
-            st.cEnemies.push({ x: W, y: H - 64 });
-        }
-        ctx.fillStyle = '#ffeb3b';
-        for (let i = st.cBullets.length - 1; i >= 0; i--) {
-            const b = st.cBullets[i];
-            b.x += b.vx;
-            ctx.fillRect(b.x, b.y, 12, 5);
-            if (b.x > W) st.cBullets.splice(i, 1);
-        }
-        for (let i = st.cEnemies.length - 1; i >= 0; i--) {
-            const e = st.cEnemies[i];
-            e.x -= 3.6;
-            ctx.fillStyle = '#ef5350';
-            ctx.fillRect(e.x, e.y, 26, 28);
-            for (let j = st.cBullets.length - 1; j >= 0; j--) {
-                if (rectIntersect(st.cBullets[j].x, st.cBullets[j].y, 12, 5, e.x, e.y, 26, 28)) {
-                    st.cBullets.splice(j, 1);
-                    st.cEnemies.splice(i, 1);
-                    addMiniCoins(st, 2);
-                    playSfx('enemy_hit');
-                    break;
+        // Малювання кораблів та деталізованого крейсера «Москва» (борт 121)
+        for (const sh of st.periscopeShips) {
+            if (!sh.sunk) {
+                sh.x += sh.vx - (st.periscopeYaw || 0) * 2.6;
+                if (sh.x < -sh.w * 0.6) sh.x = W + sh.w * 0.4;
+                if (sh.x > W + sh.w * 0.6) sh.x = -sh.w * 0.4;
+            } else if (sh.sinking < 1) {
+                sh.sinking += dt * 0.65;
+                sh.y += dt * 44;
+            }
+            if (sh.sunk && sh.sinking >= 1) {
+                sh.sunk = false;
+                sh.sinking = 0;
+                sh.y = sh.isMoskva ? H * 0.45 : H * 0.49;
+                sh.x = (sh.vx > 0) ? -sh.w * 0.45 : W + sh.w * 0.45;
+            }
+
+            ctx.save();
+            ctx.translate(sh.x, sh.y);
+            if (sh.sunk) {
+                ctx.rotate(sh.sinking * 0.35 * (sh.vx >= 0 ? 1 : -1));
+                ctx.globalAlpha = Math.max(0, 1 - sh.sinking);
+            }
+            if (sh.vx < 0) ctx.scale(-1, 1);
+
+            const hw = sh.w / 2;
+            const hh = sh.h / 2;
+
+            // Корпус корабля (сірий військовий силует з похилим носом)
+            ctx.fillStyle = sh.isMoskva ? '#8c9ba5' : '#6c7c87';
+            ctx.beginPath();
+            ctx.moveTo(-hw, hh * 0.25);
+            ctx.lineTo(hw * 0.82, hh * 0.25);
+            ctx.lineTo(hw, -hh * 0.15);
+            ctx.lineTo(-hw * 0.94, -hh * 0.10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ватерлінія
+            ctx.fillStyle = '#8b1e1e';
+            ctx.fillRect(-hw * 0.96, hh * 0.22, sh.w * 0.89, 4);
+
+            // Надбудови, пускові установки П-1000 «Вулкан» та щогли РЛС
+            ctx.fillStyle = sh.isMoskva ? '#a6b5bf' : '#8595a0';
+            ctx.fillRect(-hw * 0.55, -hh * 0.38, sh.w * 0.48, hh * 0.28);
+            ctx.fillRect(-hw * 0.22, -hh * 0.65, sh.w * 0.22, hh * 0.30);
+
+            if (sh.isMoskva) {
+                // Характерні похилі пускові контейнери ракет на борту
+                ctx.fillStyle = '#cfd8dc';
+                for (let p = 0; p < 4; p++) {
+                    ctx.save();
+                    ctx.translate(-hw * 0.12 + p * 18, -hh * 0.22);
+                    ctx.rotate(-0.45);
+                    ctx.fillRect(0, 0, 14, 6);
+                    ctx.restore();
                 }
+                // Щогла та РЛС
+                ctx.strokeStyle = '#455a64';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-hw * 0.08, -hh * 0.65);
+                ctx.lineTo(-hw * 0.08, -hh * 1.12);
+                ctx.moveTo(-hw * 0.34, -hh * 0.38);
+                ctx.lineTo(-hw * 0.34, -hh * 0.88);
+                ctx.stroke();
+
+                // Бортовий номер 121
+                if (sh.vx < 0) ctx.scale(-1, 1);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 13px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('121', hw * 0.22, hh * 0.14);
+                ctx.fillStyle = 'rgba(255,215,0,0.96)';
+                ctx.fillText('КРЕЙСЕР «МОСКВА»', 0, -hh * 1.18);
+            }
+            ctx.restore();
+        }
+
+        // Ракета-торпеда «Нептун» (йде по морю 2.75 секунди до влучання)
+        if (st.neptuneTorpedo) {
+            const torp = st.neptuneTorpedo;
+            torp.elapsed += dt;
+            const t = Math.min(1, torp.elapsed / torp.duration);
+            torp.x = torp.startX + (torp.targetX - torp.startX) * t;
+            torp.y = torp.startY + (torp.targetY - torp.startY) * t;
+
+            // Пінний слід торпеди на воді
+            ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 6]);
+            ctx.beginPath();
+            ctx.moveTo(torp.startX, torp.startY);
+            ctx.lineTo(torp.x, torp.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Ракета-торпеда «Нептун»
+            ctx.save();
+            ctx.translate(torp.x, torp.y);
+            const scaleT = 1.25 - t * 0.45;
+            ctx.scale(scaleT, scaleT);
+            ctx.fillStyle = '#0057b7';
+            ctx.fillRect(-8, -16, 16, 18);
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(-8, -4, 16, 12);
+            ctx.fillStyle = '#ff3d00';
+            ctx.beginPath();
+            ctx.moveTo(-8, -16);
+            ctx.lineTo(0, -28);
+            ctx.lineTo(8, -16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            if (t >= 1) {
+                let hitShip = null;
+                for (const sh of st.periscopeShips) {
+                    if (!sh.sunk && Math.abs(torp.targetX - sh.x) < sh.w * 0.56) {
+                        hitShip = sh;
+                        break;
+                    }
+                }
+                st.periscopeExplosions.push({ x: torp.targetX, y: torp.targetY, r: 16, maxR: hitShip ? 115 : 55, alpha: 1 });
+                if (hitShip) {
+                    hitShip.sunk = true;
+                    hitShip.sinking = 0.05;
+                    const pts = hitShip.isMoskva ? 3 : 1;
+                    st.periscopeSunkCount = (st.periscopeSunkCount || 0) + pts;
+                    st.score += pts * 100;
+                    addMiniCoins(st, hitShip.isMoskva ? 10 : 4);
+                    playSfx('crate_break');
+                } else {
+                    playSfx('enemy_hit');
+                }
+                st.neptuneTorpedo = null;
             }
         }
-        ctx.fillStyle = '#00e676';
-        ctx.fillRect(st.cX - 13, st.cY, 26, 28);
-    } else if (st.lvlIdx === 6) {
+
+        // Вибухи при влучанні
+        for (let i = st.periscopeExplosions.length - 1; i >= 0; i--) {
+            const ex = st.periscopeExplosions[i];
+            ex.r += 3.6;
+            ex.alpha -= 0.032;
+            if (ex.alpha <= 0) { st.periscopeExplosions.splice(i, 1); continue; }
+            const g = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, ex.r);
+            g.addColorStop(0, `rgba(255,255,220,${ex.alpha})`);
+            g.addColorStop(0.45, `rgba(255,95,0,${ex.alpha * 0.9})`);
+            g.addColorStop(1, `rgba(30,30,30,0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Бінокль / Перископна маска + дальномірна шкала + перехрестя
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,0,0,0.88)';
+        ctx.lineWidth = 46;
+        ctx.strokeRect(0, 0, W, H);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(st.aimX, 24);
+        ctx.lineTo(st.aimX, H - 24);
+        ctx.moveTo(24, H * 0.5);
+        ctx.lineTo(W - 24, H * 0.5);
+        ctx.stroke();
+
+        // Шкала поділок перископу зліва
+        for (let ty = 60; ty <= H - 60; ty += 16) {
+            const tickW = (ty % 48 === 0) ? 26 : 14;
+            ctx.beginPath();
+            ctx.moveTo(42, ty);
+            ctx.lineTo(42 + tickW, ty);
+            ctx.stroke();
+        }
+
+        // Прицільний маркер
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(st.aimX, H * 0.47, 22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Табло балів за збитий крейсер — чоловічки з марки (острів Зміїний)
+        const soldiersCount = Math.min(12, st.periscopeSunkCount || 0);
+        ctx.fillStyle = 'rgba(10, 22, 34, 0.82)';
+        ctx.fillRect(82, 26, 285, 62);
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(82, 26, 285, 62);
+
+        ctx.fillStyle = '#ffd700';
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText(`НЕПТУН • БАЛИ (ЗМІЇНИЙ): ${st.periscopeSunkCount || 0}`, 92, 43);
+
+        for (let i = 0; i < soldiersCount; i++) {
+            const sx = 92 + i * 21;
+            // Силует українського захисника зі Зміїного (каска, бронежилет, жовта пов'язка, автомат)
+            ctx.fillStyle = '#6b705c'; // каска
+            ctx.beginPath();
+            ctx.arc(sx + 8, 52, 4.5, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#4a5738'; // форма / бронежилет
+            ctx.fillRect(sx + 3, 53, 10, 14);
+            ctx.fillStyle = '#ffd700'; // жовта пов'язка на руці
+            ctx.fillRect(sx + 1, 56, 3, 3);
+            ctx.fillStyle = '#1b1b1b'; // автомат
+            ctx.fillRect(sx + 1, 58, 2, 14);
+            ctx.fillStyle = '#3a442c'; // ноги
+            ctx.fillRect(sx + 4, 67, 3.5, 13);
+            ctx.fillRect(sx + 8.5, 67, 3.5, 13);
+        }
+
+        if (st.neptuneTorpedo) {
+            ctx.fillStyle = '#00e5ff';
+            ctx.font = 'bold 15px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('🚀 РАКЕТА-ТОРПЕДА «НЕПТУН» В ПОЛЬОТІ...', W / 2, H - 34);
+        }
+} else if (st.lvlIdx === 6) {
         if (L) st.aimX -= 6;
         if (R) st.aimX += 6;
         if (U) st.aimY -= 6;
