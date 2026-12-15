@@ -1071,22 +1071,22 @@ function onEnemyDefeated(en) {
 }
 
 const COSSACK_PLAT_CATALOG = [
-    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.285 },
-    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.315 },
-    { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.365 },
-    { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.375 },
-    { key: 'cossack_plat_isl_1',  natW: 1226, natH: 510, walkRatio: 0.365 },
-    { key: 'cossack_plat_isl_2',  natW: 1220, natH: 441, walkRatio: 0.355 },
-    { key: 'cossack_plat_isl_3',  natW: 1201, natH: 436, walkRatio: 0.310 },
-    { key: 'cossack_plat_isl_4',  natW: 1288, natH: 457, walkRatio: 0.325 }
+    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.2810 },
+    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.3231 },
+    { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.3854 },
+    { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.3879 },
+    { key: 'cossack_plat_isl_1',  natW: 1226, natH: 510, walkRatio: 0.3588 },
+    { key: 'cossack_plat_isl_2',  natW: 1220, natH: 441, walkRatio: 0.3356 },
+    { key: 'cossack_plat_isl_3',  natW: 1201, natH: 436, walkRatio: 0.3028 },
+    { key: 'cossack_plat_isl_4',  natW: 1288, natH: 457, walkRatio: 0.3195 }
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
 const MODERN_PLAT_CATALOG = [
-    { key: 'modern_plat_1', natW: 281, natH: 95, walkRatio: 0.6217 },
-    { key: 'modern_plat_2', natW: 539, natH: 186, walkRatio: 0.3463 },
-    { key: 'modern_plat_3', natW: 424, natH: 192, walkRatio: 0.3496 },
-    { key: 'modern_plat_4', natW: 375, natH: 142, walkRatio: 0.3436 }
+    { key: 'modern_plat_1', natW: 281, natH: 95, walkRatio: 0.6105 },
+    { key: 'modern_plat_2', natW: 539, natH: 186, walkRatio: 0.3441 },
+    { key: 'modern_plat_3', natW: 424, natH: 192, walkRatio: 0.3438 },
+    { key: 'modern_plat_4', natW: 375, natH: 142, walkRatio: 0.2887 }
 ];
 
 // Рівномірне збільшення розмірів платформ першої епохи
@@ -1104,37 +1104,37 @@ function getUnrEnemySprite(enemyIndex, animTimer) {
     return (spr && (spr.loaded || (spr.complete && spr.naturalWidth > 0))) ? { spr, label: t.label } : null;
 }
 
-const PLATFORM_SCALE = 2.85;
+const PLATFORM_SCALE = 2.15;
 
 function buildLevelPlatforms(lvl, groundY) {
     if (lvl.flyingCar) return [];
-    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.50;
+    const scale = (lvl.era === 0) ? PLATFORM_SCALE : 1.15;
 
-    // ЕПОХА 2 (Сучасність, війна, АТО): платформи з розбитого мосту та дороги.
+    // ЕПОХА 2 (Сучасність, війна, АТО): платформи з розбитого мосту та дороги без перетинів.
     // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
     if (lvl.era === 1) {
         const modernLayout = [
-            // 1-й ярус (збільшена дистанція між платформами 2-ї епохи)
-            { specIdx: 0, x: 320,  roadY: groundY - 215, w: 380 },
-            { specIdx: 2, x: 1320, roadY: groundY - 215, w: 430 },
-            { specIdx: 1, x: 2380, roadY: groundY - 215, w: 540 },
-            { specIdx: 3, x: 3560, roadY: groundY - 215, w: 450 },
-            { specIdx: 0, x: 4640, roadY: groundY - 215, w: 390 },
+            // 1-й ярус (groundY - 190)
+            { specIdx: 0, x: 260,  roadY: groundY - 190, w: 360 },
+            { specIdx: 2, x: 1360, roadY: groundY - 190, w: 410 },
+            { specIdx: 1, x: 2480, roadY: groundY - 190, w: 480 },
+            { specIdx: 3, x: 3660, roadY: groundY - 190, w: 420 },
+            { specIdx: 0, x: 4760, roadY: groundY - 190, w: 380 },
 
-            // 2-й ярус (+225px по вертикалі)
-            { specIdx: 2, x: 820,  roadY: groundY - 440, w: 420 },
-            { specIdx: 1, x: 1860, roadY: groundY - 440, w: 530, moveAxis: 'x', moveRange: 95, moveSpeed: 1.2 },
-            { specIdx: 3, x: 3020, roadY: groundY - 440, w: 440 },
-            { specIdx: 0, x: 4120, roadY: groundY - 440, w: 390, moveAxis: 'y', moveRange: 38, moveSpeed: 1.15 },
+            // 2-й ярус (groundY - 465: без накладання на 1-й ярус)
+            { specIdx: 2, x: 760,  roadY: groundY - 465, w: 400 },
+            { specIdx: 1, x: 1860, roadY: groundY - 465, w: 470, moveAxis: 'x', moveRange: 80, moveSpeed: 1.2 },
+            { specIdx: 3, x: 3060, roadY: groundY - 465, w: 420 },
+            { specIdx: 0, x: 4180, roadY: groundY - 465, w: 380, moveAxis: 'y', moveRange: 25, moveSpeed: 1.15 },
 
-            // 3-й ярус (+225px по вертикалі)
-            { specIdx: 0, x: 1320, roadY: groundY - 665, w: 400 },
-            { specIdx: 2, x: 2540, roadY: groundY - 665, w: 440 },
-            { specIdx: 1, x: 3740, roadY: groundY - 665, w: 530 },
+            // 3-й ярус (groundY - 740: без накладання на 2-й ярус)
+            { specIdx: 0, x: 1280, roadY: groundY - 740, w: 390 },
+            { specIdx: 2, x: 2540, roadY: groundY - 740, w: 420 },
+            { specIdx: 1, x: 3760, roadY: groundY - 740, w: 470 },
 
-            // 4-й ярус (+225px по вертикалі)
-            { specIdx: 1, x: 1860, roadY: groundY - 890, w: 530 },
-            { specIdx: 2, x: 3180, roadY: groundY - 890, w: 460 }
+            // 4-й ярус (groundY - 1015: без накладання на 3-й ярус)
+            { specIdx: 1, x: 1840, roadY: groundY - 1015, w: 470 },
+            { specIdx: 2, x: 3180, roadY: groundY - 1015, w: 430 }
         ];
 
         return modernLayout.map((item, idx) => {
@@ -1193,30 +1193,29 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // ЕПОХА 1: Платформи збільшені ще у 1.5 раза (PLATFORM_SCALE = 2.22) без накладання.
-    // 1 стрибок: ~160px по Y або ~180px по X; подвійний стрибок: ~325px по Y або ~340px по X.
+    // ЕПОХА 1: Велика дистанція між островами без жодного накладання по X чи Y.
     const layout = [
-        // 1-й ярус (збільшені розміри та розриви по горизонталі/вертикалі)
-        { specIdx: 4, x: 280,  pathY: groundY - 195, w: 260 },
-        { specIdx: 0, x: 1240, pathY: groundY - 195, w: 300 },
-        { specIdx: 5, x: 2360, pathY: groundY - 195, w: 260 },
-        { specIdx: 1, x: 3360, pathY: groundY - 195, w: 300 },
-        { specIdx: 6, x: 4520, pathY: groundY - 195, w: 260 },
+        // 1-й ярус (groundY - 185)
+        { specIdx: 4, x: 240,  pathY: groundY - 185, w: 250 },
+        { specIdx: 0, x: 1280, pathY: groundY - 185, w: 280 },
+        { specIdx: 5, x: 2380, pathY: groundY - 185, w: 250 },
+        { specIdx: 1, x: 3420, pathY: groundY - 185, w: 280 },
+        { specIdx: 6, x: 4540, pathY: groundY - 185, w: 250 },
 
-        // 2-й ярус (+200px по вертикалі)
-        { specIdx: 6, x: 760,  pathY: groundY - 395, w: 265, moveAxis: 'x', moveRange: 95, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1860, pathY: groundY - 395, w: 295 },
-        { specIdx: 7, x: 2980, pathY: groundY - 395, w: 265, moveAxis: 'y', moveRange: 38, moveSpeed: 1.2 },
-        { specIdx: 3, x: 4060, pathY: groundY - 395, w: 295, moveAxis: 'x', moveRange: 95, moveSpeed: 1.35 },
+        // 2-й ярус (groundY - 460: великий вертикальний інтервал, жодного перетину з 1-м ярусом)
+        { specIdx: 6, x: 740,  pathY: groundY - 460, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1840, pathY: groundY - 460, w: 275 },
+        { specIdx: 7, x: 2960, pathY: groundY - 460, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
+        { specIdx: 3, x: 4040, pathY: groundY - 460, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
 
-        // 3-й ярус (+205px по вертикалі)
-        { specIdx: 2, x: 1260, pathY: groundY - 600, w: 290 },
-        { specIdx: 5, x: 2440, pathY: groundY - 600, w: 265 },
-        { specIdx: 0, x: 3580, pathY: groundY - 600, w: 300 },
+        // 3-й ярус (groundY - 735: великий вертикальний інтервал, жодного перетину з 2-м ярусом)
+        { specIdx: 2, x: 1260, pathY: groundY - 735, w: 275 },
+        { specIdx: 5, x: 2440, pathY: groundY - 735, w: 255 },
+        { specIdx: 0, x: 3580, pathY: groundY - 735, w: 280 },
 
-        // 4-й ярус (+210px по вертикалі)
-        { specIdx: 3, x: 1820, pathY: groundY - 810, w: 310 },
-        { specIdx: 0, x: 3260, pathY: groundY - 810, w: 315 }
+        // 4-й ярус (groundY - 1010: великий вертикальний інтервал, жодного перетину з 3-м ярусом)
+        { specIdx: 3, x: 1800, pathY: groundY - 1010, w: 285 },
+        { specIdx: 0, x: 3260, pathY: groundY - 1010, w: 290 }
     ];
 
     return layout.map((item, idx) => {
