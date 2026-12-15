@@ -33,6 +33,34 @@ resize();
 // СПРАЙТИ (ПРОСТО ЗАМІНИ АБО ДОКИНЬ ЦІ PNG-ФАЙЛИ В КОРІНЬ ПАПКИ З ГРОЮ)
 // ==========================================
 const SPRITE_PATHS = {
+    enemy_unr_red: 'enemy_unr_red.png',
+    enemy_unr_red_walk_0: 'enemy_unr_red_walk_0.png',
+    enemy_unr_red_walk_1: 'enemy_unr_red_walk_1.png',
+    enemy_unr_red_walk_2: 'enemy_unr_red_walk_2.png',
+    enemy_unr_red_walk_3: 'enemy_unr_red_walk_3.png',
+    enemy_unr_red_walk_4: 'enemy_unr_red_walk_4.png',
+    enemy_unr_red_walk_5: 'enemy_unr_red_walk_5.png',
+    enemy_unr_cheka: 'enemy_unr_cheka.png',
+    enemy_unr_cheka_walk_0: 'enemy_unr_cheka_walk_0.png',
+    enemy_unr_cheka_walk_1: 'enemy_unr_cheka_walk_1.png',
+    enemy_unr_cheka_walk_2: 'enemy_unr_cheka_walk_2.png',
+    enemy_unr_cheka_walk_3: 'enemy_unr_cheka_walk_3.png',
+    enemy_unr_cheka_walk_4: 'enemy_unr_cheka_walk_4.png',
+    enemy_unr_cheka_walk_5: 'enemy_unr_cheka_walk_5.png',
+    enemy_unr_white: 'enemy_unr_white.png',
+    enemy_unr_white_walk_0: 'enemy_unr_white_walk_0.png',
+    enemy_unr_white_walk_1: 'enemy_unr_white_walk_1.png',
+    enemy_unr_white_walk_2: 'enemy_unr_white_walk_2.png',
+    enemy_unr_white_walk_3: 'enemy_unr_white_walk_3.png',
+    enemy_unr_white_walk_4: 'enemy_unr_white_walk_4.png',
+    enemy_unr_white_walk_5: 'enemy_unr_white_walk_5.png',
+    enemy_unr_polish: 'enemy_unr_polish.png',
+    enemy_unr_polish_walk_0: 'enemy_unr_polish_walk_0.png',
+    enemy_unr_polish_walk_1: 'enemy_unr_polish_walk_1.png',
+    enemy_unr_polish_walk_2: 'enemy_unr_polish_walk_2.png',
+    enemy_unr_polish_walk_3: 'enemy_unr_polish_walk_3.png',
+    enemy_unr_polish_walk_4: 'enemy_unr_polish_walk_4.png',
+    enemy_unr_polish_walk_5: 'enemy_unr_polish_walk_5.png',
     hero: 'hero_sprite.png',
     // ОКРЕМІ СПРАЙТИ ГЕРОЯ ПІД КОЖНУ ЕПОХУ (просто закинь відповідний PNG у корінь гри)
     hero_era0: 'hero_era0.png', // Епоха 1: Козацька доба (якщо немає — бере hero_sprite.png)
@@ -2092,10 +2120,20 @@ function drawPoppy(ctx, x, y, sway) {
 }
 
 function drawBackground() {
-    if (currentLevelIdx === 3 && kholodnyiYarBgImg && kholodnyiYarBgImg.complete && kholodnyiYarBgImg.naturalWidth > 0) {
-        const scrollX = -(cameraX * 0.35) % canvas.width;
-        ctx.drawImage(kholodnyiYarBgImg, scrollX, 0, canvas.width, canvas.height);
-        ctx.drawImage(kholodnyiYarBgImg, scrollX + canvas.width, 0, canvas.width, canvas.height);
+    if (currentLevelIdx === 3) {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#3b78c8');
+        grad.addColorStop(0.65, '#8ec5fc');
+        grad.addColorStop(1, '#4f7a3e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (kholodnyiYarBgImg && kholodnyiYarBgImg.complete && kholodnyiYarBgImg.naturalWidth > 0) {
+            const bgH = Math.max(120, Math.min(canvas.height * 0.42, 260));
+            const bgY = Math.max(0, groundY - bgH * 0.72);
+            const scrollX = -(cameraX * 0.35) % canvas.width;
+            ctx.drawImage(kholodnyiYarBgImg, scrollX, bgY, canvas.width, bgH);
+            ctx.drawImage(kholodnyiYarBgImg, scrollX + canvas.width, bgY, canvas.width, bgH);
+        }
         return;
     }
     
@@ -2452,6 +2490,15 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     for (let en of enemies) {
         if (en.defeated || en.hp <= 0) continue;
         let enemySprite = sprites[en.spriteKey];
+        if (currentLevelIdx === 3) {
+            const unrPool = ['enemy_unr_red', 'enemy_unr_cheka', 'enemy_unr_white', 'enemy_unr_polish'];
+            const baseKey = unrPool[(en._unrIdx ?? (en._unrIdx = Math.floor(Math.random() * unrPool.length))) % unrPool.length];
+            const frameIdx = Math.floor((en.animPhase || 0) * 1.4) % 6;
+            const frameSpr = sprites[`${baseKey}_walk_${frameIdx}`] || sprites[baseKey];
+            if (frameSpr && (frameSpr.loaded || (frameSpr.complete && frameSpr.naturalWidth > 0))) {
+                enemySprite = frameSpr;
+            }
+        }
         if (!enemySprite || !enemySprite.loaded) {
             enemySprite = sprites[en.fallbackKey];
         }
