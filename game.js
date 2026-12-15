@@ -2884,6 +2884,97 @@ const TETROMINOES_MG = [
     [[1,0,0],[1,1,1]]
 ];
 
+
+const TETRIS_COLS = 10;
+const TETRIS_ROWS = 18;
+const TETRIS_SHAPES = [
+    [[1, 1, 1, 1]],
+    [[1, 1], [1, 1]],
+    [[0, 1, 0], [1, 1, 1]],
+    [[1, 0, 0], [1, 1, 1]],
+    [[0, 0, 1], [1, 1, 1]],
+    [[0, 1, 1], [1, 1, 0]],
+    [[1, 1, 0], [0, 1, 1]]
+];
+
+function tetrisCollides(st, shape, px, py) {
+    if (!st || !st.grid || !shape) return true;
+    for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+            if (!shape[r][c]) continue;
+            const nx = px + c;
+            const ny = py + r;
+            if (nx < 0 || nx >= st.cols || ny >= st.rows) return true;
+            if (ny >= 0 && st.grid[ny][nx]) return true;
+        }
+    }
+    return false;
+}
+
+function tetrisRotate(shape, dir = 1) {
+    const rows = shape.length;
+    const cols = shape[0].length;
+    if (dir > 0) {
+        return Array.from({ length: cols }, (_, c) =>
+            Array.from({ length: rows }, (_, r) => shape[rows - 1 - r][c])
+        );
+    }
+    return Array.from({ length: cols }, (_, c) =>
+        Array.from({ length: rows }, (_, r) => shape[r][cols - 1 - c])
+    );
+}
+
+function tetrisTryRotate(st, dir = 1) {
+    if (!st || !st.piece) return;
+    const rot = tetrisRotate(st.piece, dir);
+    const kicks = [0, -1, 1, -2, 2];
+    for (const k of kicks) {
+        if (!tetrisCollides(st, rot, st.px + k, st.py)) {
+            st.piece = rot;
+            st.px += k;
+            return true;
+        }
+    }
+    return false;
+}
+
+function tetrisLockAndClear(st) {
+    for (let r = 0; r < st.piece.length; r++) {
+        for (let c = 0; c < st.piece[r].length; c++) {
+            if (!st.piece[r][c]) continue;
+            const ny = st.py + r;
+            const nx = st.px + c;
+            if (ny >= 0 && ny < st.rows && nx >= 0 && nx < st.cols) {
+                st.grid[ny][nx] = st.pieceColor || 2;
+            }
+        }
+    }
+    let cleared = 0;
+    for (let r = st.rows - 1; r >= 0; r--) {
+        if (st.grid[r].every(v => v !== 0)) {
+            st.grid.splice(r, 1);
+            st.grid.unshift(Array(st.cols).fill(0));
+            cleared++;
+            r++;
+        }
+    }
+    if (cleared > 0) {
+        st.linesCleared = (st.linesCleared || 0) + cleared;
+        addMiniCoins(st, cleared * 5);
+        playSfx('pickup');
+    }
+    const nextShape = TETRIS_SHAPES[Math.floor(Math.random() * TETRIS_SHAPES.length)].map(row => row.slice());
+    st.piece = nextShape;
+    st.pieceColor = 1 + Math.floor(Math.random() * 4);
+    st.px = Math.floor((st.cols - nextShape[0].length) / 2);
+    st.py = 0;
+    st.dropTimer = 0;
+    if (tetrisCollides(st, st.piece, st.px, st.py)) {
+        // Очистити верхню частину поля, щоб гравець міг продовжити раунд
+        for (let r = 0; r < 4; r++) st.grid[r].fill(0);
+    }
+}
+
 function addMiniCoins(st, amount) {
     if (!st || amount <= 0) return;
     st.coins += amount;
@@ -2902,6 +2993,7 @@ function startMiniGameForLevel(lvlIdx) {
     const meta = MINI_GAME_META[lvlIdx] || MINI_GAME_META[0];
 
     modal.classList.toggle('minigame-bw-mode', lvlIdx === 0);
+    modal.classList.toggle('tetris-mode', lvlIdx === 3);
     const arkLeftBtn = document.getElementById('mg-ark-left');
     const arkRightBtn = document.getElementById('mg-ark-right');
     if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
@@ -2912,7 +3004,8 @@ function startMiniGameForLevel(lvlIdx) {
     if (hintEl) hintEl.innerText = meta.hint;
     modal.classList.remove('hidden');
 
-    const cols = 8, rows = 12;
+    const cols = (lvlIdx === 3) ? TETRIS_COLS : 8;
+    const rows = (lvlIdx === 3) ? TETRIS_ROWS : 12;
     const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
     const blocks = [];
     if (lvlIdx === 7) {
@@ -3696,17 +3789,8 @@ function stepMiniGame(ts) {
         if (st.dropTimer >= 22) {
             st.dropTimer = 0;
             st.py++;
-            if (st.py + st.piece.length >= st.rows) {
-                for (let r = 0; r < st.piece.length; r++) {
-                    for (let c = 0; c < st.piece[r].length; c++) {
-                        if (st.piece[r][c]) st.grid[st.py + r][st.px + c] = 1;
-                    }
-                }
-                addMiniCoins(st, 3);
-                playSfx('pickup');
-                st.py = 0;
-                st.px = 2;
-                st.piece = TETROMINOES_MG[Math.floor(Math.random() * TETROMINOES_MG.length)];
+            if (st.py + st.piece.length >= st.rows || tetrisCollides(st, st.piece, st.px, st.py + 1)) {
+                tetrisLockAndClear(st);
             }
         }
         for (let r = 0; r < st.rows; r++) {
@@ -4652,3 +4736,24 @@ function dismissRotateWarning() {
     try { ensureAudioUnlocked(); } catch (e) {}
     try { enterFullscreen(); } catch (e) {}
 }
+
+(function bindTetrisButtons() {
+    const bind = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!miniGameState || miniGameState.lvlIdx !== 3) return;
+            fn(miniGameState);
+        });
+    };
+    bind('tet-btn-left', (st) => { if (!tetrisCollides(st, st.piece, st.px - 1, st.py)) st.px--; });
+    bind('tet-btn-right', (st) => { if (!tetrisCollides(st, st.piece, st.px + 1, st.py)) st.px++; });
+    bind('tet-btn-down', (st) => {
+        if (!tetrisCollides(st, st.piece, st.px, st.py + 1)) st.py++;
+        else tetrisLockAndClear(st);
+    });
+    bind('tet-btn-rot-cw', (st) => tetrisTryRotate(st, 1));
+    bind('tet-btn-rot-ccw', (st) => tetrisTryRotate(st, -1));
+})();
