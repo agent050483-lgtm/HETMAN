@@ -245,8 +245,8 @@ const periscopeImgs = {
     ship: new Image(),
     soldier: new Image()
 };
-periscopeImgs.ship.src = 'cruiser_moskva.png';
-periscopeImgs.soldier.src = 'zmiinyi_soldier_score.png';
+// cruiser_moskva.png removed (404)
+// zmiinyi_soldier_score.png removed (404)
 
 
 const kholodnyiYarBgImg = new Image(); kholodnyiYarBgImg.src = 'kholodnyi_yar_bg.jpg';
@@ -2743,7 +2743,8 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     }
 
     // ПАРАЛАКС-ТРАВА ПУЧКАМИ НА ПЕРЕДНЬОМУ ПЛАНІ (трохи вище стопи козака)
-    if (lvl.era !== 2 && !player.flyingCar && sprites.grass_parallax && sprites.grass_parallax.loaded) {
+    const __curEra = (typeof currentLevelIndex !== 'undefined' && LEVELS[currentLevelIndex]) ? LEVELS[currentLevelIndex].era : 0;
+    if (__curEra !== 2 && !player.flyingCar && sprites.grass_parallax && sprites.grass_parallax.loaded) {
         const grassH = Math.round(currentHeroH * 0.25); // ~33px при зрості козака 132px (трохи вище стопи)
         const grassW = Math.round(grassH * (sprites.grass_parallax.naturalWidth / sprites.grass_parallax.naturalHeight));
         const parallaxShift = Math.floor(cameraX * 0.14);
@@ -3056,8 +3057,13 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
     // 1. Повний реалістичний інтер'єр української хати (без жодних примітивних прямокутників!)
     if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, W, H);
+    } else if (sprites.ukraine_village_bg && sprites.ukraine_village_bg.complete && sprites.ukraine_village_bg.naturalWidth > 0) {
+        ctx.drawImage(sprites.ukraine_village_bg, 0, 0, W, H);
     } else {
-        ctx.fillStyle = '#3b2414';
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#5a381e');
+        g.addColorStop(1, '#2b180b');
+        ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
     }
 
