@@ -2965,6 +2965,10 @@ function tetrisLockAndClear(st) {
         st.linesCleared = (st.linesCleared || 0) + cleared;
         addMiniCoins(st, cleared * 5);
         playSfx('pickup');
+        if (st.linesCleared >= 5 && !st._ending) {
+            st._ending = true;
+            setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 350);
+        }
     }
     const nextShape = TETRIS_SHAPES[Math.floor(Math.random() * TETRIS_SHAPES.length)].map(row => row.slice());
     st.piece = nextShape;
@@ -3558,9 +3562,16 @@ function triggerMiniAction() {
         if (bl.x > W - 18) { bl.x = W - 18; bl.vx = -Math.abs(bl.vx); }
         if (bl.y < 52) { bl.y = 52; bl.vy = Math.abs(bl.vy); }
 
-        // Падіння у воду — повернення на катер
+        // Падіння у воду / пропущена бомбочка — лічильник з 5 спроб
         if (bl.y > H - 12) {
-            st.bridgeBallsLeft = Math.max(1, (st.bridgeBallsLeft || 3) - 1);
+            st.bombsMissed = (st.bombsMissed || 0) + 1;
+            st.bridgeBallsLeft = Math.max(0, 5 - st.bombsMissed);
+            playSfx('enemy_hit');
+            if (st.bombsMissed >= 5 && !st._ending) {
+                st._ending = true;
+                finishMiniGame(true);
+                return;
+            }
             bl.x = st.catcherX;
             bl.y = H - 108;
             bl.vx = (Math.random() < 0.5 ? -1 : 1) * 5.0;
@@ -3804,6 +3815,10 @@ function triggerMiniAction() {
         for (const ho of st.hiddenObjs) {
             if (!ho.found && Math.hypot(st.aimX - ho.x, st.aimY - ho.y) < (ho.r || 50)) {
                 ho.found = true; ho.foundAnim = 36;
+                    if (st.hiddenObjs && st.hiddenObjs.length > 0 && st.hiddenObjs.every(o => o.found) && !st._ending) {
+                        st._ending = true;
+                        setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 650);
+                    }
                 addMiniCoins(st, 4);
                 playSfx('pickup');
                 break;
@@ -3914,6 +3929,12 @@ function drawCossackEggCatcher(ctx, W, H, st) {
                 ctx.beginPath();
                 ctx.ellipse(ch.catchX, H * 0.815, W * 0.022, H * 0.011, 0, 0, Math.PI * 2);
                 ctx.fill();
+                if (st.missed >= 3 && !st._ending) {
+                    st._ending = true;
+                    st.eggs.splice(i, 1);
+                    finishMiniGame(true);
+                    return;
+                }
             }
             st.eggs.splice(i, 1);
         }
@@ -4207,11 +4228,18 @@ function stepMiniGame(ts) {
                 if (hitShip) {
                     hitShip.sunk = true;
                     hitShip.sinking = 0.05;
+                    if (hitShip.isMoskva) {
+                        st.moskvaSunk = (st.moskvaSunk || 0) + 1;
+                    }
                     const pts = hitShip.isMoskva ? 3 : 1;
                     st.periscopeSunkCount = (st.periscopeSunkCount || 0) + pts;
                     st.score += pts * 100;
                     addMiniCoins(st, hitShip.isMoskva ? 10 : 4);
                     playSfx('crate_break');
+                    if ((st.moskvaSunk || 0) >= 5 && !st._ending) {
+                        st._ending = true;
+                        setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 700);
+                    }
                 } else {
                     playSfx('enemy_hit');
                 }
@@ -4801,15 +4829,27 @@ function stepMiniGame(ts) {
     }
 
     const statsEl = document.getElementById('minigame-hud-stats');
+    const noTimerMiniGames = [0, 3, 5, 7, 11];
+    const hasTimer = !noTimerMiniGames.includes(st.lvlIdx);
     if (statsEl) {
         if (st.lvlIdx === 0) {
-            statsEl.innerText = `🪙 Монеток: ${st.coins} | Яєць: ${st.eggsCaught} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Яєць: ${st.eggsCaught} | Розбито: ${st.missed || 0}/3`;
+        } else if (st.lvlIdx === 11) {
+            const fCnt = (st.hiddenObjs || []).filter(o => o.found).length;
+            const tCnt = (st.hiddenObjs || []).length;
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Знайдено: ${fCnt}/${tCnt}`;
+        } else if (st.lvlIdx === 7) {
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Пропущено бомбочок: ${st.bombsMissed || 0}/5`;
+        } else if (st.lvlIdx === 3) {
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Рядків: ${st.linesCleared || 0}/5`;
+        } else if (st.lvlIdx === 5) {
+            statsEl.innerText = `🪙 Монеток: ${st.coins} | Крейсерів «Москва»: ${st.moskvaSunk || 0}/5`;
         } else {
             statsEl.innerText = `🪙 Монеток: ${st.coins} | Час: ${Math.max(0, Math.ceil(st.timeLeft))}с`;
         }
     }
 
-    if (st.timeLeft <= 0) {
+    if (hasTimer && st.timeLeft <= 0) {
         finishMiniGame(true);
         return;
     }
