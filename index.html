@@ -10,7 +10,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2214%22 font-size=%2214%22>⚔️</text></svg>">
     <title>Гетьман 1.6 mini</title>
-    <link rel="stylesheet" href="style.css?v=1918">
+    <link rel="stylesheet" href="style.css?v=1943">
 </head>
 <body>
     <div id="rotate-warning">
@@ -140,10 +140,21 @@
                     </div>
                 </div>
             </div>
+            <div id="ho-items-bar" class="ho-items-bar hidden"></div>
             <div class="minigame-bottom-bar">
                 <button id="mg-btn-action" type="button" class="mg-act-btn">⚡ Дія / Постріл</button>
                 <button id="minigame-claim-btn" type="button" onclick="finishMiniGame(true)">Забрати нагороду 💎</button>
                 <button type="button" onclick="finishMiniGame(false)">Вийти до рівня</button>
+            </div>
+            <div id="minigame-end-overlay" class="minigame-end-overlay hidden">
+                <div class="minigame-end-card">
+                    <h3 id="minigame-end-title">Міні-гру завершено!</h3>
+                    <p id="minigame-end-stats"></p>
+                    <div class="minigame-end-actions">
+                        <button type="button" class="mg-end-btn mg-end-retry" onclick="replayMiniGame()">🔄 Спробувати ще</button>
+                        <button type="button" class="mg-end-btn mg-end-next" onclick="finishMiniGame(true)">▶ Грати далі</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -168,6 +179,6 @@
         </div>
     </div>
 
-    <script src="game.js?v=1942"></script>
+    <script src="game.js?v=1943"></script>
 </body>
 </html>

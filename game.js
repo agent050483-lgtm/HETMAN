@@ -2967,7 +2967,7 @@ function tetrisLockAndClear(st) {
         playSfx('pickup');
         if (st.linesCleared >= 5 && !st._ending) {
             st._ending = true;
-            setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 350);
+            setTimeout(() => { if (miniGameState === st) showMiniGameEndOverlay(st, 'Зібрано 5 рядків!'); }, 350);
         }
     }
     const nextShape = TETRIS_SHAPES[Math.floor(Math.random() * TETRIS_SHAPES.length)].map(row => row.slice());
@@ -3053,12 +3053,28 @@ function createHoRoundObjects(W, H) {
     return { targets: chosen, decoys: [], sceneBg: scene.bg, sceneTitle: scene.title };
 }
 
+function updateHoItemsBar(st) {
+    const bar = document.getElementById('ho-items-bar');
+    if (!bar) return;
+    if (!st || st.lvlIdx !== 11 || !st.hiddenObjs) {
+        bar.classList.add('hidden');
+        return;
+    }
+    bar.classList.remove('hidden');
+    const key = st.hiddenObjs.map(o => `${o.id}:${o.found ? 1 : 0}`).join('|');
+    if (bar.dataset.renderKey === key) return;
+    bar.dataset.renderKey = key;
+    bar.innerHTML = st.hiddenObjs.map(ho =>
+        `<span class="ho-item-pill${ho.found ? ' found' : ''}">${ho.name}</span>`
+    ).join('');
+}
+
 function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
     const sceneBg = st.hoSceneBg || 'hata_hidden_bg.jpg';
     const sceneTitle = st.hoSceneTitle || 'УКРАЇНСЬКА ХАТА';
     const bgImg = getHoBgImg(sceneBg);
 
-    // 1. Повний реалістичний інтер'єр української хати (без жодних примітивних прямокутників!)
+    // 1. Повний реалістичний інтер'єр української хати (без нижньої полоси поверх хати!)
     if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
         ctx.drawImage(bgImg, 0, 0, W, H);
     } else if (sprites.ukraine_village_bg && sprites.ukraine_village_bg.complete && sprites.ukraine_village_bg.naturalWidth > 0) {
@@ -3071,27 +3087,21 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
         ctx.fillRect(0, 0, W, H);
     }
 
-    // 2. Рух лупи-прицілу з клавіатури чи кнопок
+    // 2. Рух з клавіатури (без малювання постійного кружка-лупи, що заважав)
     if (L) st.aimX -= 7;
     if (R) st.aimX += 7;
     if (U) st.aimY -= 7;
     if (D) st.aimY += 7;
     st.aimX = Math.max(25, Math.min(W - 25, st.aimX));
-    st.aimY = Math.max(60, Math.min(H - 96, st.aimY));
+    st.aimY = Math.max(60, Math.min(H - 20, st.aimY));
 
-    // 3. Ефект підсвічування підказки та золотого спалаху при знаходженні реального предмета
+    // 3. Короткий напис при знаходженні та м'яка підказка лише коли натиснуто «Підказка»
     for (const ho of st.hiddenObjs) {
         if (ho.foundAnim > 0) {
             ho.foundAnim--;
-            const prog = 1 - ho.foundAnim / 36;
-            const ringR = 18 + prog * 48;
+            const prog = 1 - ho.foundAnim / 30;
             ctx.save();
-            ctx.strokeStyle = `rgba(34, 197, 94, ${1 - prog})`;
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(ho.x, ho.y, ringR, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = `rgba(253, 224, 71, ${0.85 * (1 - prog)})`;
+            ctx.fillStyle = `rgba(253, 224, 71, ${0.95 * (1 - prog)})`;
             ctx.font = 'bold 26px Georgia, serif';
             ctx.textAlign = 'center';
             ctx.fillText('✓ ' + ho.name, ho.x, ho.y - prog * 28);
@@ -3099,12 +3109,12 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
         }
         if (!ho.found && ho.hintPulse > 0) {
             ho.hintPulse--;
-            const pulseR = 34 + Math.sin(performance.now() * 0.012) * 10;
+            const pulseR = 28 + Math.sin(performance.now() * 0.012) * 7;
             ctx.save();
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 5;
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+            ctx.lineWidth = 4;
             ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 22;
+            ctx.shadowBlur = 16;
             ctx.beginPath();
             ctx.arc(ho.x, ho.y, pulseR, 0, Math.PI * 2);
             ctx.stroke();
@@ -3150,66 +3160,16 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
     ctx.font = 'bold 16px Georgia, serif';
     ctx.fillText(`🔍 ПІДКАЗКА (${hintsLeft})`, st.hintBtnRect.x + st.hintBtnRect.w / 2, 37);
 
-    // 5. Нижній сувій-панель зі списком предметів (знайдені отримують зелену галочку і закреслюються!)
-    const trayY = H - 72;
-    const trayH = 62;
-    const trayGrad = ctx.createLinearGradient(0, trayY, 0, trayY + trayH);
-    trayGrad.addColorStop(0, '#f5e6c8');
-    trayGrad.addColorStop(0.5, '#e8d0a4');
-    trayGrad.addColorStop(1, '#d4b47c');
-    ctx.fillStyle = trayGrad;
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(22, trayY, W - 44, trayH, 12);
-    ctx.fill();
-    ctx.stroke();
+    // 5. Оновлюємо HTML-панель предметів ПІД хатою (поза canvas)
+    updateHoItemsBar(st);
 
-    const slotW = (W - 68) / totalCount;
-    st.hiddenObjs.forEach((ho, idx) => {
-        const cx = 34 + idx * slotW + slotW / 2;
-        const cy = trayY + trayH / 2 + 6;
-        ctx.font = 'bold 20px Georgia, serif';
-        ctx.textAlign = 'center';
-        if (ho.found) {
-            ctx.fillStyle = '#78716c';
-            ctx.fillText('✓ ' + ho.name, cx, cy);
-            const tw = ctx.measureText('✓ ' + ho.name).width;
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(cx - tw / 2 - 4, cy - 6);
-            ctx.lineTo(cx + tw / 2 + 4, cy - 6);
-            ctx.stroke();
-        } else {
-            ctx.fillStyle = '#3b1d08';
-            ctx.fillText(ho.name, cx, cy);
-        }
-    });
-
-    // Перехід до іншої хати з новими предметами після знаходження всіх 6
-    if (st.hiddenObjs.every(o => o.found && o.foundAnim <= 0)) {
+    // 6. Коли знайдено всі предмети — НЕ кидаємо нову хату, а завершуємо з кнопками «Спробувати ще» / «Грати далі»
+    if (st.hiddenObjs.length > 0 && st.hiddenObjs.every(o => o.found && o.foundAnim <= 0) && !st._ending) {
+        st._ending = true;
         addMiniCoins(st, 10);
         playSfx('pickup');
-        const nextRound = createHoRoundObjects(W, H);
-        st.hiddenObjs = nextRound.targets;
-        st.hoDecoys = nextRound.decoys;
-        st.hoSceneBg = nextRound.sceneBg;
-        st.hoSceneTitle = nextRound.sceneTitle;
+        showMiniGameEndOverlay(st, 'Усі предмети знайдено!');
     }
-
-    // Акуратна золота лупа-приціл
-    ctx.save();
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(st.aimX, st.aimY, 18, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(st.aimX + 13, st.aimY + 13);
-    ctx.lineTo(st.aimX + 24, st.aimY + 24);
-    ctx.stroke();
-    ctx.restore();
 }
 
 function addMiniCoins(st, amount) {
@@ -3237,6 +3197,11 @@ function startMiniGameForLevel(lvlIdx) {
     const arkRightBtn = document.getElementById('mg-ark-right');
     if (arkLeftBtn) arkLeftBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
     if (arkRightBtn) arkRightBtn.classList.toggle('hidden', lvlIdx !== 7 && lvlIdx !== 5);
+    lastMiniGameLvlIdx = lvlIdx;
+    const endOvStart = document.getElementById('minigame-end-overlay');
+    if (endOvStart) endOvStart.classList.add('hidden');
+    const hoBarStart = document.getElementById('ho-items-bar');
+    if (hoBarStart) { hoBarStart.classList.toggle('hidden', lvlIdx !== 11); hoBarStart.dataset.renderKey = ''; }
     if (titleEl) titleEl.innerText = meta.title;
     const actBtnEl = document.getElementById('mg-btn-action');
     if (actBtnEl) actBtnEl.innerText = (lvlIdx === 5) ? '🚀 ТОРПЕДУВАННЯ «НЕПТУН»' : '⚡ Дія / Постріл';
@@ -3569,7 +3534,7 @@ function triggerMiniAction() {
             playSfx('enemy_hit');
             if (st.bombsMissed >= 5 && !st._ending) {
                 st._ending = true;
-                finishMiniGame(true);
+                showMiniGameEndOverlay(st, 'Пропущено 5 бомбочок!');
                 return;
             }
             bl.x = st.catcherX;
@@ -3817,7 +3782,7 @@ function triggerMiniAction() {
                 ho.found = true; ho.foundAnim = 36;
                     if (st.hiddenObjs && st.hiddenObjs.length > 0 && st.hiddenObjs.every(o => o.found) && !st._ending) {
                         st._ending = true;
-                        setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 650);
+                        setTimeout(() => { if (miniGameState === st) showMiniGameEndOverlay(st, 'Усі предмети знайдено!'); }, 450);
                     }
                 addMiniCoins(st, 4);
                 playSfx('pickup');
@@ -3932,7 +3897,7 @@ function drawCossackEggCatcher(ctx, W, H, st) {
                 if (st.missed >= 3 && !st._ending) {
                     st._ending = true;
                     st.eggs.splice(i, 1);
-                    finishMiniGame(true);
+                    showMiniGameEndOverlay(st, 'Розбито 3 яйця!');
                     return;
                 }
             }
@@ -4238,7 +4203,7 @@ function stepMiniGame(ts) {
                     playSfx('crate_break');
                     if ((st.moskvaSunk || 0) >= 5 && !st._ending) {
                         st._ending = true;
-                        setTimeout(() => { if (miniGameState === st) finishMiniGame(true); }, 700);
+                        setTimeout(() => { if (miniGameState === st) showMiniGameEndOverlay(st, 'Знищено 5 крейсерів «Москва»!'); }, 700);
                     }
                 } else {
                     playSfx('enemy_hit');
@@ -4850,10 +4815,38 @@ function stepMiniGame(ts) {
     }
 
     if (hasTimer && st.timeLeft <= 0) {
-        finishMiniGame(true);
+        showMiniGameEndOverlay(st, 'Час вичерпано!');
         return;
     }
     miniGameRaf = requestAnimationFrame(stepMiniGame);
+}
+
+
+let lastMiniGameLvlIdx = 0;
+
+function showMiniGameEndOverlay(st, customTitle) {
+    if (miniGameRaf) {
+        cancelAnimationFrame(miniGameRaf);
+        miniGameRaf = null;
+    }
+    const targetSt = st || miniGameState;
+    if (targetSt) lastMiniGameLvlIdx = targetSt.lvlIdx;
+    const ov = document.getElementById('minigame-end-overlay');
+    const titleEl = document.getElementById('minigame-end-title');
+    const statsEl = document.getElementById('minigame-end-stats');
+    if (titleEl) titleEl.innerText = customTitle || 'Міні-гру завершено!';
+    if (statsEl && targetSt) {
+        const coins = targetSt.coins || 0;
+        statsEl.innerText = `Зібрано монет: ${coins} 🪙`;
+    }
+    if (ov) ov.classList.remove('hidden');
+}
+
+function replayMiniGame() {
+    const ov = document.getElementById('minigame-end-overlay');
+    if (ov) ov.classList.add('hidden');
+    const lvlToPlay = (miniGameState && typeof miniGameState.lvlIdx === 'number') ? miniGameState.lvlIdx : lastMiniGameLvlIdx;
+    startMiniGameForLevel(lvlToPlay);
 }
 
 function finishMiniGame(claimReward) {
@@ -4870,6 +4863,10 @@ function finishMiniGame(claimReward) {
     const arkRightBtn = document.getElementById('mg-ark-right');
     if (arkLeftBtn) arkLeftBtn.classList.add('hidden');
     if (arkRightBtn) arkRightBtn.classList.add('hidden');
+    const hoBar = document.getElementById('ho-items-bar');
+    if (hoBar) { hoBar.classList.add('hidden'); hoBar.dataset.renderKey = ''; }
+    const endOv = document.getElementById('minigame-end-overlay');
+    if (endOv) endOv.classList.add('hidden');
 
     if (claimReward && miniGameState) {
         player.coins = (player.coins || 0) + (miniGameState.coins || 0);
