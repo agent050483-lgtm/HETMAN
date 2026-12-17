@@ -2976,419 +2976,121 @@ function tetrisLockAndClear(st) {
 }
 
 
-// ================= РІВЕНЬ 12: ПОШУК АРТЕФАКТІВ (HIDDEN OBJECTS) =================
-const HO_ITEM_POOL = [
-    { id: 'bandura',   name: 'Бандура',      sprite: null, render: 'bandura' },
-    { id: 'jug',       name: 'Глечик',       sprite: null, render: 'jug' },
-    { id: 'horseshoe', name: 'Підкова',      sprite: null, render: 'horseshoe' },
-    { id: 'paska',     name: 'Паляниця',     sprite: null, render: 'paska' },
-    { id: 'keys',      name: 'Ключі',        sprite: null, render: 'keys' },
-    { id: 'spoon',     name: 'Ложка',        sprite: null, render: 'spoon' },
-    { id: 'lantern',   name: 'Ліхтар',       sprite: null, render: 'lantern' },
-    { id: 'saber',     name: 'Шабля',        sprite: 'saber_sprite.png', render: 'sprite' },
-    { id: 'pistol',    name: 'Пістоль',      sprite: 'pistol_sprite.png', render: 'sprite' },
-    { id: 'dagger',    name: 'Кинджал',     sprite: 'knife_sprite.png', render: 'sprite' },
-    { id: 'amulet',    name: 'Оберіг',       sprite: 'heart_sprite.png', render: 'sprite' },
-    { id: 'flag',      name: 'Стяг',         sprite: 'flag_sprite.png', render: 'sprite' },
-    { id: 'compass',   name: 'Компас',       sprite: null, render: 'compass' },
-    { id: 'pumpkin',   name: 'Гарбуз',       sprite: null, render: 'pumpkin' }
+// ================= РІВЕНЬ 12: ПОШУК АРТЕФАКТІВ (РЕАЛЬНА УКРАЇНСЬКА ХАТА) =================
+const HO_HATA_SCENES = [
+    {
+        bg: 'hata_hidden_bg.jpg',
+        title: 'УКРАЇНСЬКА ХАТА — СВІТЛИЦЯ',
+        // Координати реальних предметів на фото hata_hidden_bg.jpg (у системі 1182x532)
+        items: [
+            { id: 'bandura',   name: 'Бандура',   x: 418, y: 392, r: 58 },
+            { id: 'samovar',   name: 'Самовар',   x: 646, y: 382, r: 56 },
+            { id: 'iron',      name: 'Праска',    x: 248, y: 274, r: 42 },
+            { id: 'sunflower', name: 'Соняшник',  x: 318, y: 215, r: 50 },
+            { id: 'jug',       name: 'Глечик',    x: 842, y: 392, r: 48 },
+            { id: 'wheel',     name: 'Веретено',  x: 112, y: 405, r: 62 },
+            { id: 'basket',    name: 'Кошик',     x: 356, y: 332, r: 44 },
+            { id: 'spoon',     name: 'Ложка',     x: 34,  y: 298, r: 40 },
+            { id: 'bread',     name: 'Паляниця',  x: 676, y: 452, r: 46 },
+            { id: 'kettle',    name: 'Чайник',    x: 1126, y: 338, r: 46 }
+        ]
+    },
+    {
+        bg: 'hata_hidden_bg_2.jpg',
+        title: 'УКРАЇНСЬКА ХАТА — БІЛЯ ПЕЧІ',
+        // Координати реальних предметів на фото hata_hidden_bg_2.jpg (у системі 1182x532)
+        items: [
+            { id: 'bandura2',  name: 'Бандура',   x: 902, y: 415, r: 58 },
+            { id: 'samovar2',  name: 'Самовар',   x: 395, y: 282, r: 58 },
+            { id: 'paska2',    name: 'Паска',     x: 342, y: 385, r: 50 },
+            { id: 'jug2',      name: 'Глечик',    x: 325, y: 310, r: 46 },
+            { id: 'horseshoe', name: 'Підкова',   x: 245, y: 378, r: 40 },
+            { id: 'clock',     name: 'Годинник',  x: 792, y: 120, r: 48 },
+            { id: 'basket2',   name: 'Кошик',     x: 635, y: 422, r: 56 },
+            { id: 'chest',     name: 'Скриня',    x: 1055, y: 445, r: 62 },
+            { id: 'plate',     name: 'Тарілка',   x: 882, y: 48,  r: 44 },
+            { id: 'candle',    name: 'Свічка',    x: 92,  y: 415, r: 44 }
+        ]
+    }
 ];
 
-const hoSpriteCache = {};
-function getHoSprite(filename) {
-    if (!filename) return null;
-    if (!hoSpriteCache[filename]) {
+const hoBgCache = {};
+function getHoBgImg(filename) {
+    if (!hoBgCache[filename]) {
         const img = new Image();
         img.src = filename;
-        hoSpriteCache[filename] = img;
+        hoBgCache[filename] = img;
     }
-    return hoSpriteCache[filename];
+    return hoBgCache[filename];
 }
 
-let hoSceneBgImg = null;
-let hoSceneAltBgImg = null;
+let hoCurrentSceneIdx = 0;
 
 function createHoRoundObjects(W, H) {
-    // Вибираємо 6 випадкових унікальних предметів із пулу 14 предметів (щоб щоразу були різні!)
-    const shuffled = HO_ITEM_POOL.slice().sort(() => Math.random() - 0.5);
-    const chosen = shuffled.slice(0, 6);
-    const distractors = shuffled.slice(6, 11);
-
-    // Розміщуємо на природних точках інтер'єру / панорами (вище нижньої панелі trayH = 108)
-    const playTop = 64;
-    const playBottom = H - 122;
-    const anchors = [
-        { x: 135, y: 155 }, { x: 285, y: 310 }, { x: 430, y: 195 },
-        { x: 560, y: 345 }, { x: 715, y: 170 }, { x: 845, y: 325 },
-        { x: 995, y: 215 }, { x: 1065, y: 350 }, { x: 210, y: 365 },
-        { x: 495, y: 275 }, { x: 785, y: 260 }, { x: 925, y: 145 }
-    ].sort(() => Math.random() - 0.5);
-
-    const targets = chosen.map((item, i) => {
-        const a = anchors[i];
-        const jx = (Math.random() - 0.5) * 26;
-        const jy = (Math.random() - 0.5) * 18;
-        return {
-            ...item,
-            isTarget: true,
-            x: Math.max(70, Math.min(W - 90, a.x + jx)),
-            y: Math.max(playTop + 26, Math.min(playBottom - 26, a.y + jy)),
-            scale: 0.92 + Math.random() * 0.22,
-            rot: (Math.random() - 0.5) * 0.35,
-            found: false,
-            hintPulse: 0
-        };
-    });
-
-    const decoys = distractors.map((item, i) => {
-        const a = anchors[6 + i];
-        return {
-            ...item,
-            isTarget: false,
-            x: Math.max(70, Math.min(W - 90, a.x)),
-            y: Math.max(playTop + 26, Math.min(playBottom - 26, a.y)),
-            scale: 0.88 + Math.random() * 0.18,
-            rot: (Math.random() - 0.5) * 0.4,
-            found: false,
-            hintPulse: 0
-        };
-    });
-
-    return { targets, decoys };
-}
-
-function drawRealisticArtifact(ctx, item, cx, cy, size, rot = 0) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rot);
-
-    // М'яка контактна тінь під предметом, щоб він органічно сидів у сцені
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(0, size * 0.42, size * 0.44, size * 0.13, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (item.render === 'sprite' && item.sprite) {
-        const img = getHoSprite(item.sprite);
-        if (img && img.complete && img.naturalWidth > 0) {
-            const aspect = img.naturalWidth / img.naturalHeight;
-            let dw = size * 1.15;
-            let dh = size * 1.15;
-            if (aspect > 1) dh = dw / aspect;
-            else dw = dh * aspect;
-            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-            ctx.restore();
-            return;
-        }
-    }
-
-    const r = size * 0.5;
-    switch (item.render) {
-        case 'bandura': {
-            // Корпус бандури з теплим дерев'яним градієнтом та резонатором
-            const bodyGrad = ctx.createRadialGradient(-r * 0.15, r * 0.1, r * 0.1, 0, r * 0.15, r * 0.72);
-            bodyGrad.addColorStop(0, '#f3c677');
-            bodyGrad.addColorStop(0.55, '#b86b28');
-            bodyGrad.addColorStop(1, '#5c2d0c');
-            ctx.fillStyle = bodyGrad;
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.2, r * 0.56, r * 0.64, -0.25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#3b1a04';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            // Гриф
-            ctx.fillStyle = '#4a2308';
-            ctx.fillRect(r * 0.15, -r * 0.95, r * 0.16, r * 0.75);
-            // Голосник
-            ctx.fillStyle = '#241003';
-            ctx.beginPath();
-            ctx.arc(-r * 0.04, r * 0.22, r * 0.16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#eab308';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            // Струни
-            ctx.strokeStyle = 'rgba(255, 244, 214, 0.75)';
-            ctx.lineWidth = 0.8;
-            for (let s = -2; s <= 2; s++) {
-                ctx.beginPath();
-                ctx.moveTo(r * 0.22 + s * 2, -r * 0.88);
-                ctx.lineTo(-r * 0.05 + s * 3, r * 0.62);
-                ctx.stroke();
-            }
-            break;
-        }
-        case 'jug': {
-            // Теракотовий глиняний глечик з об'ємним відблиском
-            const clay = ctx.createLinearGradient(-r * 0.55, 0, r * 0.55, 0);
-            clay.addColorStop(0, '#6e2c14');
-            clay.addColorStop(0.35, '#d97742');
-            clay.addColorStop(0.7, '#a8431f');
-            clay.addColorStop(1, '#4d1c0b');
-            ctx.fillStyle = clay;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.22, -r * 0.72);
-            ctx.quadraticCurveTo(-r * 0.15, -r * 0.42, -r * 0.48, -r * 0.05);
-            ctx.quadraticCurveTo(-r * 0.55, r * 0.55, -r * 0.26, r * 0.76);
-            ctx.lineTo(r * 0.26, r * 0.76);
-            ctx.quadraticCurveTo(r * 0.55, r * 0.55, r * 0.48, -r * 0.05);
-            ctx.quadraticCurveTo(r * 0.15, -r * 0.42, r * 0.22, -r * 0.72);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = '#3b1508';
-            ctx.lineWidth = 1.8;
-            ctx.stroke();
-            // Ручка
-            ctx.strokeStyle = '#9a3b1a';
-            ctx.lineWidth = 4.5;
-            ctx.beginPath();
-            ctx.arc(r * 0.42, -r * 0.15, r * 0.26, -Math.PI * 0.45, Math.PI * 0.48);
-            ctx.stroke();
-            // Вінчик
-            ctx.fillStyle = '#e08955';
-            ctx.beginPath();
-            ctx.ellipse(0, -r * 0.72, r * 0.25, r * 0.07, 0, 0, Math.PI * 2);
-            ctx.fill();
-            break;
-        }
-        case 'horseshoe': {
-            // Кована сталева підкова з отворами для цвяхів
-            const steel = ctx.createLinearGradient(-r * 0.6, -r * 0.6, r * 0.6, r * 0.6);
-            steel.addColorStop(0, '#cbd5e1');
-            steel.addColorStop(0.5, '#64748b');
-            steel.addColorStop(1, '#1e293b');
-            ctx.strokeStyle = steel;
-            ctx.lineWidth = r * 0.28;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.arc(0, -r * 0.05, r * 0.54, Math.PI * 0.18, Math.PI * 0.82, true);
-            ctx.stroke();
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            // Отвори
-            ctx.fillStyle = '#0f172a';
-            [[-0.46, 0.05], [-0.42, -0.25], [0.46, 0.05], [0.42, -0.25]].forEach(([hx, hy]) => {
-                ctx.beginPath();
-                ctx.arc(hx * r, hy * r, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            break;
-        }
-        case 'paska': {
-            // Рум'яна плетена паляниця / коровай
-            const crust = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r * 0.78);
-            crust.addColorStop(0, '#fcd34d');
-            crust.addColorStop(0.6, '#d97706');
-            crust.addColorStop(1, '#78350f');
-            ctx.fillStyle = crust;
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.08, r * 0.72, r * 0.48, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#451a03';
-            ctx.lineWidth = 1.8;
-            ctx.stroke();
-            // Косичка зверху
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.45, r * 0.05);
-            ctx.quadraticCurveTo(0, -r * 0.24, r * 0.45, r * 0.05);
-            ctx.stroke();
-            break;
-        }
-        case 'keys': {
-            // В'язка старовинних бронзових ключів
-            const bronze = ctx.createLinearGradient(-r * 0.5, -r * 0.5, r * 0.5, r * 0.5);
-            bronze.addColorStop(0, '#fde68a');
-            bronze.addColorStop(0.5, '#b45309');
-            bronze.addColorStop(1, '#451a03');
-            ctx.strokeStyle = bronze;
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.arc(-r * 0.15, -r * 0.35, r * 0.22, 0, Math.PI * 2);
-            ctx.stroke();
-            [0.2, 0.55].forEach((ang, idx) => {
-                ctx.save();
-                ctx.translate(-r * 0.12, -r * 0.2);
-                ctx.rotate(ang);
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(0, r * (0.78 - idx * 0.1));
-                ctx.lineTo(r * 0.16, r * (0.78 - idx * 0.1));
-                ctx.moveTo(0, r * 0.62);
-                ctx.lineTo(r * 0.13, r * 0.62);
-                ctx.stroke();
-                ctx.restore();
-            });
-            break;
-        }
-        case 'spoon': {
-            // Різьблена дерев'яна ложка
-            const wood = ctx.createLinearGradient(-r * 0.6, -r * 0.6, r * 0.6, r * 0.6);
-            wood.addColorStop(0, '#f59e0b');
-            wood.addColorStop(0.5, '#b45309');
-            wood.addColorStop(1, '#78350f');
-            ctx.save();
-            ctx.rotate(-0.65);
-            ctx.fillStyle = wood;
-            ctx.fillRect(-r * 0.08, -r * 0.85, r * 0.16, r * 0.95);
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.36, r * 0.3, r * 0.42, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#451a03';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(120, 53, 15, 0.55)';
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.36, r * 0.19, r * 0.28, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-            break;
-        }
-        case 'lantern': {
-            // Гасовий/еко-ліхтар зі скляною колбою та теплим світлом
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(-r * 0.32, r * 0.42, r * 0.64, r * 0.24);
-            ctx.beginPath();
-            ctx.moveTo(-r * 0.34, -r * 0.38);
-            ctx.lineTo(r * 0.34, -r * 0.38);
-            ctx.lineTo(r * 0.18, -r * 0.65);
-            ctx.lineTo(-r * 0.18, -r * 0.65);
-            ctx.closePath();
-            ctx.fill();
-            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.46);
-            glow.addColorStop(0, '#fef9c3');
-            glow.addColorStop(0.55, '#f59e0b');
-            glow.addColorStop(1, 'rgba(217, 119, 6, 0.35)');
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.02, r * 0.32, r * 0.4, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            break;
-        }
-        case 'compass': {
-            // Старовинний латунний компас
-            const gold = ctx.createRadialGradient(-r * 0.15, -r * 0.15, 2, 0, 0, r * 0.66);
-            gold.addColorStop(0, '#fef08a');
-            gold.addColorStop(0.7, '#ca8a04');
-            gold.addColorStop(1, '#713f12');
-            ctx.fillStyle = gold;
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.moveTo(0, -r * 0.38);
-            ctx.lineTo(r * 0.1, 0);
-            ctx.lineTo(-r * 0.1, 0);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = '#1d4ed8';
-            ctx.beginPath();
-            ctx.moveTo(0, r * 0.38);
-            ctx.lineTo(r * 0.1, 0);
-            ctx.lineTo(-r * 0.1, 0);
-            ctx.closePath();
-            ctx.fill();
-            break;
-        }
-        case 'pumpkin':
-        default: {
-            // Рельєфний стиглий гарбуз із хвостиком
-            const pump = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 3, 0, r * 0.05, r * 0.72);
-            pump.addColorStop(0, '#fdba74');
-            pump.addColorStop(0.55, '#ea580c');
-            pump.addColorStop(1, '#7c2d12');
-            ctx.fillStyle = pump;
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.08, r * 0.68, r * 0.52, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#7c2d12';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(0, r * 0.08, r * 0.34, r * 0.51, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = '#3f6212';
-            ctx.fillRect(-r * 0.07, -r * 0.58, r * 0.14, r * 0.2);
-            break;
-        }
-    }
-    ctx.restore();
+    const scene = HO_HATA_SCENES[hoCurrentSceneIdx % HO_HATA_SCENES.length];
+    hoCurrentSceneIdx++;
+    // Обираємо 6 випадкових реальних предметів з кімнати для пошуку у цьому раунді
+    const shuffled = scene.items.slice().sort(() => Math.random() - 0.5);
+    const chosen = shuffled.slice(0, 6).map(item => ({
+        ...item,
+        isTarget: true,
+        found: false,
+        hintPulse: 0,
+        foundAnim: 0
+    }));
+    // Зберігаємо назву фону та заголовок на стані
+    chosen._sceneBg = scene.bg;
+    chosen._sceneTitle = scene.title;
+    return { targets: chosen, decoys: [], sceneBg: scene.bg, sceneTitle: scene.title };
 }
 
 function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
-    if (!hoSceneBgImg) {
-        hoSceneBgImg = new Image();
-        hoSceneBgImg.src = 'future_bg_4.jpg';
-    }
-    if (!hoSceneAltBgImg) {
-        hoSceneAltBgImg = new Image();
-        hoSceneAltBgImg.src = 'ukraine_village_bg.jpg';
-    }
+    const sceneBg = st.hoSceneBg || 'hata_hidden_bg.jpg';
+    const sceneTitle = st.hoSceneTitle || 'УКРАЇНСЬКА ХАТА';
+    const bgImg = getHoBgImg(sceneBg);
 
-    // 1. Фон сцени (поєднання панорами Еко-столиці та затишного інтер'єру з полицями/столом)
-    if (hoSceneBgImg.complete && hoSceneBgImg.naturalWidth > 0) {
-        ctx.drawImage(hoSceneBgImg, 0, 0, W, H);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+    // 1. Повний реалістичний інтер'єр української хати (без жодних примітивних прямокутників!)
+    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+        ctx.drawImage(bgImg, 0, 0, W, H);
+    } else {
+        ctx.fillStyle = '#3b2414';
         ctx.fillRect(0, 0, W, H);
-    } else if (hoSceneAltBgImg.complete && hoSceneAltBgImg.naturalWidth > 0) {
-        ctx.drawImage(hoSceneAltBgImg, 0, 0, W, H);
     }
 
-    // Дерев'яна полиця та стіл для природного розміщення артефактів у кадрі
-    const shelfGrad = ctx.createLinearGradient(0, 175, 0, 195);
-    shelfGrad.addColorStop(0, '#78350f');
-    shelfGrad.addColorStop(1, '#451a03');
-    ctx.fillStyle = shelfGrad;
-    ctx.fillRect(75, 178, 340, 14);
-    ctx.fillRect(675, 188, 390, 14);
-
-    const tableGrad = ctx.createLinearGradient(0, H - 185, 0, H - 108);
-    tableGrad.addColorStop(0, '#92400e');
-    tableGrad.addColorStop(1, '#451a03');
-    ctx.fillStyle = tableGrad;
-    ctx.fillRect(55, H - 175, W - 110, 68);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(55, H - 175, W - 110, 68);
-
-    // 2. Рух прицілу / курсора з клавіатури чи кнопок
+    // 2. Рух лупи-прицілу з клавіатури чи кнопок
     if (L) st.aimX -= 7;
     if (R) st.aimX += 7;
     if (U) st.aimY -= 7;
     if (D) st.aimY += 7;
-    st.aimX = Math.max(30, Math.min(W - 30, st.aimX));
-    st.aimY = Math.max(66, Math.min(H - 122, st.aimY));
+    st.aimX = Math.max(25, Math.min(W - 25, st.aimX));
+    st.aimY = Math.max(60, Math.min(H - 96, st.aimY));
 
-    // 3. Відволікаючі предмети (декор сцени)
-    if (st.hoDecoys) {
-        for (const dec of st.hoDecoys) {
-            drawRealisticArtifact(ctx, dec, dec.x, dec.y, 44 * dec.scale, dec.rot);
-        }
-    }
-
-    // 4. Цільові артефакти (коли знаходять — зникають зі сцени!)
+    // 3. Ефект підсвічування підказки та золотого спалаху при знаходженні реального предмета
     for (const ho of st.hiddenObjs) {
-        if (ho.found) continue;
-        drawRealisticArtifact(ctx, ho, ho.x, ho.y, 50 * (ho.scale || 1), ho.rot || 0);
-        if (ho.hintPulse > 0) {
+        if (ho.foundAnim > 0) {
+            ho.foundAnim--;
+            const prog = 1 - ho.foundAnim / 36;
+            const ringR = 18 + prog * 48;
+            ctx.save();
+            ctx.strokeStyle = `rgba(34, 197, 94, ${1 - prog})`;
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(ho.x, ho.y, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(253, 224, 71, ${0.85 * (1 - prog)})`;
+            ctx.font = 'bold 26px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('✓ ' + ho.name, ho.x, ho.y - prog * 28);
+            ctx.restore();
+        }
+        if (!ho.found && ho.hintPulse > 0) {
             ho.hintPulse--;
-            const pulseR = 32 + Math.sin(performance.now() * 0.012) * 8;
+            const pulseR = 34 + Math.sin(performance.now() * 0.012) * 10;
             ctx.save();
             ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 5;
             ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 18;
+            ctx.shadowBlur = 22;
             ctx.beginPath();
             ctx.arc(ho.x, ho.y, pulseR, 0, Math.PI * 2);
             ctx.stroke();
@@ -3396,33 +3098,32 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
         }
     }
 
-    // 5. Верхня панель у стилі референсу (ЗНАЙДЕНО, ЗАГОЛОВОК, ЧАС, ПІДКАЗКА)
+    // 4. Верхня планка у стилі українського дерева й золота
     const foundCount = st.hiddenObjs.filter(o => o.found).length;
     const totalCount = st.hiddenObjs.length;
 
-    ctx.fillStyle = 'rgba(28, 17, 9, 0.88)';
-    ctx.strokeStyle = '#d97706';
+    ctx.fillStyle = 'rgba(38, 20, 9, 0.90)';
+    ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(18, 10, 230, 44, 12);
+    ctx.roundRect(16, 10, 215, 42, 12);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fde68a';
-    ctx.font = 'bold 18px Georgia, serif';
+    ctx.font = 'bold 17px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`ЗНАЙДЕНО: ${foundCount} / ${totalCount}`, 133, 38);
+    ctx.fillText(`ЗНАЙДЕНО: ${foundCount} / ${totalCount}`, 123, 37);
 
     ctx.beginPath();
-    ctx.roundRect(W / 2 - 220, 10, 440, 44, 12);
+    ctx.roundRect(W / 2 - 220, 10, 440, 42, 12);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fef3c7';
-    ctx.font = 'bold 19px Georgia, serif';
-    ctx.fillText('ПОШУК ПРЕДМЕТІВ: ЕКО-СТОЛИЦЯ', W / 2, 38);
+    ctx.font = 'bold 18px Georgia, serif';
+    ctx.fillText(sceneTitle, W / 2, 37);
 
-    // Кнопка ПІДКАЗКА (справа зверху, як на референсі)
     const hintsLeft = (typeof st.hoHints === 'number') ? st.hoHints : 3;
-    st.hintBtnRect = { x: W - 210, y: 10, w: 192, h: 44 };
+    st.hintBtnRect = { x: W - 210, y: 10, w: 194, h: 42 };
     ctx.fillStyle = hintsLeft > 0 ? 'rgba(120, 53, 15, 0.94)' : 'rgba(51, 65, 85, 0.85)';
     ctx.strokeStyle = '#fbbf24';
     ctx.beginPath();
@@ -3431,94 +3132,66 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
     ctx.stroke();
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 16px Georgia, serif';
-    ctx.fillText(`🔍 ПІДКАЗКА (${hintsLeft})`, st.hintBtnRect.x + st.hintBtnRect.w / 2, 38);
+    ctx.fillText(`🔍 ПІДКАЗКА (${hintsLeft})`, st.hintBtnRect.x + st.hintBtnRect.w / 2, 37);
 
-    // 6. Нижня панель предметів (картки з іконкою та підписом; знайдені закреслюються!)
-    const trayY = H - 106;
-    const trayH = 98;
+    // 5. Нижній сувій-панель зі списком предметів (знайдені отримують зелену галочку і закреслюються!)
+    const trayY = H - 72;
+    const trayH = 62;
     const trayGrad = ctx.createLinearGradient(0, trayY, 0, trayY + trayH);
-    trayGrad.addColorStop(0, '#5c3317');
-    trayGrad.addColorStop(0.5, '#3e200d');
-    trayGrad.addColorStop(1, '#261206');
+    trayGrad.addColorStop(0, '#f5e6c8');
+    trayGrad.addColorStop(0.5, '#e8d0a4');
+    trayGrad.addColorStop(1, '#d4b47c');
     ctx.fillStyle = trayGrad;
-    ctx.strokeStyle = '#eab308';
+    ctx.strokeStyle = '#78350f';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(18, trayY, W - 36, trayH, 14);
+    ctx.roundRect(22, trayY, W - 44, trayH, 12);
     ctx.fill();
     ctx.stroke();
 
-    const slotW = (W - 76) / totalCount;
+    const slotW = (W - 68) / totalCount;
     st.hiddenObjs.forEach((ho, idx) => {
-        const sx = 32 + idx * slotW;
-        const sy = trayY + 8;
-        const sw = slotW - 10;
-        const sh = trayH - 16;
-
-        ctx.fillStyle = ho.found ? 'rgba(30, 41, 59, 0.72)' : 'rgba(254, 243, 199, 0.94)';
-        ctx.strokeStyle = ho.found ? '#22c55e' : '#b45309';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, sw, sh, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.save();
-        if (ho.found) ctx.globalAlpha = 0.42;
-        drawRealisticArtifact(ctx, ho, sx + sw / 2, sy + sh * 0.40, 42, 0);
-        ctx.restore();
-
-        // Назва предмета знизу картки
-        const labelY = sy + sh - 10;
-        ctx.font = 'bold 15px Georgia, serif';
+        const cx = 34 + idx * slotW + slotW / 2;
+        const cy = trayY + trayH / 2 + 6;
+        ctx.font = 'bold 20px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = ho.found ? '#94a3b8' : '#291507';
-        ctx.fillText(ho.name, sx + sw / 2, labelY);
-
-        // Якщо предмет знайдено — ставимо зелену галочку і закреслюємо назву та картку!
         if (ho.found) {
-            ctx.fillStyle = '#16a34a';
-            ctx.beginPath();
-            ctx.arc(sx + sw - 14, sy + 14, 11, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(sx + sw - 19, sy + 14);
-            ctx.lineTo(sx + sw - 15, sy + 18);
-            ctx.lineTo(sx + sw - 9, sy + 10);
-            ctx.stroke();
-
-            // Закреслення тексту
-            const tw = ctx.measureText(ho.name).width;
-            ctx.strokeStyle = '#ef4444';
+            ctx.fillStyle = '#78716c';
+            ctx.fillText('✓ ' + ho.name, cx, cy);
+            const tw = ctx.measureText('✓ ' + ho.name).width;
+            ctx.strokeStyle = '#dc2626';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(sx + sw / 2 - tw / 2 - 4, labelY - 5);
-            ctx.lineTo(sx + sw / 2 + tw / 2 + 4, labelY - 5);
+            ctx.moveTo(cx - tw / 2 - 4, cy - 6);
+            ctx.lineTo(cx + tw / 2 + 4, cy - 6);
             ctx.stroke();
+        } else {
+            ctx.fillStyle = '#3b1d08';
+            ctx.fillText(ho.name, cx, cy);
         }
     });
 
-    // Якщо всі 6 знайдено — генеруємо новий набір із 6 інших предметів!
-    if (st.hiddenObjs.every(o => o.found)) {
+    // Перехід до іншої хати з новими предметами після знаходження всіх 6
+    if (st.hiddenObjs.every(o => o.found && o.foundAnim <= 0)) {
         addMiniCoins(st, 10);
         playSfx('pickup');
         const nextRound = createHoRoundObjects(W, H);
         st.hiddenObjs = nextRound.targets;
         st.hoDecoys = nextRound.decoys;
+        st.hoSceneBg = nextRound.sceneBg;
+        st.hoSceneTitle = nextRound.sceneTitle;
     }
 
-    // Лупа-приціл
+    // Акуратна золота лупа-приціл
     ctx.save();
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(st.aimX, st.aimY, 20, 0, Math.PI * 2);
+    ctx.arc(st.aimX, st.aimY, 18, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(st.aimX + 14, st.aimY + 14);
-    ctx.lineTo(st.aimX + 26, st.aimY + 26);
+    ctx.moveTo(st.aimX + 13, st.aimY + 13);
+    ctx.lineTo(st.aimX + 24, st.aimY + 24);
     ctx.stroke();
     ctx.restore();
 }
@@ -3634,7 +3307,7 @@ function startMiniGameForLevel(lvlIdx) {
         hoHints: 3
     };
 
-    if (lvlIdx === 11) { const r12 = createHoRoundObjects(cvs.width, cvs.height); miniGameState.hiddenObjs = r12.targets; miniGameState.hoDecoys = r12.decoys; }
+    if (lvlIdx === 11) { const r12 = createHoRoundObjects(cvs.width, cvs.height); miniGameState.hiddenObjs = r12.targets; miniGameState.hoDecoys = r12.decoys; miniGameState.hoSceneBg = r12.sceneBg; miniGameState.hoSceneTitle = r12.sceneTitle; }
     if (miniGameRaf) cancelAnimationFrame(miniGameRaf);
     miniGameRaf = requestAnimationFrame(stepMiniGame);
 }
@@ -4117,8 +3790,8 @@ function triggerMiniAction() {
         playSfx('jump');
     } else if (st.lvlIdx === 11) {
         for (const ho of st.hiddenObjs) {
-            if (!ho.found && Math.hypot(st.aimX - ho.x, st.aimY - ho.y) < 44) {
-                ho.found = true;
+            if (!ho.found && Math.hypot(st.aimX - ho.x, st.aimY - ho.y) < (ho.r || 50)) {
+                ho.found = true; ho.foundAnim = 36;
                 addMiniCoins(st, 4);
                 playSfx('pickup');
                 break;
@@ -5203,8 +4876,8 @@ function finishMiniGame(claimReward) {
                     return;
                 }
                 for (const ho of miniGameState.hiddenObjs) {
-                    if (!ho.found && Math.hypot(mx - ho.x, my - ho.y) < 38) {
-                        ho.found = true;
+                    if (!ho.found && Math.hypot(mx - ho.x, my - ho.y) < (ho.r || 48)) {
+                        ho.found = true; ho.foundAnim = 36;
                         addMiniCoins(miniGameState, 4);
                         playSfx('pickup');
                         break;
