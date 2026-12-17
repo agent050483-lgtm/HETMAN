@@ -145,6 +145,8 @@ const SPRITE_PATHS = {
     ladder: 'ladder_sprite.png',
     rope: 'rope_sprite.png',
     grass_parallax: 'grass_parallax.png',
+    hata_hidden_bg: 'hata_hidden_bg.jpg',
+    hata_hidden_bg_2: 'hata_hidden_bg_2.jpg',
     bg_sich: 'zaporozhska_sich_bg.jpg', // Запасне фото, якщо відео Запорозької Січі ще не завантажилось
     khmelnychchyna_bg: 'khmelnychchyna_bg_6.jpg',
     flying_car: 'flying_car.png',
@@ -2614,8 +2616,8 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         const boosting = keys.boost || player.boostTimer > 0;
         const hoverY = Math.sin(nowSec * 3.4) * 5;
         const tiltAngle = (-player.vy * 0.025) + (boosting ? 0.06 : 0);
-        const carW = Math.round(player.w * 3.4);
-        const carH = Math.round(player.h * 1.75);
+        const carW = Math.round(player.w * 2.15);
+        const carH = Math.round(player.h * 1.1);
         const carCx = player.x + player.w / 2;
         const carCy = player.y + player.h * 0.55 + hoverY;
 
@@ -2741,7 +2743,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     }
 
     // ПАРАЛАКС-ТРАВА ПУЧКАМИ НА ПЕРЕДНЬОМУ ПЛАНІ (трохи вище стопи козака)
-    if (sprites.grass_parallax && sprites.grass_parallax.loaded) {
+    if (lvl.era !== 2 && !player.flyingCar && sprites.grass_parallax && sprites.grass_parallax.loaded) {
         const grassH = Math.round(currentHeroH * 0.25); // ~33px при зрості козака 132px (трохи вище стопи)
         const grassW = Math.round(grassH * (sprites.grass_parallax.naturalWidth / sprites.grass_parallax.naturalHeight));
         const parallaxShift = Math.floor(cameraX * 0.14);
@@ -3016,9 +3018,11 @@ const HO_HATA_SCENES = [
 
 const hoBgCache = {};
 function getHoBgImg(filename) {
+    if (filename === 'hata_hidden_bg.jpg' && sprites.hata_hidden_bg && sprites.hata_hidden_bg.naturalWidth > 0) return sprites.hata_hidden_bg;
+    if (filename === 'hata_hidden_bg_2.jpg' && sprites.hata_hidden_bg_2 && sprites.hata_hidden_bg_2.naturalWidth > 0) return sprites.hata_hidden_bg_2;
     if (!hoBgCache[filename]) {
         const img = new Image();
-        img.src = filename;
+        img.src = filename + '?v=1940';
         hoBgCache[filename] = img;
     }
     return hoBgCache[filename];
@@ -3114,6 +3118,8 @@ function drawHiddenObjectsLevel12(ctx, W, H, st, L, R, U, D) {
     ctx.textAlign = 'center';
     ctx.fillText(`ЗНАЙДЕНО: ${foundCount} / ${totalCount}`, 123, 37);
 
+    ctx.fillStyle = 'rgba(38, 20, 9, 0.90)';
+    ctx.strokeStyle = '#f59e0b';
     ctx.beginPath();
     ctx.roundRect(W / 2 - 220, 10, 440, 42, 12);
     ctx.fill();
