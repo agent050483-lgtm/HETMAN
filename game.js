@@ -245,11 +245,70 @@ const periscopeImgs = {
     ship: new Image(),
     shipDamaged: new Image(),
     torpedo: new Image(),
-    soldier: new Image()
+    soldier: new Image(),
+    boat304: new Image(),
+    boatGray: new Image(),
+    boatP176: new Image(),
+    boatRib: new Image()
 };
 periscopeImgs.ship.src = 'cruiser_moskva.png';
 periscopeImgs.shipDamaged.src = 'cruiser_moskva_damaged.png';
 periscopeImgs.torpedo.src = 'neptune_torpedo.png';
+periscopeImgs.boat304.src = 'enemy_boat_304.png';
+periscopeImgs.boatGray.src = 'enemy_boat_gray.png';
+periscopeImgs.boatP176.src = 'enemy_boat_p176.png';
+periscopeImgs.boatRib.src = 'enemy_boat_rib.png';
+
+function playPeriscopeExplosionSfx() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { playSfx('crate_break'); return; }
+        const ac = window._periAudioCtx || (window._periAudioCtx = new AC());
+        if (ac.state === 'suspended') ac.resume();
+        const now = ac.currentTime;
+        // Низький потужний удар вибуху
+        const osc = ac.createOscillator();
+        const gOsc = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+        gOsc.gain.setValueAtTime(0.45, now);
+        gOsc.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.connect(gOsc); gOsc.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.62);
+        // Шум вибухової хвилі
+        const bufSize = Math.floor(ac.sampleRate * 0.7);
+        const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        const noise = ac.createBufferSource();
+        noise.buffer = buf;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.65);
+        const gNoise = ac.createGain();
+        gNoise.gain.setValueAtTime(0.55, now);
+        gNoise.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        noise.connect(filter); filter.connect(gNoise); gNoise.connect(ac.destination);
+        noise.start(now);
+    } catch (e) {
+        playSfx('crate_break');
+    }
+}
+
+function speakRussianShipLine() {
+    try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance('Руський корабель пішов на хер!');
+        u.lang = 'uk-UA';
+        u.rate = 0.95;
+        u.pitch = 0.85;
+        u.volume = 1.0;
+        window.speechSynthesis.speak(u);
+    } catch (e) {}
+}
 
 
 const kholodnyiYarBgImg = new Image(); kholodnyiYarBgImg.src = 'kholodnyi_yar_bg.jpg';
@@ -4041,9 +4100,11 @@ function stepMiniGame(ts) {
 
         if (!st.periscopeShips || st.periscopeShips.length === 0) {
             st.periscopeShips = [
-                { id: 1, name: 'Москва', isMoskva: true, x: W * 0.25, y: H * 0.45, w: 280, h: 96, vx: 1.35, sinking: 0, sunk: false },
-                { id: 2, name: 'Фрегат', isMoskva: false, x: W * 0.72, y: H * 0.48, w: 165, h: 60, vx: -1.65, sinking: 0, sunk: false },
-                { id: 3, name: 'Катер', isMoskva: false, x: W * 0.52, y: H * 0.51, w: 125, h: 46, vx: 1.9, sinking: 0, sunk: false }
+                { id: 1, name: 'Москва', isMoskva: true, spriteKey: 'ship', x: W * 0.26, y: H * 0.47, baseY: H * 0.47, w: 215, h: 74, vx: 1.3, sinking: 0, sunk: false },
+                { id: 2, name: 'Корвет 304', isMoskva: false, spriteKey: 'boat304', x: W * 0.76, y: H * 0.49, baseY: H * 0.49, w: 155, h: 52, vx: -1.55, sinking: 0, sunk: false },
+                { id: 3, name: 'Катер П-176', isMoskva: false, spriteKey: 'boatP176', x: W * 0.54, y: H * 0.54, baseY: H * 0.54, w: 122, h: 42, vx: 1.85, sinking: 0, sunk: false },
+                { id: 4, name: 'Катер', isMoskva: false, spriteKey: 'boatGray', x: W * 0.14, y: H * 0.58, baseY: H * 0.58, w: 132, h: 44, vx: -1.7, sinking: 0, sunk: false },
+                { id: 5, name: 'Штурмовий катер', isMoskva: false, spriteKey: 'boatRib', x: W * 0.88, y: H * 0.63, baseY: H * 0.63, w: 108, h: 36, vx: 2.1, sinking: 0, sunk: false }
             ];
         }
 
@@ -4082,7 +4143,7 @@ function stepMiniGame(ts) {
             if (sh.sunk && sh.sinking >= 1) {
                 sh.sunk = false;
                 sh.sinking = 0;
-                sh.y = sh.isMoskva ? H * 0.45 : H * 0.49;
+                sh.y = sh.baseY || (sh.isMoskva ? H * 0.47 : H * 0.54);
                 sh.x = (sh.vx > 0) ? -sh.w * 0.45 : W + sh.w * 0.45;
             }
 
@@ -4100,14 +4161,19 @@ function stepMiniGame(ts) {
             if (sh.isMoskva && periscopeImgs.ship && periscopeImgs.ship.complete && periscopeImgs.ship.naturalWidth > 0) {
                 const useDamaged = sh.sunk && periscopeImgs.shipDamaged && periscopeImgs.shipDamaged.complete && periscopeImgs.shipDamaged.naturalWidth > 0;
                 const imgToDraw = useDamaged ? periscopeImgs.shipDamaged : periscopeImgs.ship;
-                const drawW = sh.w * 1.25;
+                const drawW = sh.w * 1.08;
                 const drawH = drawW * (imgToDraw.naturalHeight / imgToDraw.naturalWidth);
                 ctx.drawImage(imgToDraw, -drawW / 2, -drawH * 0.72, drawW, drawH);
                 if (sh.vx < 0) ctx.scale(-1, 1);
                 ctx.fillStyle = 'rgba(255,215,0,0.96)';
-                ctx.font = 'bold 13px Arial';
+                ctx.font = 'bold 12px Arial';
                 ctx.textAlign = 'center';
                 ctx.fillText('КРЕЙСЕР «МОСКВА»', 0, -drawH * 0.76);
+            } else if (!sh.isMoskva && sh.spriteKey && periscopeImgs[sh.spriteKey] && periscopeImgs[sh.spriteKey].complete && periscopeImgs[sh.spriteKey].naturalWidth > 0) {
+                const imgToDraw = periscopeImgs[sh.spriteKey];
+                const drawW = sh.w * 1.15;
+                const drawH = drawW * (imgToDraw.naturalHeight / imgToDraw.naturalWidth);
+                ctx.drawImage(imgToDraw, -drawW / 2, -drawH * 0.78, drawW, drawH);
             } else {
                 // Корпус корабля (сірий військовий силует з похилим носом)
                 ctx.fillStyle = sh.isMoskva ? '#8c9ba5' : '#6c7c87';
@@ -4185,29 +4251,40 @@ function stepMiniGame(ts) {
             }
             ctx.restore();
 
-            if (t >= 1) {
-                let hitShip = null;
-                for (const sh of st.periscopeShips) {
-                    if (!sh.sunk && Math.abs(torp.targetX - sh.x) < sh.w * 0.56) {
-                        hitShip = sh;
-                        break;
-                    }
+            // Точна перевірка колайдера БОЄГОЛОВКИ торпеди на кожному кадрі
+            const tipOffset = 48 * scaleT;
+            const tipX = torp.x + Math.sin(torpAngle) * tipOffset;
+            const tipY = torp.y - Math.cos(torpAngle) * tipOffset;
+            let hitShip = null;
+            for (const sh of st.periscopeShips) {
+                if (sh.sunk) continue;
+                const hitHalfW = sh.w * 0.52;
+                const hitTop = sh.y - sh.h * 0.55;
+                const hitBot = sh.y + sh.h * 0.35;
+                if (tipX >= sh.x - hitHalfW && tipX <= sh.x + hitHalfW && tipY >= hitTop && tipY <= hitBot) {
+                    hitShip = sh;
+                    break;
                 }
-                st.periscopeExplosions.push({ x: torp.targetX, y: torp.targetY, r: 16, maxR: hitShip ? 115 : 55, alpha: 1 });
+            }
+            if (hitShip || t >= 1) {
+                const exX = hitShip ? tipX : torp.targetX;
+                const exY = hitShip ? tipY : torp.targetY;
+                st.periscopeExplosions.push({ x: exX, y: exY, r: 16, maxR: hitShip ? 115 : 55, alpha: 1 });
                 if (hitShip) {
                     hitShip.sunk = true;
                     hitShip.sinking = 0.05;
+                    playPeriscopeExplosionSfx();
                     if (hitShip.isMoskva) {
                         st.moskvaSunk = (st.moskvaSunk || 0) + 1;
+                        speakRussianShipLine();
                     }
                     const pts = hitShip.isMoskva ? 3 : 1;
                     st.periscopeSunkCount = (st.periscopeSunkCount || 0) + pts;
                     st.score += pts * 100;
                     addMiniCoins(st, hitShip.isMoskva ? 10 : 4);
-                    playSfx('crate_break');
                     if ((st.moskvaSunk || 0) >= 5 && !st._ending) {
                         st._ending = true;
-                        setTimeout(() => { if (miniGameState === st) showMiniGameEndOverlay(st, 'Знищено 5 крейсерів «Москва»!'); }, 700);
+                        setTimeout(() => { if (miniGameState === st) showMiniGameEndOverlay(st, 'Знищено 5 крейсерів «Москва»!'); }, 1100);
                     }
                 } else {
                     playSfx('enemy_hit');
