@@ -2760,9 +2760,31 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             }
         }
 
-        // Природні пропорції героя без зайвого розтягування по висоті
-        const drawW = Math.round(player.w * 1.14);
-        const drawH = Math.round(player.h * 0.96);
+        // Збереження пропорцій спрайта героя (без приплюснутості та витягування)
+        let drawW = Math.round(player.w * 1.14);
+        let drawH = Math.round(player.h * 0.96);
+        if (activeSprite && activeSprite.loaded && activeSprite.img && activeSprite.img.naturalWidth > 0 && activeSprite.img.naturalHeight > 0) {
+            const natW = activeSprite.img.naturalWidth;
+            const natH = activeSprite.img.naturalHeight;
+            const ratio = natH / natW;
+            if (heroEraIdx === 1) {
+                // 2-га епоха (ЗСУ): квадратні кадри стрибка 256x256 та високий спрайт стояння/ходу
+                if (ratio <= 1.15) {
+                    // Кадри стрибка hero_era2_jump_0..5 (1:1): робимо вищими, щоб не здавалися меншими
+                    drawH = Math.round(player.h * 1.06);
+                    drawW = Math.round(drawH * 0.92);
+                } else {
+                    // Стояння/ходьба (hero_era1.png 439x1002): м'яко обмежуємо витягнутість
+                    const targetRatio = Math.min(ratio, 1.82);
+                    drawH = Math.round(player.h * 1.04);
+                    drawW = Math.max(Math.round(player.w * 0.96), Math.round(drawH / targetRatio));
+                }
+            } else {
+                const targetRatio = Math.max(1.15, Math.min(ratio, 1.85));
+                drawH = Math.round(player.h * 0.98);
+                drawW = Math.max(Math.round(player.w * 0.85), Math.round(drawH / targetRatio));
+            }
+        }
         const drawX = player.x + Math.round((player.w - drawW) / 2);
         const drawY = (player.y + player.h) - drawH;
 
