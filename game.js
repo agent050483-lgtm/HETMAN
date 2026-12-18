@@ -4100,11 +4100,9 @@ function stepMiniGame(ts) {
 
         if (!st.periscopeShips || st.periscopeShips.length === 0) {
             st.periscopeShips = [
-                { id: 1, name: 'Москва', isMoskva: true, spriteKey: 'ship', x: W * 0.26, y: H * 0.47, baseY: H * 0.47, w: 215, h: 74, vx: 1.3, sinking: 0, sunk: false },
-                { id: 2, name: 'Корвет 304', isMoskva: false, spriteKey: 'boat304', x: W * 0.76, y: H * 0.49, baseY: H * 0.49, w: 155, h: 52, vx: -1.55, sinking: 0, sunk: false },
-                { id: 3, name: 'Катер П-176', isMoskva: false, spriteKey: 'boatP176', x: W * 0.54, y: H * 0.54, baseY: H * 0.54, w: 122, h: 42, vx: 1.85, sinking: 0, sunk: false },
-                { id: 4, name: 'Катер', isMoskva: false, spriteKey: 'boatGray', x: W * 0.14, y: H * 0.58, baseY: H * 0.58, w: 132, h: 44, vx: -1.7, sinking: 0, sunk: false },
-                { id: 5, name: 'Штурмовий катер', isMoskva: false, spriteKey: 'boatRib', x: W * 0.88, y: H * 0.63, baseY: H * 0.63, w: 108, h: 36, vx: 2.1, sinking: 0, sunk: false }
+                { id: 1, name: 'Москва', isMoskva: true, spriteKey: 'ship', x: W * 0.32, y: H * 0.48, baseY: H * 0.48, w: 215, h: 74, vx: 0.72, sinking: 0, sunk: false, smokeTimer: 0 },
+                { id: 2, name: 'Корвет 304', isMoskva: false, spriteKey: 'boat304', x: W * 0.76, y: H * 0.52, baseY: H * 0.52, w: 142, h: 48, vx: -0.92, sinking: 0, sunk: false, smokeTimer: 0 },
+                { id: 3, name: 'Катер П-176', isMoskva: false, spriteKey: 'boatP176', x: W * 0.16, y: H * 0.60, baseY: H * 0.60, w: 112, h: 38, vx: 1.05, sinking: 0, sunk: false, smokeTimer: 0 }
             ];
         }
 
@@ -4130,20 +4128,54 @@ function stepMiniGame(ts) {
             ctx.stroke();
         }
 
+        if (!st.moskvaFx) st.moskvaFx = [];
         // Малювання кораблів та деталізованого крейсера «Москва» (борт 121)
         for (const sh of st.periscopeShips) {
             if (!sh.sunk) {
-                sh.x += sh.vx - (st.periscopeYaw || 0) * 2.6;
+                sh.x += sh.vx - (st.periscopeYaw || 0) * 1.65;
                 if (sh.x < -sh.w * 0.6) sh.x = W + sh.w * 0.4;
                 if (sh.x > W + sh.w * 0.6) sh.x = -sh.w * 0.4;
             } else if (sh.sinking < 1) {
-                sh.sinking += dt * 0.65;
-                sh.y += dt * 44;
+                const sinkRate = sh.isMoskva ? 0.22 : 0.45;
+                const sinkDrop = sh.isMoskva ? 18 : 30;
+                sh.sinking += dt * sinkRate;
+                sh.y += dt * sinkDrop;
+                if (sh.isMoskva) {
+                    sh.smokeTimer = (sh.smokeTimer || 0) + dt;
+                    if (sh.smokeTimer >= 0.09) {
+                        sh.smokeTimer = 0;
+                        // Анімований дим
+                        st.moskvaFx.push({
+                            kind: 'smoke',
+                            x: sh.x + (Math.random() - 0.5) * sh.w * 0.42,
+                            y: sh.y - sh.h * 0.35,
+                            vx: (sh.vx >= 0 ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.4,
+                            vy: -0.9 - Math.random() * 0.8,
+                            r: 10 + Math.random() * 10,
+                            maxR: 36 + Math.random() * 18,
+                            alpha: 0.72
+                        });
+                        // Анімований вогонь
+                        for (let f = 0; f < 2; f++) {
+                            st.moskvaFx.push({
+                                kind: 'fire',
+                                x: sh.x + (Math.random() - 0.5) * sh.w * 0.38,
+                                y: sh.y - sh.h * 0.15 + (Math.random() - 0.5) * 12,
+                                vx: (Math.random() - 0.5) * 0.8,
+                                vy: -1.4 - Math.random() * 1.4,
+                                r: 7 + Math.random() * 8,
+                                maxR: 22 + Math.random() * 10,
+                                alpha: 0.95
+                            });
+                        }
+                    }
+                }
             }
             if (sh.sunk && sh.sinking >= 1) {
                 sh.sunk = false;
                 sh.sinking = 0;
-                sh.y = sh.baseY || (sh.isMoskva ? H * 0.47 : H * 0.54);
+                sh.smokeTimer = 0;
+                sh.y = sh.baseY || (sh.isMoskva ? H * 0.48 : H * 0.56);
                 sh.x = (sh.vx > 0) ? -sh.w * 0.45 : W + sh.w * 0.45;
             }
 
@@ -4225,7 +4257,7 @@ function stepMiniGame(ts) {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Ракета-торпеда «Нептун»
+            // Ракета-торпеда «Нептун» + анімація водяної турбіни ззаду
             ctx.save();
             ctx.translate(torp.x, torp.y);
             const torpAngle = Math.atan2(torp.targetY - torp.startY, torp.targetX - torp.startX) + Math.PI / 2;
@@ -4235,6 +4267,26 @@ function stepMiniGame(ts) {
             if (periscopeImgs.torpedo && periscopeImgs.torpedo.complete && periscopeImgs.torpedo.naturalWidth > 0) {
                 const tw = 34;
                 const th = tw * (periscopeImgs.torpedo.naturalHeight / periscopeImgs.torpedo.naturalWidth);
+                const tailY = th * 0.52;
+                const spinPhase = performance.now() * 0.045;
+                const bladeW = 4 + Math.abs(Math.sin(spinPhase)) * 16;
+                // Водяна турбіна / гвинт
+                ctx.save();
+                ctx.translate(0, tailY + 2);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillRect(-bladeW / 2, -3, bladeW, 6);
+                // Струмінь та бульбашки від турбіни
+                for (let b = 0; b < 5; b++) {
+                    const phase = ((performance.now() * 0.008 + b * 0.2) % 1);
+                    const by = 5 + phase * 34;
+                    const bx = Math.sin(spinPhase + b * 1.7) * (4 + phase * 7);
+                    const br = (1 - phase) * 5.5 + 1.2;
+                    ctx.fillStyle = `rgba(224, 242, 254, ${(1 - phase) * 0.85})`;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
                 ctx.drawImage(periscopeImgs.torpedo, -tw / 2, -th / 2, tw, th);
             } else {
                 ctx.fillStyle = '#0057b7';
@@ -4290,6 +4342,35 @@ function stepMiniGame(ts) {
                     playSfx('enemy_hit');
                 }
                 st.neptuneTorpedo = null;
+            }
+        }
+
+        // Анімація вогню та диму при влучанні в крейсер «Москва»
+        if (st.moskvaFx && st.moskvaFx.length > 0) {
+            for (let i = st.moskvaFx.length - 1; i >= 0; i--) {
+                const fx = st.moskvaFx[i];
+                fx.x += fx.vx;
+                fx.y += fx.vy;
+                fx.r += (fx.maxR - fx.r) * 0.06;
+                fx.alpha -= fx.kind === 'smoke' ? 0.012 : 0.028;
+                if (fx.alpha <= 0) { st.moskvaFx.splice(i, 1); continue; }
+                ctx.save();
+                if (fx.kind === 'smoke') {
+                    ctx.fillStyle = `rgba(45, 50, 56, ${fx.alpha * 0.85})`;
+                    ctx.beginPath();
+                    ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const fg = ctx.createRadialGradient(fx.x, fx.y, 1, fx.x, fx.y, fx.r);
+                    fg.addColorStop(0, `rgba(255, 250, 180, ${fx.alpha})`);
+                    fg.addColorStop(0.5, `rgba(255, 110, 0, ${fx.alpha * 0.9})`);
+                    fg.addColorStop(1, `rgba(200, 20, 0, 0)`);
+                    ctx.fillStyle = fg;
+                    ctx.beginPath();
+                    ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
             }
         }
 
