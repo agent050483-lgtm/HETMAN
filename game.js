@@ -243,10 +243,13 @@ const SPRITE_PATHS = {
 
 const periscopeImgs = {
     ship: new Image(),
+    shipDamaged: new Image(),
+    torpedo: new Image(),
     soldier: new Image()
 };
-// cruiser_moskva.png removed (404)
-// zmiinyi_soldier_score.png removed (404)
+periscopeImgs.ship.src = 'cruiser_moskva.png';
+periscopeImgs.shipDamaged.src = 'cruiser_moskva_damaged.png';
+periscopeImgs.torpedo.src = 'neptune_torpedo.png';
 
 
 const kholodnyiYarBgImg = new Image(); kholodnyiYarBgImg.src = 'kholodnyi_yar_bg.jpg';
@@ -4094,53 +4097,46 @@ function stepMiniGame(ts) {
             const hw = sh.w / 2;
             const hh = sh.h / 2;
 
-            // Корпус корабля (сірий військовий силует з похилим носом)
-            ctx.fillStyle = sh.isMoskva ? '#8c9ba5' : '#6c7c87';
-            ctx.beginPath();
-            ctx.moveTo(-hw, hh * 0.25);
-            ctx.lineTo(hw * 0.82, hh * 0.25);
-            ctx.lineTo(hw, -hh * 0.15);
-            ctx.lineTo(-hw * 0.94, -hh * 0.10);
-            ctx.closePath();
-            ctx.fill();
-
-            // Ватерлінія
-            ctx.fillStyle = '#8b1e1e';
-            ctx.fillRect(-hw * 0.96, hh * 0.22, sh.w * 0.89, 4);
-
-            // Надбудови, пускові установки П-1000 «Вулкан» та щогли РЛС
-            ctx.fillStyle = sh.isMoskva ? '#a6b5bf' : '#8595a0';
-            ctx.fillRect(-hw * 0.55, -hh * 0.38, sh.w * 0.48, hh * 0.28);
-            ctx.fillRect(-hw * 0.22, -hh * 0.65, sh.w * 0.22, hh * 0.30);
-
-            if (sh.isMoskva) {
-                // Характерні похилі пускові контейнери ракет на борту
-                ctx.fillStyle = '#cfd8dc';
-                for (let p = 0; p < 4; p++) {
-                    ctx.save();
-                    ctx.translate(-hw * 0.12 + p * 18, -hh * 0.22);
-                    ctx.rotate(-0.45);
-                    ctx.fillRect(0, 0, 14, 6);
-                    ctx.restore();
-                }
-                // Щогла та РЛС
-                ctx.strokeStyle = '#455a64';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-hw * 0.08, -hh * 0.65);
-                ctx.lineTo(-hw * 0.08, -hh * 1.12);
-                ctx.moveTo(-hw * 0.34, -hh * 0.38);
-                ctx.lineTo(-hw * 0.34, -hh * 0.88);
-                ctx.stroke();
-
-                // Бортовий номер 121
+            if (sh.isMoskva && periscopeImgs.ship && periscopeImgs.ship.complete && periscopeImgs.ship.naturalWidth > 0) {
+                const useDamaged = sh.sunk && periscopeImgs.shipDamaged && periscopeImgs.shipDamaged.complete && periscopeImgs.shipDamaged.naturalWidth > 0;
+                const imgToDraw = useDamaged ? periscopeImgs.shipDamaged : periscopeImgs.ship;
+                const drawW = sh.w * 1.25;
+                const drawH = drawW * (imgToDraw.naturalHeight / imgToDraw.naturalWidth);
+                ctx.drawImage(imgToDraw, -drawW / 2, -drawH * 0.72, drawW, drawH);
                 if (sh.vx < 0) ctx.scale(-1, 1);
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = 'rgba(255,215,0,0.96)';
                 ctx.font = 'bold 13px Arial';
                 ctx.textAlign = 'center';
-                ctx.fillText('121', hw * 0.22, hh * 0.14);
-                ctx.fillStyle = 'rgba(255,215,0,0.96)';
-                ctx.fillText('КРЕЙСЕР «МОСКВА»', 0, -hh * 1.18);
+                ctx.fillText('КРЕЙСЕР «МОСКВА»', 0, -drawH * 0.76);
+            } else {
+                // Корпус корабля (сірий військовий силует з похилим носом)
+                ctx.fillStyle = sh.isMoskva ? '#8c9ba5' : '#6c7c87';
+                ctx.beginPath();
+                ctx.moveTo(-hw, hh * 0.25);
+                ctx.lineTo(hw * 0.82, hh * 0.25);
+                ctx.lineTo(hw, -hh * 0.15);
+                ctx.lineTo(-hw * 0.94, -hh * 0.10);
+                ctx.closePath();
+                ctx.fill();
+
+                // Ватерлінія
+                ctx.fillStyle = '#8b1e1e';
+                ctx.fillRect(-hw * 0.96, hh * 0.22, sh.w * 0.89, 4);
+
+                // Надбудови
+                ctx.fillStyle = sh.isMoskva ? '#a6b5bf' : '#8595a0';
+                ctx.fillRect(-hw * 0.55, -hh * 0.38, sh.w * 0.48, hh * 0.28);
+                ctx.fillRect(-hw * 0.22, -hh * 0.65, sh.w * 0.22, hh * 0.30);
+
+                if (sh.isMoskva) {
+                    if (sh.vx < 0) ctx.scale(-1, 1);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 13px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('121', hw * 0.22, hh * 0.14);
+                    ctx.fillStyle = 'rgba(255,215,0,0.96)';
+                    ctx.fillText('КРЕЙСЕР «МОСКВА»', 0, -hh * 1.18);
+                }
             }
             ctx.restore();
         }
@@ -4166,19 +4162,27 @@ function stepMiniGame(ts) {
             // Ракета-торпеда «Нептун»
             ctx.save();
             ctx.translate(torp.x, torp.y);
-            const scaleT = 1.25 - t * 0.45;
+            const torpAngle = Math.atan2(torp.targetY - torp.startY, torp.targetX - torp.startX) + Math.PI / 2;
+            ctx.rotate(torpAngle);
+            const scaleT = 1.15 - t * 0.45;
             ctx.scale(scaleT, scaleT);
-            ctx.fillStyle = '#0057b7';
-            ctx.fillRect(-8, -16, 16, 18);
-            ctx.fillStyle = '#ffd700';
-            ctx.fillRect(-8, -4, 16, 12);
-            ctx.fillStyle = '#ff3d00';
-            ctx.beginPath();
-            ctx.moveTo(-8, -16);
-            ctx.lineTo(0, -28);
-            ctx.lineTo(8, -16);
-            ctx.closePath();
-            ctx.fill();
+            if (periscopeImgs.torpedo && periscopeImgs.torpedo.complete && periscopeImgs.torpedo.naturalWidth > 0) {
+                const tw = 34;
+                const th = tw * (periscopeImgs.torpedo.naturalHeight / periscopeImgs.torpedo.naturalWidth);
+                ctx.drawImage(periscopeImgs.torpedo, -tw / 2, -th / 2, tw, th);
+            } else {
+                ctx.fillStyle = '#0057b7';
+                ctx.fillRect(-8, -16, 16, 18);
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(-8, -4, 16, 12);
+                ctx.fillStyle = '#ff3d00';
+                ctx.beginPath();
+                ctx.moveTo(-8, -16);
+                ctx.lineTo(0, -28);
+                ctx.lineTo(8, -16);
+                ctx.closePath();
+                ctx.fill();
+            }
             ctx.restore();
 
             if (t >= 1) {
