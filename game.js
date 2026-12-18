@@ -404,7 +404,35 @@ bgBridgeVideo.addEventListener('ended', () => {
     bgBridgeVideo.play().catch(() => {});
 });
 
+// Відео заднього фону для рівня «Зміїний острів та крейсер Москва»
+const bgSnakeVideo = document.createElement('video');
+bgSnakeVideo.src = 'snake_island_bg.mp4';
+bgSnakeVideo.loop = true;
+bgSnakeVideo.muted = true;
+bgSnakeVideo.autoplay = true;
+bgSnakeVideo.playsInline = true;
+bgSnakeVideo.setAttribute('playsinline', '');
+bgSnakeVideo.setAttribute('muted', '');
+bgSnakeVideo.preload = 'metadata';
+bgSnakeVideo.ready = false;
+
+bgSnakeVideo.addEventListener('loadeddata', () => {
+    bgSnakeVideo.ready = true;
+    bgSnakeVideo.play().catch(() => {});
+});
+bgSnakeVideo.addEventListener('canplay', () => {
+    bgSnakeVideo.ready = true;
+    if (bgSnakeVideo.paused) bgSnakeVideo.play().catch(() => {});
+});
+bgSnakeVideo.addEventListener('ended', () => {
+    bgSnakeVideo.currentTime = 0;
+    bgSnakeVideo.play().catch(() => {});
+});
+
 function ensureBgVideosPlaying() {
+    if (bgSnakeVideo && bgSnakeVideo.paused && bgSnakeVideo.readyState >= 2) {
+        bgSnakeVideo.play().catch(() => {});
+    }
     if (bgVillageVideo && bgVillageVideo.paused && bgVillageVideo.readyState >= 2) {
         bgVillageVideo.play().catch(() => {});
     }
@@ -924,6 +952,10 @@ function drawLevelThumbnail(cvs, lvl) {
         return;
     }
     if (lvl.sceneType === 'modern_bridge') {
+        if (bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2) {
+            tctx.drawImage(bgSnakeVideo, 0, 0, w, h);
+            return;
+        }
         if (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) {
             tctx.drawImage(bgBridgeVideo, 0, 0, w, h);
             return;
@@ -2235,13 +2267,29 @@ function drawBackground() {
         const scrollOffset = ((cameraX * 0.22) % bgW + bgW) % bgW;
         ctx.drawImage(sprites[lvl.bgKey], -scrollOffset, 0, bgW, bgH);
         ctx.drawImage(sprites[lvl.bgKey], bgW - scrollOffset, 0, bgW, bgH);
-    } else if (lvl.sceneType === 'modern_bridge' && ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
+    } else if (lvl.sceneType === 'modern_bridge' && ((bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2) || (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
         const bgW = canvas.width;
         const bgH = canvas.height;
-        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        const bridgeSrc = (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge;
-        ctx.drawImage(bridgeSrc, -scrollOffset, 0, bgW, bgH);
-        ctx.drawImage(bridgeSrc, bgW - scrollOffset, 0, bgW, bgH);
+        const worldScroll = cameraX * 0.25;
+        const firstTile = Math.floor(worldScroll / bgW);
+        const scrollOffset = ((worldScroll % bgW) + bgW) % bgW;
+        const snakeSrc = (bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2)
+            ? bgSnakeVideo
+            : ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge);
+        // Віддзеркалення сусідніх тайлів, щоб не було видно склейки (шва) між початком і кінцем
+        for (let k = 0; k < 2; k++) {
+            const tileIdx = firstTile + k;
+            const drawX = k * bgW - scrollOffset;
+            ctx.save();
+            if (Math.abs(tileIdx) % 2 === 1) {
+                ctx.translate(drawX + bgW, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(snakeSrc, 0, 0, bgW + 1, bgH);
+            } else {
+                ctx.drawImage(snakeSrc, drawX, 0, bgW + 1, bgH);
+            }
+            ctx.restore();
+        }
         ctx.fillStyle = "rgba(10, 15, 25, 0.16)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
