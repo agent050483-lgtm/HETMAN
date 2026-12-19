@@ -951,11 +951,13 @@ function drawLevelThumbnail(cvs, lvl) {
         tctx.drawImage(sprites[lvl.bgKey], 0, 0, w, h);
         return;
     }
-    if (lvl.sceneType === 'modern_bridge') {
+    if (lvl.sceneType === 'modern_war') {
         if (bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2) {
             tctx.drawImage(bgSnakeVideo, 0, 0, w, h);
             return;
         }
+    }
+    if (lvl.sceneType === 'modern_bridge') {
         if (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) {
             tctx.drawImage(bgBridgeVideo, 0, 0, w, h);
             return;
@@ -975,7 +977,7 @@ function drawLevelThumbnail(cvs, lvl) {
             return;
         }
     }
-    if (!lvl.bgKey && lvl.sceneType !== 'modern_bridge' && lvl.sceneType !== 'cossack_sich') {
+    if (!lvl.bgKey && lvl.sceneType !== 'modern_bridge' && lvl.sceneType !== 'modern_war' && lvl.sceneType !== 'cossack_sich') {
         if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
             tctx.drawImage(bgVillageVideo, 0, 0, w, h);
             return;
@@ -2240,6 +2242,26 @@ function drawPoppy(ctx, x, y, sway) {
     ctx.restore();
 }
 
+function drawMirroredParallax(src, bgW, bgH, parallaxFactor) {
+    const worldScroll = cameraX * parallaxFactor;
+    const firstTile = Math.floor(worldScroll / bgW);
+    const scrollOffset = ((worldScroll % bgW) + bgW) % bgW;
+    // Кожен непарний тайл віддзеркалюється по горизонталі, щоб не було видно склейки (шва)
+    for (let k = 0; k < 2; k++) {
+        const tileIdx = firstTile + k;
+        const drawX = k * bgW - scrollOffset;
+        ctx.save();
+        if (Math.abs(tileIdx) % 2 === 1) {
+            ctx.translate(drawX + bgW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(src, 0, 0, bgW + 1, bgH);
+        } else {
+            ctx.drawImage(src, drawX, 0, bgW + 1, bgH);
+        }
+        ctx.restore();
+    }
+}
+
 function drawBackground() {
     const lvl = LEVELS[currentLevelIdx];
     groundY = (typeof getGroundY === 'function') ? getGroundY() : Math.round(canvas.height * 0.78);
@@ -2267,55 +2289,40 @@ function drawBackground() {
         const scrollOffset = ((cameraX * 0.22) % bgW + bgW) % bgW;
         ctx.drawImage(sprites[lvl.bgKey], -scrollOffset, 0, bgW, bgH);
         ctx.drawImage(sprites[lvl.bgKey], bgW - scrollOffset, 0, bgW, bgH);
-    } else if (lvl.sceneType === 'modern_bridge' && ((bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2) || (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
+    } else if (lvl.sceneType === 'modern_war' && ((bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2) || (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) || (sprites.bg_village && sprites.bg_village.loaded))) {
+        // Рівень 6: Зміїний острів та крейсер «Москва» — відеофон snake_island_bg.mp4 з віддзеркаленням без шва
         const bgW = canvas.width;
         const bgH = canvas.height;
-        const worldScroll = cameraX * 0.25;
-        const firstTile = Math.floor(worldScroll / bgW);
-        const scrollOffset = ((worldScroll % bgW) + bgW) % bgW;
+        ensureBgVideosPlaying();
         const snakeSrc = (bgSnakeVideo && bgSnakeVideo.ready && bgSnakeVideo.readyState >= 2)
             ? bgSnakeVideo
-            : ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge);
-        // Віддзеркалення сусідніх тайлів, щоб не було видно склейки (шва) між початком і кінцем
-        for (let k = 0; k < 2; k++) {
-            const tileIdx = firstTile + k;
-            const drawX = k * bgW - scrollOffset;
-            ctx.save();
-            if (Math.abs(tileIdx) % 2 === 1) {
-                ctx.translate(drawX + bgW, 0);
-                ctx.scale(-1, 1);
-                ctx.drawImage(snakeSrc, 0, 0, bgW + 1, bgH);
-            } else {
-                ctx.drawImage(snakeSrc, drawX, 0, bgW + 1, bgH);
-            }
-            ctx.restore();
-        }
+            : ((bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) ? bgVillageVideo : sprites.bg_village);
+        drawMirroredParallax(snakeSrc, bgW, bgH, 0.25);
+        ctx.fillStyle = "rgba(10, 15, 25, 0.14)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (lvl.sceneType === 'modern_bridge' && ((bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) || (sprites.bg_bridge && sprites.bg_bridge.loaded))) {
+        // Рівень 8: Підрив Кримського мосту — повернено crimean_bridge_bg.mp4 з віддзеркаленням без шва
+        const bgW = canvas.width;
+        const bgH = canvas.height;
+        ensureBgVideosPlaying();
+        const bridgeSrc = (bgBridgeVideo && bgBridgeVideo.ready && bgBridgeVideo.readyState >= 2) ? bgBridgeVideo : sprites.bg_bridge;
+        drawMirroredParallax(bridgeSrc, bgW, bgH, 0.25);
         ctx.fillStyle = "rgba(10, 15, 25, 0.16)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else if (lvl.sceneType === 'cossack_sich' && ((bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) || (sprites.bg_sich && sprites.bg_sich.loaded))) {
+        // Рівень 1: Запорозька Січ — відеофон zaporozhska_sich_bg.mp4 з віддзеркаленням без шва
         const bgW = canvas.width;
         const bgH = canvas.height;
-        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        if (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) {
-            ensureBgVideosPlaying();
-            ctx.drawImage(bgSichVideo, -scrollOffset, 0, bgW, bgH);
-            ctx.drawImage(bgSichVideo, bgW - scrollOffset, 0, bgW, bgH);
-        } else {
-            ctx.drawImage(sprites.bg_sich, -scrollOffset, 0, bgW, bgH);
-            ctx.drawImage(sprites.bg_sich, bgW - scrollOffset, 0, bgW, bgH);
-        }
+        ensureBgVideosPlaying();
+        const sichSrc = (bgSichVideo && bgSichVideo.ready && bgSichVideo.readyState >= 2) ? bgSichVideo : sprites.bg_sich;
+        drawMirroredParallax(sichSrc, bgW, bgH, 0.25);
     } else if ((bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) || (sprites.bg_village && sprites.bg_village.loaded)) {
+        // Інші рівні з відеофоном ukraine_village_bg.mp4 — також із віддзеркаленням без шва
         const bgW = canvas.width;
         const bgH = canvas.height;
-        const scrollOffset = ((cameraX * 0.25) % bgW + bgW) % bgW;
-        if (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) {
-            ensureBgVideosPlaying();
-            ctx.drawImage(bgVillageVideo, -scrollOffset, 0, bgW, bgH);
-            ctx.drawImage(bgVillageVideo, bgW - scrollOffset, 0, bgW, bgH);
-        } else {
-            ctx.drawImage(sprites.bg_village, -scrollOffset, 0, bgW, bgH);
-            ctx.drawImage(sprites.bg_village, bgW - scrollOffset, 0, bgW, bgH);
-        }
+        ensureBgVideosPlaying();
+        const villageSrc = (bgVillageVideo && bgVillageVideo.ready && bgVillageVideo.readyState >= 2) ? bgVillageVideo : sprites.bg_village;
+        drawMirroredParallax(villageSrc, bgW, bgH, 0.25);
     } else {
         const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
         skyGrad.addColorStop(0, lvl.sky[0]);
