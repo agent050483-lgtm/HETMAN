@@ -4174,8 +4174,27 @@ function triggerMiniAction() {
         playSfx('pickup');
     } else if (st.lvlIdx === 9) {
         if (!st.spinning) {
+            const totalSyms = (window._slotAssets && window._slotAssets.syms) ? window._slotAssets.syms.length : 16;
+            const roll = Math.random();
+            if (roll < 0.35) {
+                const winSym = Math.floor(Math.random() * totalSyms);
+                st.reelStops = [winSym, winSym, winSym];
+            } else if (roll < 0.60) {
+                const pairSym = Math.floor(Math.random() * totalSyms);
+                let third = Math.floor(Math.random() * totalSyms);
+                if (third === pairSym) third = (pairSym + 1) % totalSyms;
+                st.reelStops = [pairSym, pairSym, third];
+            } else {
+                const s0 = Math.floor(Math.random() * totalSyms);
+                const s1 = (s0 + 1 + Math.floor(Math.random() * (totalSyms - 1))) % totalSyms;
+                let s2 = Math.floor(Math.random() * totalSyms);
+                if (s2 === s0 || s2 === s1) s2 = (s1 + 1) % totalSyms;
+                st.reelStops = [s0, s1, s2];
+            }
             st.spinning = true;
-            st.spinFrames = 24;
+            st.spinFrames = 72;
+            st.leverActive = true;
+            st.lastSlotMsg = '🎰 БАРАБАНИ КРУТЯТЬСЯ...';
             playSfx('pickup');
         }
     } else if (st.lvlIdx === 10) {
@@ -5239,34 +5258,167 @@ function stepMiniGame(ts) {
         ctx.font = '30px Arial';
         ctx.fillText('🚕', st.tX - 15, st.tY + 10);
     } else if (st.lvlIdx === 9) {
-        const syms = ['₿', '🔱', '⚡', '💎'];
+        if (!window._slotAssets) {
+            const refNames = ['slot_ref_0.png', 'slot_ref_1.png', 'slot_ref_2.png', 'slot_ref_3.png'];
+            const symNames = Array.from({ length: 16 }, (_, i) => `slot_sym_${i}.png`);
+            window._slotAssets = {
+                refs: refNames.map(src => { const im = new Image(); im.src = src; return im; }),
+                syms: symNames.map(src => { const im = new Image(); im.src = src; return im; })
+            };
+        }
+        if (typeof st.slotSkinIdx !== 'number') st.slotSkinIdx = 0;
+        if (typeof st.slotSkinTimer !== 'number') st.slotSkinTimer = 0;
+        if (typeof st.leverPull !== 'number') st.leverPull = 0;
+        if (typeof st.leverActive !== 'boolean') st.leverActive = false;
+        if (!Array.isArray(st.reelIndices)) st.reelIndices = [0, 1, 2];
+        if (!Array.isArray(st.reelOffsets)) st.reelOffsets = [0, 0, 0];
+        if (!Array.isArray(st.reelStops)) st.reelStops = [0, 0, 0];
+        if (typeof st.lastSlotMsg !== 'string') st.lastSlotMsg = 'ТЯГНИ ВАЖІЛЬ (ПРОБІЛ / КЛІК)';
+
+        const totalSyms = window._slotAssets.syms.length;
+
+        if (!st.spinning) {
+            st.slotSkinTimer++;
+            if (st.slotSkinTimer >= 200) {
+                st.slotSkinTimer = 0;
+                st.slotSkinIdx = (st.slotSkinIdx + 1) % 4;
+            }
+        }
+
+        if (st.leverActive) {
+            st.leverPull = Math.min(1, st.leverPull + 0.16);
+            if (st.leverPull >= 1) st.leverActive = false;
+        } else if (st.leverPull > 0) {
+            st.leverPull = Math.max(0, st.leverPull - 0.06);
+        }
+
         if (st.spinning) {
             st.spinFrames--;
-            st.reels = [
-                syms[Math.floor(Math.random() * syms.length)],
-                syms[Math.floor(Math.random() * syms.length)],
-                syms[Math.floor(Math.random() * syms.length)]
-            ];
+            const stopAt = [65, 42, 18];
+            for (let r = 0; r < 3; r++) {
+                if (st.spinFrames > stopAt[r]) {
+                    st.reelOffsets[r] += 26 + r * 4;
+                    if (st.reelOffsets[r] >= 84) {
+                        st.reelOffsets[r] -= 84;
+                        st.reelIndices[r] = (st.reelIndices[r] + 1) % totalSyms;
+                    }
+                } else {
+                    st.reelIndices[r] = st.reelStops[r];
+                    st.reelOffsets[r] *= 0.72;
+                }
+            }
             if (st.spinFrames <= 0) {
                 st.spinning = false;
-                if (st.reels[0] === st.reels[1] || st.reels[1] === st.reels[2]) {
+                st.reelOffsets = [0, 0, 0];
+                const [a, b, c] = st.reelStops;
+                if (a === b && b === c) {
+                    st.lastSlotMsg = '🔥 ДЖЕКПОТ! 3 ОДНАКОВІ ЗНАКИ (+15)';
+                    addMiniCoins(st, 15);
+                    playSfx('pickup');
+                } else if (a === b || b === c || a === c) {
+                    st.lastSlotMsg = '✨ ПАРА ЗНАКІВ (+5)';
                     addMiniCoins(st, 5);
                     playSfx('pickup');
                 } else {
+                    st.lastSlotMsg = 'Спробуй ще раз (+1)';
                     addMiniCoins(st, 1);
                 }
             }
         }
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(W / 2 - 170, H / 2 - 55, 340, 110);
-        ctx.strokeStyle = '#ffd700';
+
+        const cabW = Math.min(540, W * 0.62);
+        const cabH = Math.min(340, H * 0.68);
+        const cabX = W / 2 - cabW / 2 - 22;
+        const cabY = H / 2 - cabH / 2 + 12;
+
+        const refImg = window._slotAssets.refs[st.slotSkinIdx % 4];
+        if (refImg && refImg.complete && refImg.naturalWidth > 0) {
+            ctx.drawImage(refImg, cabX, cabY, cabW, cabH);
+        } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(cabX, cabY, cabW, cabH);
+        }
+
+        const reelW = cabW * 0.175;
+        const reelH = cabH * 0.34;
+        const reelY = cabY + cabH * 0.43;
+        const startX = cabX + cabW * 0.21;
+        const gapX = cabW * 0.195;
+
+        ctx.save();
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(startX - 8, reelY - 6, reelW * 3 + gapX * 2 + 16, reelH + 12);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(startX - 8, reelY - 6, reelW * 3 + gapX * 2 + 16, reelH + 12);
+
+        for (let r = 0; r < 3; r++) {
+            const rx = startX + r * (reelW + gapX);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(rx, reelY, reelW, reelH);
+            ctx.clip();
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(rx, reelY, reelW, reelH);
+
+            const symIdx = st.reelIndices[r] % totalSyms;
+            const prevIdx = (symIdx + totalSyms - 1) % totalSyms;
+            const nextIdx = (symIdx + 1) % totalSyms;
+            const off = st.reelOffsets[r];
+            const drawSym = (idx, cy) => {
+                const im = window._slotAssets.syms[idx];
+                const pad = 8;
+                if (im && im.complete && im.naturalWidth > 0) {
+                    ctx.drawImage(im, rx + pad, cy - reelH * 0.42, reelW - pad * 2, reelH * 0.84);
+                }
+            };
+            drawSym(prevIdx, reelY + reelH / 2 - reelH + off);
+            drawSym(symIdx, reelY + reelH / 2 + off);
+            drawSym(nextIdx, reelY + reelH / 2 + reelH + off);
+            ctx.restore();
+
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(rx, reelY, reelW, reelH);
+        }
+        ctx.restore();
+
+        const pivotX = cabX + cabW + 8;
+        const pivotY = cabY + cabH * 0.56;
+        const armLen = cabH * 0.36;
+        const angle = st.leverPull * 1.05;
+        const knobX = pivotX + Math.sin(angle) * 26;
+        const knobY = pivotY - Math.cos(angle) * armLen + (st.leverPull * armLen * 1.55);
+
+        ctx.save();
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(pivotX - 10, pivotY - 18, 22, 48);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(knobX, knobY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(knobX, knobY, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fecaca';
         ctx.lineWidth = 3;
-        ctx.strokeRect(W / 2 - 170, H / 2 - 55, 340, 110);
-        ctx.font = 'bold 46px Arial';
+        ctx.stroke();
+        ctx.restore();
+
+        st.leverRect = { x: pivotX - 28, y: cabY + 12, w: 72, h: cabH - 12 };
+
+        ctx.save();
+        ctx.font = 'bold 18px Arial';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffd700';
-        ctx.fillText(st.reels.join('  |  '), W / 2, H / 2 + 16);
-        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(st.lastSlotMsg, W / 2, cabY + cabH + 28);
+        ctx.restore();
+
     } else if (st.lvlIdx === 10) {
         if (U) st.fY -= 5.5;
         if (D) st.fY += 5.5;
