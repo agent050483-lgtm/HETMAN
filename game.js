@@ -4174,27 +4174,8 @@ function triggerMiniAction() {
         playSfx('pickup');
     } else if (st.lvlIdx === 9) {
         if (!st.spinning) {
-            const totalSyms = (window._slotAssets && window._slotAssets.syms) ? window._slotAssets.syms.length : 16;
-            const roll = Math.random();
-            if (roll < 0.35) {
-                const winSym = Math.floor(Math.random() * totalSyms);
-                st.reelStops = [winSym, winSym, winSym];
-            } else if (roll < 0.60) {
-                const pairSym = Math.floor(Math.random() * totalSyms);
-                let third = Math.floor(Math.random() * totalSyms);
-                if (third === pairSym) third = (pairSym + 1) % totalSyms;
-                st.reelStops = [pairSym, pairSym, third];
-            } else {
-                const s0 = Math.floor(Math.random() * totalSyms);
-                const s1 = (s0 + 1 + Math.floor(Math.random() * (totalSyms - 1))) % totalSyms;
-                let s2 = Math.floor(Math.random() * totalSyms);
-                if (s2 === s0 || s2 === s1) s2 = (s1 + 1) % totalSyms;
-                st.reelStops = [s0, s1, s2];
-            }
             st.spinning = true;
-            st.spinFrames = 72;
-            st.leverActive = true;
-            st.lastSlotMsg = '🎰 БАРАБАНИ КРУТЯТЬСЯ...';
+            st.spinFrames = 24;
             playSfx('pickup');
         }
     } else if (st.lvlIdx === 10) {
@@ -5267,7 +5248,6 @@ function stepMiniGame(ts) {
             };
         }
         if (typeof st.slotSkinIdx !== 'number') st.slotSkinIdx = 0;
-        if (typeof st.slotSkinTimer !== 'number') st.slotSkinTimer = 0;
         if (typeof st.leverPull !== 'number') st.leverPull = 0;
         if (typeof st.leverActive !== 'boolean') st.leverActive = false;
         if (!Array.isArray(st.reelIndices)) st.reelIndices = [0, 1, 2];
@@ -5276,14 +5256,6 @@ function stepMiniGame(ts) {
         if (typeof st.lastSlotMsg !== 'string') st.lastSlotMsg = 'ТЯГНИ ВАЖІЛЬ (ПРОБІЛ / КЛІК)';
 
         const totalSyms = window._slotAssets.syms.length;
-
-        if (!st.spinning) {
-            st.slotSkinTimer++;
-            if (st.slotSkinTimer >= 200) {
-                st.slotSkinTimer = 0;
-                st.slotSkinIdx = (st.slotSkinIdx + 1) % 4;
-            }
-        }
 
         if (st.leverActive) {
             st.leverPull = Math.min(1, st.leverPull + 0.16);
@@ -5297,7 +5269,7 @@ function stepMiniGame(ts) {
             const stopAt = [65, 42, 18];
             for (let r = 0; r < 3; r++) {
                 if (st.spinFrames > stopAt[r]) {
-                    st.reelOffsets[r] += 26 + r * 4;
+                    st.reelOffsets[r] += 28 + r * 4;
                     if (st.reelOffsets[r] >= 84) {
                         st.reelOffsets[r] -= 84;
                         st.reelIndices[r] = (st.reelIndices[r] + 1) % totalSyms;
@@ -5326,34 +5298,56 @@ function stepMiniGame(ts) {
             }
         }
 
-        const cabW = Math.min(540, W * 0.62);
-        const cabH = Math.min(340, H * 0.68);
-        const cabX = W / 2 - cabW / 2 - 22;
-        const cabY = H / 2 - cabH / 2 + 12;
+        const panelW = Math.min(680, W * 0.80);
+        const panelH = Math.min(350, H * 0.68);
+        const panelX = W / 2 - panelW / 2 - 26;
+        const panelY = H / 2 - panelH / 2 + 6;
 
-        const refImg = window._slotAssets.refs[st.slotSkinIdx % 4];
-        if (refImg && refImg.complete && refImg.naturalWidth > 0) {
-            ctx.drawImage(refImg, cabX, cabY, cabW, cabH);
-        } else {
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(cabX, cabY, cabW, cabH);
+        const skinLabels = ['Козацький', 'Воля', 'ЗСУ', 'Перемога'];
+        const tabW = 92, tabH = 26, tabGap = 8;
+        const tabsStartX = panelX + panelW / 2 - ((tabW + tabGap) * 4 - tabGap) / 2;
+        const tabsY = panelY - tabH - 6;
+        st.slotTabs = [];
+        for (let i = 0; i < 4; i++) {
+            const tx = tabsStartX + i * (tabW + tabGap);
+            const active = (st.slotSkinIdx % 4) === i;
+            ctx.fillStyle = active ? '#d97706' : '#1e293b';
+            ctx.fillRect(tx, tabsY, tabW, tabH);
+            ctx.strokeStyle = active ? '#fde047' : '#64748b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(tx, tabsY, tabW, tabH);
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = active ? '#fffbeb' : '#cbd5e1';
+            ctx.fillText(skinLabels[i], tx + tabW / 2, tabsY + 17);
+            st.slotTabs.push({ idx: i, x: tx, y: tabsY, w: tabW, h: tabH });
         }
 
-        const reelW = cabW * 0.175;
-        const reelH = cabH * 0.34;
-        const reelY = cabY + cabH * 0.43;
-        const startX = cabX + cabW * 0.21;
-        const gapX = cabW * 0.195;
+        const refImg = window._slotAssets.refs[st.slotSkinIdx % 4];
+        const refW = panelW * 0.44;
+        if (refImg && refImg.complete && refImg.naturalWidth > 0) {
+            ctx.drawImage(refImg, panelX, panelY, refW, panelH);
+        } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(panelX, panelY, refW, panelH);
+        }
 
-        ctx.save();
-        ctx.fillStyle = '#fffbeb';
-        ctx.fillRect(startX - 8, reelY - 6, reelW * 3 + gapX * 2 + 16, reelH + 12);
-        ctx.strokeStyle = '#d97706';
+        const winX = panelX + refW + 14;
+        const winW = panelW - refW - 14;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(winX, panelY, winW, panelH);
+        ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 4;
-        ctx.strokeRect(startX - 8, reelY - 6, reelW * 3 + gapX * 2 + 16, reelH + 12);
+        ctx.strokeRect(winX, panelY, winW, panelH);
+
+        const padX = 16;
+        const gap = 12;
+        const reelW = (winW - padX * 2 - gap * 2) / 3;
+        const reelH = panelH * 0.66;
+        const reelY = panelY + panelH * 0.17;
 
         for (let r = 0; r < 3; r++) {
-            const rx = startX + r * (reelW + gapX);
+            const rx = winX + padX + r * (reelW + gap);
             ctx.save();
             ctx.beginPath();
             ctx.rect(rx, reelY, reelW, reelH);
@@ -5367,9 +5361,9 @@ function stepMiniGame(ts) {
             const off = st.reelOffsets[r];
             const drawSym = (idx, cy) => {
                 const im = window._slotAssets.syms[idx];
-                const pad = 8;
+                const m = 8;
                 if (im && im.complete && im.naturalWidth > 0) {
-                    ctx.drawImage(im, rx + pad, cy - reelH * 0.42, reelW - pad * 2, reelH * 0.84);
+                    ctx.drawImage(im, rx + m, cy - reelH * 0.42, reelW - m * 2, reelH * 0.84);
                 }
             };
             drawSym(prevIdx, reelY + reelH / 2 - reelH + off);
@@ -5378,17 +5372,15 @@ function stepMiniGame(ts) {
             ctx.restore();
 
             ctx.strokeStyle = '#92400e';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.5;
             ctx.strokeRect(rx, reelY, reelW, reelH);
         }
-        ctx.restore();
 
-        const pivotX = cabX + cabW + 8;
-        const pivotY = cabY + cabH * 0.56;
-        const armLen = cabH * 0.36;
-        const angle = st.leverPull * 1.05;
-        const knobX = pivotX + Math.sin(angle) * 26;
-        const knobY = pivotY - Math.cos(angle) * armLen + (st.leverPull * armLen * 1.55);
+        const pivotX = panelX + panelW + 24;
+        const pivotY = panelY + panelH * 0.56;
+        const armLen = panelH * 0.34;
+        const knobX = pivotX + st.leverPull * 18;
+        const knobY = pivotY - armLen + st.leverPull * armLen * 1.65;
 
         ctx.save();
         ctx.fillStyle = '#334155';
@@ -5400,23 +5392,22 @@ function stepMiniGame(ts) {
         ctx.moveTo(pivotX, pivotY);
         ctx.lineTo(knobX, knobY);
         ctx.stroke();
-
         ctx.fillStyle = '#ef4444';
         ctx.beginPath();
-        ctx.arc(knobX, knobY, 17, 0, Math.PI * 2);
+        ctx.arc(knobX, knobY, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#fecaca';
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.restore();
 
-        st.leverRect = { x: pivotX - 28, y: cabY + 12, w: 72, h: cabH - 12 };
+        st.leverRect = { x: pivotX - 24, y: panelY + 10, w: 68, h: panelH - 10 };
 
         ctx.save();
         ctx.font = 'bold 18px Arial';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fef08a';
-        ctx.fillText(st.lastSlotMsg, W / 2, cabY + cabH + 28);
+        ctx.fillText(st.lastSlotMsg, panelX + panelW / 2, panelY + panelH + 26);
         ctx.restore();
 
     } else if (st.lvlIdx === 10) {
