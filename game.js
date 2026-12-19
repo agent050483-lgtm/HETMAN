@@ -91,6 +91,13 @@ const SPRITE_PATHS = {
     hero_era1_attack_3: 'hero_era1_attack_3.png',
     hero_era1_attack_4: 'hero_era1_attack_4.png',
     hero_era1_attack_5: 'hero_era1_attack_5.png',
+    hero_era1_kick_0: 'hero_era1_kick_0.png',
+    hero_era1_kick_1: 'hero_era1_kick_1.png',
+    hero_era1_kick_2: 'hero_era1_kick_2.png',
+    hero_era1_kick_3: 'hero_era1_kick_3.png',
+    hero_era1_kick_4: 'hero_era1_kick_4.png',
+    hero_era1_kick_5: 'hero_era1_kick_5.png',
+    kick: 'kick_sprite.png',
     hero_era1_walk_0: 'hero_era1_attack_0.png',
     hero_era1_walk_1: 'hero_era1_attack_1.png',
     hero_era1_walk_2: 'hero_era1_attack_2.png',
@@ -1617,7 +1624,18 @@ function initLevel(levelIdx) {
     const saberBtn = document.getElementById('btn-saber');
     const knifeBtn = document.getElementById('btn-knife');
     const boostBtn = document.getElementById('btn-boost');
-    if (saberBtn) saberBtn.classList.toggle('hidden', !!lvl.flyingCar);
+    if (saberBtn) {
+        saberBtn.classList.toggle('hidden', !!lvl.flyingCar);
+        const btnImg = saberBtn.querySelector('img.btn-sprite');
+        const btnTxt = saberBtn.querySelector('small');
+        if (lvl.era === 1) {
+            if (btnImg) btnImg.src = 'kick_sprite.png';
+            if (btnTxt) btnTxt.textContent = 'Удар';
+        } else {
+            if (btnImg) btnImg.src = 'saber_sprite.png';
+            if (btnTxt) btnTxt.textContent = 'Шабля';
+        }
+    }
     if (knifeBtn) knifeBtn.classList.toggle('hidden', !!lvl.flyingCar);
     if (boostBtn) boostBtn.classList.toggle('hidden', !lvl.flyingCar);
     document.getElementById('jump-label').innerText = lvl.flyingCar ? "Вгору" : "Стрибок";
@@ -2779,7 +2797,9 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         if (player.attackTimer > 0) {
             const elapsed = player.attackDuration - player.attackTimer;
             const frameIdx = Math.min(5, Math.floor((elapsed / player.attackDuration) * 6));
-            const eraAtkSpr = sprites[`hero_era${heroEraIdx}_attack_${frameIdx}`];
+            const eraAtkSpr = (heroEraIdx === 1 && sprites[`hero_era1_kick_${frameIdx}`] && sprites[`hero_era1_kick_${frameIdx}`].loaded)
+                ? sprites[`hero_era1_kick_${frameIdx}`]
+                : sprites[`hero_era${heroEraIdx}_attack_${frameIdx}`];
             const atkSpr = (eraAtkSpr && eraAtkSpr.loaded) ? eraAtkSpr : (!hasCustomEraSprite ? sprites[`hero_attack_${frameIdx}`] : null);
             if (atkSpr && atkSpr.loaded) {
                 activeSprite = atkSpr;
