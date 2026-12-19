@@ -1958,6 +1958,9 @@ function update() {
         player.facing = dir;
 
         // Цикл світлофора: червоне світло зупиняє рух екрана на 3 секунди (180 кадрів)
+        const boosting = keys.boost || player.boostTimer > 0;
+        if (player.boostTimer > 0) player.boostTimer--;
+
         if (trafficRedPauseTimer > 0) {
             trafficRedPauseTimer--;
             trafficLightState = 'red';
@@ -1974,8 +1977,6 @@ function update() {
                 trafficLightState = 'green';
             }
 
-            const boosting = keys.boost || player.boostTimer > 0;
-            if (player.boostTimer > 0) player.boostTimer--;
             const baseCruise = (boosting ? 12.6 : 6.6) * dir;
             const manualShift = effLeft ? -3.2 : (effRight ? 3.2 : 0);
             player.vx = baseCruise + manualShift;
