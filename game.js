@@ -1111,6 +1111,7 @@ let trafficRedPauseTimer = 0; // 3 сек червоного світла = 180 
 let trafficCycleTimer = 0;
 let trafficLightState = 'green'; // 'green' | 'yellow' | 'red'
 const ERA3_LEVEL_WIDTH = 8600;
+let era3LevelTimer = 0;
 
 const keys = { left: false, right: false, up: false, down: false, boost: false, jumpHeld: false };
 
@@ -1503,6 +1504,7 @@ function initLevel(levelIdx) {
     const activeWorldW = isLeftFlight ? ERA3_LEVEL_WIDTH : LEVEL_WIDTH;
     const flightDir = (lvl.flightDir === 1) ? 1 : -1;
     laserTimer = 0;
+    era3LevelTimer = 0;
     trafficRedPauseTimer = 0;
     trafficCycleTimer = 0;
     trafficLightState = 'green';
@@ -2253,6 +2255,7 @@ function update() {
     }
 
     if (player.invulnTimer > 0) player.invulnTimer--;
+    if (player.flyingCar) era3LevelTimer++;
     if (laserTimer > 0) laserTimer--;
     for (let i = futureExplosions.length - 1; i >= 0; i--) {
         const ex = futureExplosions[i];
@@ -2365,7 +2368,11 @@ function update() {
     cameraX += (targetCamX - cameraX) * 0.18;
     cameraY += (targetCamY - cameraY) * 0.16;
 
-    const reachedFinish = player.flyingCar ? ((player.flightDir === 1) ? (player.x >= ERA3_LEVEL_WIDTH - 300) : (player.x <= 220)) : (player.x >= LEVEL_FINISH_X);
+    const reachedFinish = player.flyingCar
+        ? ((player.flightDir === 1)
+            ? (era3LevelTimer > 60 && player.x >= ERA3_LEVEL_WIDTH - 300)
+            : (era3LevelTimer > 60 && player.x <= 220))
+        : (player.x >= LEVEL_FINISH_X);
     if (reachedFinish) {
         endLevel(true);
     }
@@ -2958,7 +2965,8 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
 
         if (player.attackTimer > 0) {
             const elapsed = player.attackDuration - player.attackTimer;
-            const frameIdx = Math.min(5, Math.floor((elapsed / player.attackDuration) * 6));
+            const kickSpeedMult = (heroEraIdx === 1) ? 1.25 : 1.0;
+            const frameIdx = Math.min(5, Math.floor(((elapsed * kickSpeedMult) / player.attackDuration) * 6));
             const eraAtkSpr = (heroEraIdx === 1 && sprites[`hero_era1_kick_${frameIdx}`] && sprites[`hero_era1_kick_${frameIdx}`].loaded)
                 ? sprites[`hero_era1_kick_${frameIdx}`]
                 : sprites[`hero_era${heroEraIdx}_attack_${frameIdx}`];
