@@ -844,10 +844,10 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "9. НІЧНИЙ НЕОНОВИЙ КИЇВ ПЕРЕМОГИ",
-        desc: "Вогні майбутнього над Дніпром, Батьківщина-Мати та літаючі авто.",
+        desc: "Політ ВЛІВО над Дніпром. Перешкоди, лазер і дрони майбутнього.",
         name: "РІВЕНЬ 9: МАЙБУТНЄ — НІЧНИЙ НЕОНОВИЙ КИЇВ",
         historyTitle: "УКРАЇНА ПЕРЕМОГЛА — ЕРА ТЕХНОЛОГІЙ ТА СВОБОДИ",
-        historyText: "Величний Київ майбутнього сяє тризубами та вишиванковими вогнями! Керуй літаючою машиною над Дніпром.",
+        historyText: "Величний Київ майбутнього сяє тризубами та вишиванковими вогнями! Тримай курс ВЛІВО, оминай світлофори й знаки та збирай лазер.",
         sky: ["#0b132b", "#1c2541"],
         ground: "#1d3557",
         sceneType: "future_1",
@@ -858,10 +858,10 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "10. СВІТАНОК НАД ЗОЛОТОВЕРХИМ КИЄВОМ",
-        desc: "Сонячний світанок, швидкісні магістралі та вільне небо України.",
+        desc: "Політ ВЛІВО над магістралями. Рівномірні вороги та бонус лазера.",
         name: "РІВЕНЬ 10: МАЙБУТНЄ — СВІТАНОК НАД ДНІПРОМ",
         historyTitle: "СВІТАНОК НОВОЇ ЕПОХИ ВІЛЬНОЇ УКРАЇНИ",
-        historyText: "Золоті куполи Лаври поєднуються з футуристичними вежами над Дніпром. Тримай курс у небі Перемоги!",
+        historyText: "Золоті куполи Лаври поєднуються з футуристичними вежами над Дніпром. Тримай курс ВЛІВО в небі Перемоги!",
         sky: ["#ff7e5f", "#feb47b"],
         ground: "#2d6a4f",
         sceneType: "future_2",
@@ -872,10 +872,10 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "11. ВЕЧІРНІ ВОГНІ МЕГАПОЛІСУ",
-        desc: "Сутінковий політ над мостами та сяючими хмарочосами України.",
+        desc: "Політ ВПРАВО над мостами. Літаючі світлофори, знаки та лазер.",
         name: "РІВЕНЬ 11: МАЙБУТНЄ — ВЕЧІРНІЙ МЕГАПОЛІС",
         historyTitle: "НЕЗЛАМНА ДЕРЖАВА ВИСОКИХ ТЕХНОЛОГІЙ",
-        historyText: "Багаторівневі естакади, сяючий Тризуб та щит Батьківщини-Матері оберігають мирне небо.",
+        historyText: "Багаторівневі естакади, сяючий Тризуб та щит Батьківщини-Матері оберігають мирне небо. Курс ВПРАВО!",
         sky: ["#162447", "#1f4068"],
         ground: "#1b4332",
         sceneType: "future_3",
@@ -886,10 +886,10 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "12. ФІНАЛ: ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО",
-        desc: "Зелені сади на вежах, сонячна енергія та мирне небо Перемоги!",
+        desc: "Фінальний політ ВПРАВО над зеленим містом. Лазер і вибухи ворогів!",
         name: "РІВЕНЬ 12: ФІНАЛ — КВІТУЧА УКРАЇНА МАЙБУТНЬОГО",
         historyTitle: "ФІНАЛ — КВІТУЧА ТА НЕПЕРЕМОЖНА УКРАЇНА",
-        historyText: "Фінальний політ над зеленим містом майбутнього під мирним небом вільної України!",
+        historyText: "Фінальний політ ВПРАВО над зеленим містом майбутнього під мирним небом вільної України!",
         sky: ["#091e3a", "#2f80ed"],
         ground: "#2d6a4f",
         sceneType: "future_4",
@@ -1104,6 +1104,13 @@ let enemies = [];
 let items = [];
 let projectiles = [];
 let particles = [];
+let futureObstacles = [];
+let futureExplosions = [];
+let laserTimer = 0;
+let trafficRedPauseTimer = 0; // 3 сек червоного світла = 180 кадрів
+let trafficCycleTimer = 0;
+let trafficLightState = 'green'; // 'green' | 'yellow' | 'red'
+const ERA3_LEVEL_WIDTH = 8600;
 
 const keys = { left: false, right: false, up: false, down: false, boost: false, jumpHeld: false };
 
@@ -1493,9 +1500,17 @@ function initLevel(levelIdx) {
     const groundY = getGroundY();
 
     const isLeftFlight = !!lvl.flyingCar;
+    const activeWorldW = isLeftFlight ? ERA3_LEVEL_WIDTH : LEVEL_WIDTH;
+    const flightDir = (lvl.flightDir === 1) ? 1 : -1;
+    laserTimer = 0;
+    trafficRedPauseTimer = 0;
+    trafficCycleTimer = 0;
+    trafficLightState = 'green';
+    futureExplosions = [];
+    futureObstacles = [];
     player = {
         name: "ГЕРОЙ",
-        x: isLeftFlight ? LEVEL_WIDTH - 240 : 110,
+        x: isLeftFlight ? (flightDir === 1 ? 220 : activeWorldW - 240) : 110,
         y: isLeftFlight ? groundY - 240 : groundY - BASE_PLAYER_H,
         w: BASE_PLAYER_W,
         h: BASE_PLAYER_H,
@@ -1523,8 +1538,10 @@ function initLevel(levelIdx) {
     };
 
     const initViewW = canvas.width / 0.86;
-    const initMaxCamX = Math.max(0, LEVEL_WIDTH - initViewW);
-    cameraX = isLeftFlight ? Math.max(0, Math.min(initMaxCamX, player.x + player.w / 2 - initViewW * 0.68)) : 0;
+    const initMaxCamX = Math.max(0, activeWorldW - initViewW);
+    cameraX = isLeftFlight
+        ? Math.max(0, Math.min(initMaxCamX, player.x + player.w / 2 - initViewW * (flightDir === 1 ? 0.32 : 0.68)))
+        : 0;
     cameraY = isLeftFlight ? 0 : Math.max(0, player.y - canvas.height * 0.65);
     projectiles = [];
     particles = [];
@@ -1573,7 +1590,57 @@ function initLevel(levelIdx) {
         { x: 2320, y: groundY - 52, w: 52, h: 52, vx: 0, vy: 0, angle: 0, minX: 2320, maxX: 2320, chopped: false, hitCooldown: 0 }
     ];
 
-    enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
+    if (lvl.flyingCar) {
+        const era3Count = 7;
+        enemies = [];
+        for (let i = 0; i < era3Count; i++) {
+            const frac = (i + 1) / (era3Count + 1);
+            const ex = Math.round(900 + frac * (ERA3_LEVEL_WIDTH - 1800));
+            const ey = groundY - (220 + ((i * 97) % 340));
+            enemies.push({
+                id: i + 1,
+                era: 2,
+                label: 'Дрон-перехоплювач',
+                spriteKey: 'future_enemy',
+                fallbackKey: 'future_enemy',
+                x: ex,
+                y: ey,
+                baseY: ey,
+                w: 76,
+                h: 64,
+                vx: (flightDir === 1 ? -1.4 : 1.4),
+                vy: 0,
+                hp: 2,
+                maxHp: 2,
+                damage: 1,
+                defeated: false,
+                animPhase: i * 1.1,
+                minX: Math.max(400, ex - 260),
+                maxX: Math.min(ERA3_LEVEL_WIDTH - 400, ex + 260)
+            });
+        }
+        const signTypes = ['stop', 'yield', 'no_entry', 'speed'];
+        futureObstacles = [];
+        for (let i = 0; i < 14; i++) {
+            const ox = Math.round(750 + (i / 14) * (ERA3_LEVEL_WIDTH - 1500));
+            const oy = groundY - (160 + ((i * 131) % 410));
+            const isLight = (i % 3 === 0);
+            futureObstacles.push({
+                kind: isLight ? 'traffic_light' : 'road_sign',
+                signType: signTypes[i % signTypes.length],
+                x: ox,
+                y: oy,
+                baseY: oy,
+                w: isLight ? 44 : 52,
+                h: isLight ? 86 : 52,
+                phase: i * 0.85,
+                hitCooldown: 0,
+                triggeredPause: false
+            });
+        }
+    } else {
+        enemies = buildSixEnemiesForLevel(lvl, groundY, platforms);
+    }
 
     // Бонуси + 1 ПЛЯШКА ГОРІЛКИ НА КОЖНОМУ РІВНІ (на 1-му рівні прив'язані до стежок нижніх платформ)
     items = lvl.flyingCar ? [
@@ -1586,7 +1653,10 @@ function initLevel(levelIdx) {
         { x: 1650, y: groundY - 350, type: 'coin',    vx: 0, vy: 0, collected: false },
         { x: 1350, y: groundY - 210, type: 'pistol',  vx: 0, vy: 0, collected: false },
         { x: 1050, y: groundY - 300, type: 'heart',   vx: 0, vy: 0, collected: false },
-        { x: 750,  y: groundY - 240, type: 'coin',    vx: 0, vy: 0, collected: false }
+        { x: 750,  y: groundY - 240, type: 'coin',    vx: 0, vy: 0, collected: false },
+        { x: 1650, y: groundY - 290, type: 'laser',   durationSec: 11, vx: 0, vy: 0, collected: false },
+        { x: 4100, y: groundY - 350, type: 'laser',   durationSec: 13, vx: 0, vy: 0, collected: false },
+        { x: 6550, y: groundY - 260, type: 'laser',   durationSec: 12, vx: 0, vy: 0, collected: false }
     ] : (isLvl1OnlyBottom ? [
         { x: platforms[0].x + Math.round(platforms[0].w * 0.45), y: platforms[0].y - 58, type: 'knife',   vx: 0, vy: 0, collected: false },
         { x: platforms[1].x + Math.round(platforms[1].w * 0.65), y: platforms[1].y - 58, type: 'pistol',  vx: 0, vy: 0, collected: false },
@@ -1824,14 +1894,25 @@ function shootPistol() {
     playSfx('pistol');
     updateHUD();
     spawnParticles(player.x + (player.facing === 1 ? player.w + 10 : -10), player.y + player.h * 0.42, "#ffa500", 14);
-    projectiles.push({
-        x: player.x + (player.facing === 1 ? player.w : 0),
-        y: player.y + player.h * 0.42,
-        vx: player.facing * 19.0,
-        vy: 0,
-        type: 'bullet',
-        damage: 3
-    });
+    if (laserTimer > 0) {
+        projectiles.push({
+            x: player.x + (player.facing === 1 ? player.w : 0),
+            y: player.y + player.h * 0.42,
+            vx: player.facing * 28.0,
+            vy: 0,
+            type: 'laser',
+            damage: 6
+        });
+    } else {
+        projectiles.push({
+            x: player.x + (player.facing === 1 ? player.w : 0),
+            y: player.y + player.h * 0.42,
+            vx: player.facing * 19.0,
+            vy: 0,
+            type: 'bullet',
+            damage: 3
+        });
+    }
 }
 
 function spawnParticles(x, y, color, count) {
@@ -1873,18 +1954,50 @@ function update() {
     const effDown  = isDrunk ? keys.up    : keys.down;
 
     if (player.flyingCar) {
-        const boosting = keys.boost || player.boostTimer > 0;
-        if (player.boostTimer > 0) player.boostTimer--;
-
         const dir = (player.flightDir === 1) ? 1 : -1;
-        const baseCruise = (boosting ? 12.6 : 6.6) * dir;
-        const manualShift = effLeft ? -3.2 : (effRight ? 3.2 : 0);
-        player.vx = baseCruise + manualShift;
         player.facing = dir;
 
-        player.x += player.vx;
-        if (player.x < 0) player.x = 0;
-        if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
+        // Цикл світлофора: червоне світло зупиняє рух екрана на 3 секунди (180 кадрів)
+        if (trafficRedPauseTimer > 0) {
+            trafficRedPauseTimer--;
+            trafficLightState = 'red';
+            player.vx = 0;
+            player.vy = 0;
+        } else {
+            trafficCycleTimer++;
+            if (trafficCycleTimer < 360) {
+                trafficLightState = 'green';
+            } else if (trafficCycleTimer < 440) {
+                trafficLightState = 'yellow';
+            } else {
+                trafficCycleTimer = 0;
+                trafficLightState = 'green';
+            }
+
+            const boosting = keys.boost || player.boostTimer > 0;
+            if (player.boostTimer > 0) player.boostTimer--;
+            const baseCruise = (boosting ? 12.6 : 6.6) * dir;
+            const manualShift = effLeft ? -3.2 : (effRight ? 3.2 : 0);
+            player.vx = baseCruise + manualShift;
+
+            player.x += player.vx;
+            if (player.x < 0) player.x = 0;
+            if (player.x > ERA3_LEVEL_WIDTH - player.w) player.x = ERA3_LEVEL_WIDTH - player.w;
+
+            // Перевірка наближення до літаючого світлофора -> червоне світло на 3 сек
+            for (const obs of futureObstacles) {
+                if (obs.kind === 'traffic_light' && !obs.triggeredPause) {
+                    const distX = Math.abs((player.x + player.w / 2) - (obs.x + obs.w / 2));
+                    const distY = Math.abs((player.y + player.h / 2) - (obs.y + obs.h / 2));
+                    if (distX < 130 && distY < 160 && trafficLightState !== 'green') {
+                        obs.triggeredPause = true;
+                        trafficRedPauseTimer = 180; // 3 секунди
+                        trafficLightState = 'red';
+                        break;
+                    }
+                }
+            }
+        }
 
         const liftHeld = effUp || keys.jumpHeld;
         const vertSpeed = boosting ? 7.6 : 5.8;
@@ -2075,11 +2188,26 @@ function update() {
             if (item.type === 'coin') player.coins = (player.coins || 0) + 1;
             if (item.type === 'knife') player.knives += 3;
             if (item.type === 'pistol') player.pistolAmmo += 4;
-            if (item.type === 'vodka') {
+            if (item.type === 'laser') {
+            ctx.save();
+            ctx.fillStyle = '#00f5d4';
+            ctx.beginPath();
+            ctx.arc(item.x + 24, item.y + 24, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#06283d';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('⚡', item.x + 14, item.y + 31);
+            ctx.restore();
+        } else if (item.type === 'vodka') {
                 // Звук випитої горілки + 10 секунд (600 кадрів) інвертованого керування!
                 playSfx('vodka');
                 player.drunkTimer = 600;
                 spawnParticles(item.x + 15, item.y + 15, "#00e5ff", 22);
+            } else if (item.type === 'laser') {
+                const sec = item.durationSec || (10 + Math.floor(Math.random() * 4));
+                laserTimer = Math.max(laserTimer, sec * 60);
+                player.pistolAmmo = Math.max(player.pistolAmmo, 12);
+                spawnParticles(item.x + 16, item.y + 16, "#00f5d4", 24);
             } else if (item.type === 'diamond') {
                 spawnParticles(item.x + 16, item.y + 16, "#00e5ff", 28);
                 updateHUD();
@@ -2103,7 +2231,15 @@ function update() {
             if (!en.defeated && en.hp > 0 && rectIntersect(p.x, p.y, 18, 12, en.x, en.y, en.w, en.h)) {
                 en.hp -= p.damage;
                 playSfx('enemy_hit');
-                spawnParticles(en.x + en.w / 2, en.y + en.h * 0.35, "#ff0000", 12);
+                spawnParticles(en.x + en.w / 2, en.y + en.h * 0.35, p.type === 'laser' ? "#00f5d4" : "#ff6b00", 18);
+                futureExplosions.push({
+                    x: en.x + en.w / 2,
+                    y: en.y + en.h / 2,
+                    r: 12,
+                    maxR: (en.hp <= 0 ? 78 : 42),
+                    alpha: 1.0,
+                    isLaser: p.type === 'laser'
+                });
                 if (en.hp <= 0 && !en.defeated) {
                     en.defeated = true;
                     onEnemyDefeated(en);
@@ -2116,6 +2252,30 @@ function update() {
     }
 
     if (player.invulnTimer > 0) player.invulnTimer--;
+    if (laserTimer > 0) laserTimer--;
+    for (let i = futureExplosions.length - 1; i >= 0; i--) {
+        const ex = futureExplosions[i];
+        ex.r += (ex.maxR - ex.r) * 0.16;
+        ex.alpha -= 0.055;
+        if (ex.alpha <= 0) futureExplosions.splice(i, 1);
+    }
+    if (player.flyingCar && futureObstacles.length > 0) {
+        const nowObs = performance.now() * 0.0025;
+        for (const obs of futureObstacles) {
+            if (obs.hitCooldown > 0) obs.hitCooldown--;
+            obs.y = obs.baseY + Math.sin(nowObs + obs.phase) * 18;
+            if (obs.kind !== 'traffic_light' && obs.hitCooldown === 0 && player.invulnTimer === 0 &&
+                rectIntersect(player.x + 8, player.y + 8, player.w - 16, player.h - 14, obs.x, obs.y, obs.w, obs.h)) {
+                obs.hitCooldown = 45;
+                player.hp--;
+                player.invulnTimer = 60;
+                playSfx('enemy_hit');
+                futureExplosions.push({ x: obs.x + obs.w / 2, y: obs.y + obs.h / 2, r: 10, maxR: 54, alpha: 0.9, isLaser: false });
+                updateHUD();
+                if (player.hp <= 0) { endLevel(false); return; }
+            }
+        }
+    }
     if (Math.abs(player.vx) > 0.35 && player.jumpsLeft === 2 && !player.onClimbable) {
         player.walkAnimTimer++;
     } else {
@@ -2193,17 +2353,18 @@ function update() {
     const CAMERA_ZOOM = 0.86;
     const viewW = canvas.width / CAMERA_ZOOM;
     const viewH = canvas.height / CAMERA_ZOOM;
-    const maxCamX = Math.max(0, LEVEL_WIDTH - viewW);
+    const activeWorldW = player.flyingCar ? ERA3_LEVEL_WIDTH : LEVEL_WIDTH;
+    const maxCamX = Math.max(0, activeWorldW - viewW);
     const maxCamY = Math.max(0, (groundY + 80) - viewH);
 
-    const camAnchor = player.flyingCar ? 0.68 : 0.35;
+    const camAnchor = player.flyingCar ? (player.flightDir === 1 ? 0.32 : 0.68) : 0.35;
     const targetCamX = Math.max(0, Math.min(maxCamX, player.x + player.w / 2 - viewW * camAnchor));
     const targetCamY = Math.max(0, Math.min(maxCamY, player.y + player.h / 2 - viewH * 0.58));
 
     cameraX += (targetCamX - cameraX) * 0.18;
     cameraY += (targetCamY - cameraY) * 0.16;
 
-    const reachedFinish = player.flyingCar ? (player.x <= 220) : (player.x >= LEVEL_FINISH_X);
+    const reachedFinish = player.flyingCar ? ((player.flightDir === 1) ? (player.x >= ERA3_LEVEL_WIDTH - 300) : (player.x <= 220)) : (player.x >= LEVEL_FINISH_X);
     if (reachedFinish) {
         endLevel(true);
     }
@@ -2879,8 +3040,84 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     ctx.restore();
 
     for (let p of projectiles) {
-        ctx.fillStyle = p.type === 'knife' ? "#dcdcdc" : "#00e5ff";
-        ctx.fillRect(p.x, p.y, p.type === 'knife' ? 20 : 14, 6);
+        if (p.type === 'laser') {
+            ctx.save();
+            ctx.fillStyle = "#00f5d4";
+            ctx.shadowColor = "#00f5d4";
+            ctx.shadowBlur = 14;
+            ctx.fillRect(p.x - 28, p.y - 4, 56, 10);
+            ctx.restore();
+        } else {
+            ctx.fillStyle = p.type === 'knife' ? "#dcdcdc" : "#00e5ff";
+            ctx.fillRect(p.x, p.y, p.type === 'knife' ? 20 : 14, 6);
+        }
+    }
+
+    if (futureObstacles && futureObstacles.length > 0) {
+        for (const obs of futureObstacles) {
+            ctx.save();
+            if (obs.kind === 'traffic_light') {
+                ctx.fillStyle = '#1f2937';
+                ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+                const activeIdx = (trafficRedPauseTimer > 0 && obs.triggeredPause) ? 0 : (trafficLightState === 'red' ? 0 : (trafficLightState === 'yellow' ? 1 : 2));
+                const colors = ['#ef4444', '#f59e0b', '#22c55e'];
+                colors.forEach((col, idx) => {
+                    ctx.fillStyle = (idx === activeIdx) ? col : 'rgba(255,255,255,0.16)';
+                    ctx.beginPath();
+                    ctx.arc(obs.x + obs.w / 2, obs.y + 16 + idx * 26, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(obs.x + obs.w / 2 - 3, obs.y + obs.h - 10, 6, 14);
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.w / 2, obs.y + obs.h / 2, obs.w / 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(obs.x + 8, obs.y + obs.h / 2 - 5, obs.w - 16, 10);
+            }
+            ctx.restore();
+        }
+    }
+
+    if (futureExplosions && futureExplosions.length > 0) {
+        for (const ex of futureExplosions) {
+            ctx.save();
+            const grad = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, ex.r);
+            if (ex.isLaser) {
+                grad.addColorStop(0, `rgba(255,255,255,${ex.alpha})`);
+                grad.addColorStop(0.45, `rgba(0,245,212,${ex.alpha * 0.9})`);
+                grad.addColorStop(1, 'rgba(0,119,182,0)');
+            } else {
+                grad.addColorStop(0, `rgba(255,250,190,${ex.alpha})`);
+                grad.addColorStop(0.5, `rgba(255,110,0,${ex.alpha * 0.85})`);
+                grad.addColorStop(1, 'rgba(200,20,0,0)');
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    if (laserTimer > 0 || trafficRedPauseTimer > 0) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.font = 'bold 16px sans-serif';
+        if (laserTimer > 0) {
+            ctx.fillStyle = 'rgba(0, 245, 212, 0.95)';
+            ctx.fillText(`⚡ ЛАЗЕР: ${(laserTimer / 60).toFixed(1)}с`, 18, 86);
+        }
+        if (trafficRedPauseTimer > 0) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.96)';
+            ctx.fillText(`🛑 ЧЕРВОНЕ СВІТЛО: ${(trafficRedPauseTimer / 60).toFixed(1)}с`, 18, 112);
+        }
+        ctx.restore();
     }
 
     for (let pt of particles) {
@@ -2889,7 +3126,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     }
 
     // Прапор фінішу рівня (в 3-й епосі польоту вліво — біля 220px)
-    const finishDrawX = (player && player.flyingCar) ? ((player.flightDir === 1) ? LEVEL_WIDTH - 260 : 220) : LEVEL_FINISH_X;
+    const finishDrawX = (player && player.flyingCar) ? ((player.flightDir === 1) ? ERA3_LEVEL_WIDTH - 300 : 220) : LEVEL_FINISH_X;
     if (sprites.flag && sprites.flag.loaded) {
         ctx.drawImage(sprites.flag, finishDrawX, groundY - 140, 74, 140);
     } else {
