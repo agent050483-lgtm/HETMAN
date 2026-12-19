@@ -4175,7 +4175,14 @@ function triggerMiniAction() {
     } else if (st.lvlIdx === 9) {
         if (!st.spinning) {
             st.spinning = true;
-            st.spinFrames = 24;
+            st.spinFrames = 95;
+            st.leverActive = true;
+            const totalS = (window._slotAssets && window._slotAssets.syms ? window._slotAssets.syms.length : 16) || 16;
+            st.reelStops = [
+                Math.floor(Math.random() * totalS),
+                Math.floor(Math.random() * totalS),
+                Math.floor(Math.random() * totalS)
+            ];
             playSfx('pickup');
         }
     } else if (st.lvlIdx === 10) {
