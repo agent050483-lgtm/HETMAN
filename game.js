@@ -1523,7 +1523,7 @@ function initLevel(levelIdx) {
         speed: isLeftFlight ? 7.2 : 5.8,
         jumpForce: -16.2,
         jumpsLeft: 2,
-        facing: isLeftFlight ? (flightDir === 1 ? 1 : -1) : 1,
+        facing: isLeftFlight ? -1 : 1,
         hp: 4,
         maxHp: 5,
         coins: (typeof player === 'object' && player && typeof player.coins === 'number') ? player.coins : 0,
@@ -1536,7 +1536,6 @@ function initLevel(levelIdx) {
         drunkTimer: 0,
         onClimbable: false,
         flyingCar: isLeftFlight,
-        flightDir: flightDir,
         boostTimer: 0
     };
 
