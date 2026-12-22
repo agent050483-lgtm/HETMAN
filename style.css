@@ -854,3 +854,22 @@ button:active {
     background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     color: #ffffff;
 }
+
+
+.map-hud-btn {
+    background: #1d4ed8;
+    color: #fef08a;
+    border: 2px solid #facc15;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.map-puzzle-box { max-width: 720px; width: 92%; }
+#mapPuzzleCanvas { width: 100%; max-width: 640px; height: auto; border-radius: 8px; border: 2px solid #d97706; display: block; margin: 10px auto; cursor: pointer; }
+.puzzle-tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+.puzzle-piece-btn { background: #1e293b; color: #f8fafc; border: 2px solid #64748b; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-weight: bold; }
+.puzzle-piece-btn.active { background: #d97706; border-color: #fde047; color: #fffbeb; }
+.puzzle-empty-note { color: #e2e8f0; font-size: 14px; padding: 6px; }
+.map-bonus-banner { background: #14532d; color: #bbf7d0; border: 1px solid #4ade80; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-weight: bold; }
+.locked-bonus { opacity: 0.65; filter: grayscale(0.4); }

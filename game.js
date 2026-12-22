@@ -844,58 +844,88 @@ const LEVELS = [
     {
         era: 2,
         shortTitle: "9. НІЧНИЙ НЕОНОВИЙ КИЇВ ПЕРЕМОГИ",
-        desc: "Політ ВЛІВО над Дніпром. Перешкоди, лазер і дрони майбутнього.",
+        desc: "Політ ВПРАВО над Дніпром. Перешкоди, лазер і дрони майбутнього.",
         name: "РІВЕНЬ 9: МАЙБУТНЄ — НІЧНИЙ НЕОНОВИЙ КИЇВ",
         historyTitle: "УКРАЇНА ПЕРЕМОГЛА — ЕРА ТЕХНОЛОГІЙ ТА СВОБОДИ",
-        historyText: "Величний Київ майбутнього сяє тризубами та вишиванковими вогнями! Тримай курс ВЛІВО, оминай світлофори й знаки та збирай лазер.",
+        historyText: "Величний Київ майбутнього сяє тризубами та вишиванковими вогнями! Тримай курс ВПРАВО, оминай світлофори й знаки та збирай лазер.",
         sky: ["#0b132b", "#1c2541"],
         ground: "#1d3557",
         sceneType: "future_1",
         bgKey: "future_bg_1",
         flyingCar: true,
-        flightDir: -1
+        flightDir: 1
     },
     {
         era: 2,
         shortTitle: "10. СВІТАНОК НАД ЗОЛОТОВЕРХИМ КИЄВОМ",
-        desc: "Політ ВЛІВО над магістралями. Рівномірні вороги та бонус лазера.",
+        desc: "Політ ВПРАВО над магістралями. Рівномірні вороги та бонус лазера.",
         name: "РІВЕНЬ 10: МАЙБУТНЄ — СВІТАНОК НАД ДНІПРОМ",
         historyTitle: "СВІТАНОК НОВОЇ ЕПОХИ ВІЛЬНОЇ УКРАЇНИ",
-        historyText: "Золоті куполи Лаври поєднуються з футуристичними вежами над Дніпром. Тримай курс ВЛІВО в небі Перемоги!",
+        historyText: "Золоті куполи Лаври поєднуються з футуристичними вежами над Дніпром. Тримай курс ВПРАВО в небі Перемоги!",
         sky: ["#ff7e5f", "#feb47b"],
         ground: "#2d6a4f",
         sceneType: "future_2",
         bgKey: "future_bg_2",
         flyingCar: true,
-        flightDir: -1
+        flightDir: 1
     },
     {
         era: 2,
         shortTitle: "11. ВЕЧІРНІ ВОГНІ МЕГАПОЛІСУ",
-        desc: "Політ ВПРАВО над мостами. Літаючі світлофори, знаки та лазер.",
+        desc: "Політ ВЛІВО над мостами. Літаючі світлофори, знаки та лазер.",
         name: "РІВЕНЬ 11: МАЙБУТНЄ — ВЕЧІРНІЙ МЕГАПОЛІС",
         historyTitle: "НЕЗЛАМНА ДЕРЖАВА ВИСОКИХ ТЕХНОЛОГІЙ",
-        historyText: "Багаторівневі естакади, сяючий Тризуб та щит Батьківщини-Матері оберігають мирне небо. Курс ВПРАВО!",
+        historyText: "Багаторівневі естакади, сяючий Тризуб та щит Батьківщини-Матері оберігають мирне небо. Курс ВЛІВО!",
         sky: ["#162447", "#1f4068"],
         ground: "#1b4332",
         sceneType: "future_3",
         bgKey: "future_bg_3",
         flyingCar: true,
-        flightDir: 1
+        flightDir: -1
     },
     {
         era: 2,
         shortTitle: "12. ФІНАЛ: ЕКО-СТОЛИЦЯ МАЙБУТНЬОГО",
-        desc: "Фінальний політ ВПРАВО над зеленим містом. Лазер і вибухи ворогів!",
+        desc: "Фінальний політ ВЛІВО над зеленим містом. Лазер і вибухи ворогів!",
         name: "РІВЕНЬ 12: ФІНАЛ — КВІТУЧА УКРАЇНА МАЙБУТНЬОГО",
         historyTitle: "ФІНАЛ — КВІТУЧА ТА НЕПЕРЕМОЖНА УКРАЇНА",
-        historyText: "Фінальний політ ВПРАВО над зеленим містом майбутнього під мирним небом вільної України!",
+        historyText: "Фінальний політ ВЛІВО над зеленим містом майбутнього під мирним небом вільної України!",
         sky: ["#091e3a", "#2f80ed"],
         ground: "#2d6a4f",
         sceneType: "future_4",
         bgKey: "future_bg_4",
         flyingCar: true,
-        flightDir: 1
+        flightDir: -1
+    },
+    {
+        era: 2,
+        shortTitle: "13. БОНУС: КАРТА ПЕРЕМОГИ",
+        desc: "Бонусний рівень після збору всіх 12 пазлів карти України!",
+        name: "РІВЕНЬ 13: БОНУС — КАРТА ПЕРЕМОГИ",
+        historyTitle: "СОБОРНА ТА ВІЛЬНА УКРАЇНА",
+        historyText: "Усі 12 пазлів карти України зібрано — відкрито бонусний політ над звільненою країною!",
+        sky: ["#0b3c5d", "#328cc1"],
+        ground: "#2b580c",
+        sceneType: "future_4",
+        bgKey: "future_bg_4",
+        flyingCar: true,
+        flightDir: -1,
+        bonusAfterMap: true
+    },
+    {
+        era: 2,
+        shortTitle: "14. СУПЕРБОНУС: ЗОЛОТИЙ ТРИЗУБ",
+        desc: "Фінальний бонусний рівень після збору карти України!",
+        name: "РІВЕНЬ 14: СУПЕРБОНУС — ЗОЛОТИЙ ТРИЗУБ",
+        historyTitle: "ВЕЛИКА ПЕРЕМОГА",
+        historyText: "Останній бонусний рівень на честь незламної України!",
+        sky: ["#142850", "#27496d"],
+        ground: "#1b4332",
+        sceneType: "future_3",
+        bgKey: "future_bg_3",
+        flyingCar: true,
+        flightDir: -1,
+        bonusAfterMap: true
     }
 ];
 
@@ -1523,7 +1553,7 @@ function initLevel(levelIdx) {
         speed: isLeftFlight ? 7.2 : 5.8,
         jumpForce: -16.2,
         jumpsLeft: 2,
-        facing: isLeftFlight ? -1 : 1,
+        facing: isLeftFlight ? (flightDir === 1 ? 1 : -1) : 1,
         hp: 4,
         maxHp: 5,
         coins: (typeof player === 'object' && player && typeof player.coins === 'number') ? player.coins : 0,
@@ -1536,6 +1566,7 @@ function initLevel(levelIdx) {
         drunkTimer: 0,
         onClimbable: false,
         flyingCar: isLeftFlight,
+        flightDir: flightDir,
         boostTimer: 0
     };
 
@@ -2191,17 +2222,7 @@ function update() {
             if (item.type === 'coin') player.coins = (player.coins || 0) + 1;
             if (item.type === 'knife') player.knives += 3;
             if (item.type === 'pistol') player.pistolAmmo += 4;
-            if (item.type === 'laser') {
-            ctx.save();
-            ctx.fillStyle = '#00f5d4';
-            ctx.beginPath();
-            ctx.arc(item.x + 24, item.y + 24, 22, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#06283d';
-            ctx.font = 'bold 18px sans-serif';
-            ctx.fillText('⚡', item.x + 14, item.y + 31);
-            ctx.restore();
-        } else if (item.type === 'vodka') {
+            if (item.type === 'vodka') {
                 // Звук випитої горілки + 10 секунд (600 кадрів) інвертованого керування!
                 playSfx('vodka');
                 player.drunkTimer = 600;
@@ -2251,7 +2272,7 @@ function update() {
                 break;
             }
         }
-        if (hitSomething || p.x < 0 || p.x > LEVEL_WIDTH) projectiles.splice(i, 1);
+        if (hitSomething || p.x < 0 || p.x > (player.flyingCar ? ERA3_LEVEL_WIDTH : LEVEL_WIDTH)) projectiles.splice(i, 1);
     }
 
     if (player.invulnTimer > 0) player.invulnTimer--;
@@ -2389,6 +2410,14 @@ function endLevel(victory) {
     document.getElementById('end-text').innerText = victory
         ? `Ви успішно пройшли "${lvl.name}"! Шаблі про волю — рабів до раю не пускають!`
         : `Тебе перемогли на рівні "${lvl.name}". Спробуйте ще раз!`;
+    if (victory) {
+        awardLevelPuzzlePiece(currentLevelIdx);
+    }
+    const puzzleBtn = document.getElementById('end-puzzle-btn');
+    if (puzzleBtn) {
+        puzzleBtn.classList.toggle('hidden', !victory);
+        puzzleBtn.innerText = `🧩 Вставити пазл на карту (${getPlacedPuzzleCount()}/12)`;
+    }
     document.getElementById('next-level-btn').classList.toggle('hidden', !victory);
     document.getElementById('end-modal').classList.remove('hidden');
 }
@@ -2787,6 +2816,22 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffd700";
             ctx.fillText("💎 МІНІ-ГРА", 0, -28);
+            ctx.restore();
+        } else if (item.type === 'laser') {
+            const pulse = Math.sin(performance.now() * 0.008) * 3;
+            ctx.save();
+            ctx.fillStyle = '#00f5d4';
+            ctx.shadowColor = '#00f5d4';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(item.x + 24, item.y + 24 + pulse, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#06283d';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⚡', item.x + 24, item.y + 25 + pulse);
             ctx.restore();
         } else if (item.type === 'coin') {
             const bob = Math.sin(performance.now() * 0.007 + item.x) * 3;
@@ -4178,11 +4223,22 @@ function triggerMiniAction() {
             st.spinFrames = 95;
             st.leverActive = true;
             const totalS = (window._slotAssets && window._slotAssets.syms ? window._slotAssets.syms.length : 16) || 16;
-            st.reelStops = [
-                Math.floor(Math.random() * totalS),
-                Math.floor(Math.random() * totalS),
-                Math.floor(Math.random() * totalS)
-            ];
+            const _roll = Math.random();
+            if (_roll < 0.15) {
+                const _s = Math.floor(Math.random() * totalS);
+                st.reelStops = [_s, _s, _s];
+            } else if (_roll < 0.60) {
+                const _s = Math.floor(Math.random() * totalS);
+                const _o = Math.floor(Math.random() * totalS);
+                const _p = Math.floor(Math.random() * 3);
+                st.reelStops = _p === 0 ? [_s, _s, _o] : (_p === 1 ? [_s, _o, _s] : [_o, _s, _s]);
+            } else {
+                st.reelStops = [
+                    Math.floor(Math.random() * totalS),
+                    Math.floor(Math.random() * totalS),
+                    Math.floor(Math.random() * totalS)
+                ];
+            }
             playSfx('pickup');
         }
     } else if (st.lvlIdx === 10) {
@@ -5305,29 +5361,30 @@ function stepMiniGame(ts) {
             }
         }
 
-        const panelW = Math.min(680, W * 0.80);
-        const panelH = Math.min(350, H * 0.68);
-        const panelX = W / 2 - panelW / 2 - 26;
-        const panelY = H / 2 - panelH / 2 + 6;
+        const panelW = Math.min(660, W * 0.72);
+        const panelH = Math.min(350, H * 0.70);
+        const tabW = 104, tabH = 44, tabGap = 10;
+        const panelX = W / 2 - panelW / 2 + 34;
+        const panelY = H / 2 - panelH / 2 + 4;
 
         const skinLabels = ['Козацький', 'Воля', 'ЗСУ', 'Перемога'];
-        const tabW = 92, tabH = 26, tabGap = 8;
-        const tabsStartX = panelX + panelW / 2 - ((tabW + tabGap) * 4 - tabGap) / 2;
-        const tabsY = panelY - tabH - 6;
+        const tabsX = panelX - tabW - 14;
+        const tabsTotalH = 4 * tabH + 3 * tabGap;
+        const tabsStartY = panelY + (panelH - tabsTotalH) / 2;
         st.slotTabs = [];
         for (let i = 0; i < 4; i++) {
-            const tx = tabsStartX + i * (tabW + tabGap);
+            const ty = tabsStartY + i * (tabH + tabGap);
             const active = (st.slotSkinIdx % 4) === i;
             ctx.fillStyle = active ? '#d97706' : '#1e293b';
-            ctx.fillRect(tx, tabsY, tabW, tabH);
+            ctx.fillRect(tabsX, ty, tabW, tabH);
             ctx.strokeStyle = active ? '#fde047' : '#64748b';
             ctx.lineWidth = 2;
-            ctx.strokeRect(tx, tabsY, tabW, tabH);
-            ctx.font = 'bold 12px Arial';
+            ctx.strokeRect(tabsX, ty, tabW, tabH);
+            ctx.font = 'bold 13px Arial';
             ctx.textAlign = 'center';
             ctx.fillStyle = active ? '#fffbeb' : '#cbd5e1';
-            ctx.fillText(skinLabels[i], tx + tabW / 2, tabsY + 17);
-            st.slotTabs.push({ idx: i, x: tx, y: tabsY, w: tabW, h: tabH });
+            ctx.fillText(skinLabels[i], tabsX + tabW / 2, ty + tabH / 2 + 5);
+            st.slotTabs.push({ idx: i, x: tabsX, y: ty, w: tabW, h: tabH });
         }
 
         const refImg = window._slotAssets.refs[st.slotSkinIdx % 4];
@@ -5369,8 +5426,13 @@ function stepMiniGame(ts) {
             const drawSym = (idx, cy) => {
                 const im = window._slotAssets.syms[idx];
                 const m = 8;
-                if (im && im.complete && im.naturalWidth > 0) {
-                    ctx.drawImage(im, rx + m, cy - reelH * 0.42, reelW - m * 2, reelH * 0.84);
+                if (im && im.complete && im.naturalWidth > 0 && im.naturalHeight > 0) {
+                    const maxW = reelW - m * 2;
+                    const maxH = reelH * 0.82;
+                    const scale = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight);
+                    const dw = im.naturalWidth * scale;
+                    const dh = im.naturalHeight * scale;
+                    ctx.drawImage(im, rx + (reelW - dw) / 2, cy - dh / 2, dw, dh);
                 }
             };
             drawSym(prevIdx, reelY + reelH / 2 - reelH + off);
@@ -5566,6 +5628,24 @@ function finishMiniGame(claimReward) {
                 playSfx('pickup');
                 return;
             }
+            if (miniGameState.lvlIdx === 9) {
+                if (Array.isArray(miniGameState.slotTabs)) {
+                    for (const t of miniGameState.slotTabs) {
+                        if (mx >= t.x && mx <= t.x + t.w && my >= t.y && my <= t.y + t.h) {
+                            miniGameState.slotSkinIdx = t.idx;
+                            playSfx('pickup');
+                            return;
+                        }
+                    }
+                }
+                if (miniGameState.leverRect) {
+                    const lr = miniGameState.leverRect;
+                    if (mx >= lr.x && mx <= lr.x + lr.w && my >= lr.y && my <= lr.y + lr.h) {
+                        triggerMiniAction();
+                        return;
+                    }
+                }
+            }
             if (miniGameState.lvlIdx === 11) {
                 const hb = miniGameState.hintBtnRect;
                 if (hb && mx >= hb.x && mx <= hb.x + hb.w && my >= hb.y && my <= hb.y + hb.h) {
@@ -5666,3 +5746,252 @@ function dismissRotateWarning() {
     bind('tet-btn-rot-cw', (st) => tetrisTryRotate(st, 1));
     bind('tet-btn-rot-ccw', (st) => tetrisTryRotate(st, -1));
 })();
+
+
+// ================= КАРТА УКРАЇНИ (12 ПАЗЛІВ) =================
+const UKRAINE_MAP_PIECES = [
+    { id: 0,  name: "Захід (Волинь / Карпати)",     nx: 0.08, ny: 0.28, nw: 0.20, nh: 0.30 },
+    { id: 1,  name: "Поділля та Буковина",          nx: 0.20, ny: 0.50, nw: 0.18, nh: 0.26 },
+    { id: 2,  name: "Житомирщина",                  nx: 0.26, ny: 0.24, nw: 0.17, nh: 0.24 },
+    { id: 3,  name: "Київщина та Чернігівщина",     nx: 0.40, ny: 0.12, nw: 0.20, nh: 0.28 },
+    { id: 4,  name: "Центр (Черкаси / Кіровоград)", nx: 0.40, ny: 0.38, nw: 0.19, nh: 0.24 },
+    { id: 5,  name: "Південь (Одеса / Миколаїв)",   nx: 0.32, ny: 0.62, nw: 0.22, nh: 0.24 },
+    { id: 6,  name: "Сумщина та Полтавщина",        nx: 0.58, ny: 0.18, nw: 0.18, nh: 0.26 },
+    { id: 7,  name: "Харківщина",                   nx: 0.74, ny: 0.20, nw: 0.16, nh: 0.25 },
+    { id: 8,  name: "Дніпропетровщина",             nx: 0.57, ny: 0.44, nw: 0.18, nh: 0.22 },
+    { id: 9,  name: "Запоріжжя та Херсонщина",      nx: 0.53, ny: 0.64, nw: 0.22, nh: 0.21 },
+    { id: 10, name: "Донеччина та Луганщина",       nx: 0.74, ny: 0.44, nw: 0.20, nh: 0.30 },
+    { id: 11, name: "Крим",                         nx: 0.58, ny: 0.83, nw: 0.24, nh: 0.15 }
+];
+
+const MAP_STORAGE_KEY = 'getman_ukraine_map_v1';
+let mapPuzzleState = loadMapPuzzleState();
+let pendingPuzzlePieceId = null;
+let selectedPuzzlePieceId = null;
+let mapSlotsRects = [];
+
+function loadMapPuzzleState() {
+    try {
+        const raw = localStorage.getItem(MAP_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.placed) && parsed.placed.length === 12) {
+                return {
+                    placed: parsed.placed.map(Boolean),
+                    inventory: Array.isArray(parsed.inventory) ? parsed.inventory.filter(id => typeof id === 'number' && id >= 0 && id < 12) : [],
+                    unlockedBonus: !!parsed.unlockedBonus
+                };
+            }
+        }
+    } catch (e) {}
+    return { placed: Array(12).fill(false), inventory: [], unlockedBonus: false };
+}
+
+function saveMapPuzzleState() {
+    try {
+        localStorage.setItem(MAP_STORAGE_KEY, JSON.stringify(mapPuzzleState));
+    } catch (e) {}
+}
+
+function getPlacedPuzzleCount() {
+    return mapPuzzleState.placed.filter(Boolean).length;
+}
+
+function awardLevelPuzzlePiece(levelIdx) {
+    const pieceId = levelIdx % 12;
+    if (!mapPuzzleState.placed[pieceId] && !mapPuzzleState.inventory.includes(pieceId)) {
+        mapPuzzleState.inventory.push(pieceId);
+        saveMapPuzzleState();
+    }
+    pendingPuzzlePieceId = pieceId;
+    selectedPuzzlePieceId = pieceId;
+    updateMapHudBadge();
+}
+
+function updateMapHudBadge() {
+    const el = document.getElementById('map-puzzle-badge');
+    if (!el) return;
+    const cnt = getPlacedPuzzleCount();
+    const inv = mapPuzzleState.inventory.length;
+    el.innerText = `🗺️ ${cnt}/12` + (inv > 0 ? ` (+${inv})` : '');
+}
+
+function openMapPuzzleModal(focusPieceId = null) {
+    const modal = document.getElementById('map-puzzle-modal');
+    if (!modal) return;
+    if (typeof focusPieceId === 'number') {
+        selectedPuzzlePieceId = focusPieceId;
+    } else if (mapPuzzleState.inventory.length > 0) {
+        selectedPuzzlePieceId = mapPuzzleState.inventory[0];
+    } else {
+        selectedPuzzlePieceId = null;
+    }
+    modal.classList.remove('hidden');
+    renderMapPuzzleUI();
+}
+
+function closeMapPuzzleModal() {
+    const modal = document.getElementById('map-puzzle-modal');
+    if (modal) modal.classList.add('hidden');
+    renderLevelsGrid();
+}
+
+function drawUkraineSilhouettePath(ctx, x, y, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.04, y + h * 0.34);
+    ctx.lineTo(x + w * 0.16, y + h * 0.20);
+    ctx.lineTo(x + w * 0.35, y + h * 0.24);
+    ctx.lineTo(x + w * 0.45, y + h * 0.10);
+    ctx.lineTo(x + w * 0.62, y + h * 0.14);
+    ctx.lineTo(x + w * 0.78, y + h * 0.18);
+    ctx.lineTo(x + w * 0.94, y + h * 0.38);
+    ctx.lineTo(x + w * 0.90, y + h * 0.68);
+    ctx.lineTo(x + w * 0.74, y + h * 0.76);
+    ctx.lineTo(x + w * 0.84, y + h * 0.92);
+    ctx.lineTo(x + w * 0.60, y + h * 0.97);
+    ctx.lineTo(x + w * 0.56, y + h * 0.83);
+    ctx.lineTo(x + w * 0.34, y + h * 0.80);
+    ctx.lineTo(x + w * 0.18, y + h * 0.66);
+    ctx.closePath();
+}
+
+function renderMapPuzzleUI() {
+    const cvs = document.getElementById('mapPuzzleCanvas');
+    const tray = document.getElementById('map-puzzle-tray');
+    const statusEl = document.getElementById('map-puzzle-status');
+    const bonusBanner = document.getElementById('map-bonus-banner');
+    if (!cvs || !tray) return;
+
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background frame
+    ctx.fillStyle = '#0b192c';
+    ctx.fillRect(0, 0, W, H);
+
+    const mapX = 36, mapY = 20, mapW = W - 72, mapH = H - 40;
+    mapSlotsRects = [];
+
+    // Silhouette cutout base
+    ctx.save();
+    drawUkraineSilhouettePath(ctx, mapX, mapY, mapW, mapH);
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#facc15';
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw 12 puzzle silhouette slots
+    for (const p of UKRAINE_MAP_PIECES) {
+        const sx = mapX + p.nx * mapW;
+        const sy = mapY + p.ny * mapH;
+        const sw = p.nw * mapW;
+        const sh = p.nh * mapH;
+        mapSlotsRects.push({ id: p.id, x: sx, y: sy, w: sw, h: sh, name: p.name });
+
+        const isPlaced = !!mapPuzzleState.placed[p.id];
+        const isTargetHint = (selectedPuzzlePieceId === p.id && !isPlaced);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(sx, sy, sw, sh, 8);
+        if (isPlaced) {
+            const grad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+            grad.addColorStop(0, '#0057b7');
+            grad.addColorStop(0.52, '#0057b7');
+            grad.addColorStop(0.52, '#ffd700');
+            grad.addColorStop(1, '#ffd700');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`#${p.id + 1}`, sx + sw / 2, sy + sh / 2 + 4);
+        } else {
+            ctx.fillStyle = isTargetHint ? 'rgba(250, 204, 21, 0.25)' : 'rgba(15, 23, 42, 0.72)';
+            ctx.fill();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = isTargetHint ? '#fde047' : '#94a3b8';
+            ctx.lineWidth = isTargetHint ? 3 : 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = isTargetHint ? '#fef08a' : '#cbd5e1';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`СИЛУЕТ #${p.id + 1}`, sx + sw / 2, sy + sh / 2 + 4);
+        }
+        ctx.restore();
+    }
+
+    const placedCnt = getPlacedPuzzleCount();
+    if (statusEl) {
+        statusEl.innerText = `Зібрано пазлів: ${placedCnt} / 12. Оберіть пазл внизу та натисніть на його силует на карті.`;
+    }
+
+    if (placedCnt === 12 && !mapPuzzleState.unlockedBonus) {
+        mapPuzzleState.unlockedBonus = true;
+        saveMapPuzzleState();
+        if (typeof playSfx === 'function') playSfx('pickup');
+    }
+    if (bonusBanner) {
+        bonusBanner.classList.toggle('hidden', !mapPuzzleState.unlockedBonus);
+    }
+
+    // Tray buttons
+    tray.innerHTML = '';
+    if (mapPuzzleState.inventory.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'puzzle-empty-note';
+        empty.innerText = placedCnt === 12
+            ? 'Усі 12 пазлів встановлено! Відкрито бонусні рівні 13 і 14.'
+            : 'Немає нерозміщених пазлів. Проходьте рівні до кінця, щоб отримати пазли!';
+        tray.appendChild(empty);
+    } else {
+        for (const pid of mapPuzzleState.inventory) {
+            const p = UKRAINE_MAP_PIECES[pid];
+            const btn = document.createElement('button');
+            btn.className = 'puzzle-piece-btn' + (selectedPuzzlePieceId === pid ? ' active' : '');
+            btn.innerText = `🧩 Пазл #${pid + 1}: ${p.name}`;
+            btn.onclick = () => {
+                selectedPuzzlePieceId = pid;
+                renderMapPuzzleUI();
+            };
+            tray.appendChild(btn);
+        }
+    }
+    updateMapHudBadge();
+}
+
+function initMapPuzzleCanvasEvents() {
+    const cvs = document.getElementById('mapPuzzleCanvas');
+    if (!cvs || cvs._bound) return;
+    cvs._bound = true;
+    cvs.addEventListener('click', (e) => {
+        if (selectedPuzzlePieceId === null) return;
+        const rect = cvs.getBoundingClientRect();
+        const mx = ((e.clientX - rect.left) / rect.width) * cvs.width;
+        const my = ((e.clientY - rect.top) / rect.height) * cvs.height;
+
+        const hit = mapSlotsRects.find(s => mx >= s.x - 10 && mx <= s.x + s.w + 10 && my >= s.y - 10 && my <= s.y + s.h + 10);
+        if (!hit) return;
+
+        if (hit.id === selectedPuzzlePieceId) {
+            mapPuzzleState.placed[hit.id] = true;
+            mapPuzzleState.inventory = mapPuzzleState.inventory.filter(id => id !== hit.id);
+            selectedPuzzlePieceId = mapPuzzleState.inventory.length > 0 ? mapPuzzleState.inventory[0] : null;
+            saveMapPuzzleState();
+            if (typeof playSfx === 'function') playSfx('pickup');
+            renderMapPuzzleUI();
+        } else {
+            const statusEl = document.getElementById('map-puzzle-status');
+            if (statusEl) {
+                statusEl.innerText = `❌ Це силует "${hit.name}". Шукайте місце для пазла #${selectedPuzzlePieceId + 1}!`;
+            }
+        }
+    });
+}

@@ -81,6 +81,7 @@
             <div class="modal-motto">🔱 «Шаблі про волю — рабів до раю не пускають!» 🇺🇦</div>
             <p id="end-text"></p>
             <div class="modal-actions">
+                <button id="end-puzzle-btn" class="hidden" onclick="document.getElementById('end-modal').classList.add('hidden'); initMapPuzzleCanvasEvents(); openMapPuzzleModal(pendingPuzzlePieceId);">🧩 Вставити пазл на карту</button>
                 <button id="next-level-btn" onclick="goNextLevel()">Наступний рівень ▶</button>
                 <button onclick="returnToMenu()">Меню рівнів</button>
             </div>
@@ -103,6 +104,7 @@
         <div class="hud-left">
             
             <div id="hp-bar">❤️❤️❤️❤️</div>
+            <button id="map-puzzle-badge" class="map-hud-btn" onclick="openMapPuzzleModal()">🗺️ 0/12</button>
             <div id="level-label">Рівень 1</div>
                         <div id="drunk-badge" class="hidden" style="background:#b71c1c;color:#fff;padding:2px 8px;border-radius:6px;border:1px solid #ffd700;">🍾 НАВПАКИ: 10с</div>
         </div>
@@ -179,6 +181,22 @@
         </div>
     </div>
 
-    <script src="game.js?v=1956"></script>
+    <script src="game.js?v=1960"></script>
+
+    <div id="map-puzzle-modal" class="overlay hidden">
+        <div class="parchment modal-parchment map-puzzle-box">
+            <h2>🇺🇦 Карта України — 12 пазлів</h2>
+            <p id="map-puzzle-status">Зібрано пазлів: 0 / 12.</p>
+            <div id="map-bonus-banner" class="map-bonus-banner hidden">
+                🎉 Усі 12 пазлів зібрано! Відкрито бонусні рівні 13 і 14 у меню рівнів!
+            </div>
+            <canvas id="mapPuzzleCanvas" width="640" height="320"></canvas>
+            <div id="map-puzzle-tray" class="puzzle-tray"></div>
+            <div class="modal-actions">
+                <button onclick="closeMapPuzzleModal()">Закрити</button>
+            </div>
+        </div>
+    </div>
+    
 </body>
 </html>
