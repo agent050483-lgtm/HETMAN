@@ -146,6 +146,12 @@ const SPRITE_PATHS = {
     hero_jump_3: 'hero_jump_3.png',
     hero_jump_4: 'hero_jump_4.png',
     hero_jump_5: 'hero_jump_5.png',
+    hero_climb_0: 'hero_climb_0.png',
+    hero_climb_1: 'hero_climb_1.png',
+    hero_climb_2: 'hero_climb_2.png',
+    hero_climb_3: 'hero_climb_3.png',
+    hero_climb_4: 'hero_climb_4.png',
+    hero_climb_5: 'hero_climb_5.png',
     bg_village: 'ukraine_village_bg.jpg', // Запасне фото, якщо відео ще не завантажилось
     bg_bridge: 'crimean_bridge_bg.jpg',
     moskva_stamp: 'moskva_stamp.png',
@@ -2082,6 +2088,9 @@ function update() {
             player.vy = 0;
             if (effUp) player.y -= 5.0;
             if (effDown) player.y += 5.0;
+            if (effUp || effDown) {
+                player.climbAnimTimer = (player.climbAnimTimer || 0) + 1;
+            }
         } else {
             player.vy += GRAVITY;
             player.y += player.vy;
@@ -3018,6 +3027,12 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             const atkSpr = (eraAtkSpr && eraAtkSpr.loaded) ? eraAtkSpr : (!hasCustomEraSprite ? sprites[`hero_attack_${frameIdx}`] : null);
             if (atkSpr && atkSpr.loaded) {
                 activeSprite = atkSpr;
+            }
+        } else if (player.onClimbable) {
+            const climbIdx = Math.floor((player.climbAnimTimer || 0) / 6) % 6;
+            const clmSpr = sprites[`hero_climb_${climbIdx}`];
+            if (clmSpr && clmSpr.loaded) {
+                activeSprite = clmSpr;
             }
         } else if (player.jumpsLeft < 2 && !player.onClimbable) {
             let jumpIdx = 2;
