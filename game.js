@@ -156,6 +156,22 @@ const SPRITE_PATHS = {
     bg_bridge: 'crimean_bridge_bg.jpg',
     moskva_stamp: 'moskva_stamp.png',
     ladder: 'ladder_sprite.png',
+    grave_polish_catholic: 'grave_polish_catholic.png',
+    grave_ottoman_islam: 'grave_ottoman_islam.png',
+    grave_celtic_cross: 'grave_celtic_cross.png',
+    grave_skull_bones: 'grave_skull_bones.png',
+    grave_gothic_catholic: 'grave_gothic_catholic.png',
+    grave_tatar_islam: 'grave_tatar_islam.png',
+    grave_orthodox_cross: 'grave_orthodox_cross.png',
+    grave_cracked_cross: 'grave_cracked_cross.png',
+    grave_obelisk: 'grave_obelisk.png',
+    grave_wooden_cross: 'grave_wooden_cross.png',
+    // Заглушки для ворогів, яким можна додати окремі надгробки пізніше:
+    grave_red_star: 'grave_red_star.png',
+    grave_drone_wreck: 'grave_drone_wreck.png',
+    grave_robot_wreck: 'grave_robot_wreck.png',
+    grave_boat_wreck: 'grave_boat_wreck.png',
+    grave_ship_wreck: 'grave_ship_wreck.png',
     rope: 'rope_sprite.png',
     grass_parallax: 'grass_parallax.png',
     hata_hidden_bg: 'hata_hidden_bg.jpg',
@@ -458,6 +474,59 @@ function ensureBgVideosPlaying() {
 }
 
 
+
+// ==========================================
+// НАДГРОБКИ ВОРОГІВ (РОЗПОДІЛ ПО РЕЛІГІЯХ ТА ТИПАХ)
+// ==========================================
+const ENEMY_GRAVE_MAP = {
+    // Іслам (Османська імперія, Кримське ханство)
+    enemy_b1_1: ['grave_ottoman_islam'],   // Яничар-ветеран
+    enemy_b1_2: ['grave_ottoman_islam'],   // Яничар-стрілець
+    // Католицизм (Річ Посполита, Польща)
+    enemy_b1_3: ['grave_gothic_catholic', 'grave_polish_catholic'], // Рейтар-пікінер
+    enemy_b1_4: ['grave_polish_catholic'], // Крилатий гусар
+    enemy_unr_polish: ['grave_polish_catholic'], // Польські війська
+    // Православ'я (Московське царство, Біла армія)
+    enemy_b1_5: ['grave_orthodox_cross'],  // Пікінер
+    enemy_b1_6: ['grave_orthodox_cross'],  // Стрілець-бердишник
+    enemy_unr_white: ['grave_obelisk', 'grave_orthodox_cross'], // Біла армія Денікіна
+    // Атеїсти / більшовики / ЧК (можна замінити на grave_red_star.png)
+    enemy_unr_cheka: ['grave_red_star', 'grave_skull_bones'],
+    enemy_unr_red: ['grave_red_star', 'grave_skull_bones'],
+    // Сучасна війна
+    enemy_b2_1: ['grave_cracked_cross'],
+    enemy_b2_2: ['grave_wooden_cross'],
+    enemy_b2_3: ['grave_cracked_cross'],
+    enemy_b2_4: ['grave_drone_wreck', 'grave_skull_bones'],
+    enemy_b2_5: ['grave_drone_wreck', 'grave_skull_bones'],
+    enemy_b2_6: ['grave_drone_wreck', 'grave_skull_bones'],
+    enemy_b2_7: ['grave_celtic_cross'],    // Штурмовик-найманець
+    enemy_b2_8: ['grave_cracked_cross'],
+    enemy_b2_9: ['grave_obelisk', 'grave_cracked_cross'], // Снайпер
+    enemy_b2_10: ['grave_skull_bones'],    // Мутант-щитовик
+    enemy_b2_11: ['grave_skull_bones'],    // Мутант-кулеметник
+    enemy_b2_12: ['grave_wooden_cross'],   // Десантник
+    boat304: ['grave_boat_wreck', 'grave_wooden_cross'],
+    boatP176: ['grave_boat_wreck', 'grave_wooden_cross'],
+    ship: ['grave_ship_wreck', 'grave_skull_bones'],
+    // Майбутнє (роботи/кібер-диверсанти)
+    future_enemy: ['grave_robot_wreck', 'grave_skull_bones'],
+    enemy_b3_1: ['grave_robot_wreck', 'grave_skull_bones'],
+    enemy_b3_2: ['grave_drone_wreck', 'grave_skull_bones'],
+    enemy_b3_3: ['grave_robot_wreck', 'grave_skull_bones'],
+    enemy_b3_4: ['grave_robot_wreck', 'grave_skull_bones'],
+    enemy_b3_5: ['grave_robot_wreck', 'grave_skull_bones'],
+    enemy_b3_6: ['grave_drone_wreck', 'grave_skull_bones']
+};
+
+function getEnemyGraveSprite(en) {
+    const keys = ENEMY_GRAVE_MAP[en.spriteKey] || (en.era === 2 ? ['grave_robot_wreck', 'grave_skull_bones'] : (en.era === 1 ? ['grave_cracked_cross', 'grave_wooden_cross'] : ['grave_tatar_islam', 'grave_wooden_cross']));
+    for (const k of keys) {
+        if (sprites[k] && sprites[k].loaded) return sprites[k];
+    }
+    return (sprites.grave_wooden_cross && sprites.grave_wooden_cross.loaded) ? sprites.grave_wooden_cross : null;
+}
+
 // ==========================================
 // ФРАЗИ ВОРОГІВ ПРИ НАБЛИЖЕННІ ГЕРОЯ
 // ==========================================
@@ -518,6 +587,7 @@ const SFX_PATHS = {
     pickup: 'pickup.wav',
     jump: 'jump.wav',
     enemy_hit: 'enemy_hit.wav',
+    enemy_die: 'enemy_die.wav',
     defeat: 'defeat.wav',
     vodka: 'vodka.wav'
 };
@@ -1954,6 +2024,8 @@ function attackMelee() {
             spawnParticles(en.x + en.w / 2, en.y + 40, "#ff3333", 14);
             if (en.hp <= 0 && !en.defeated) {
                 en.defeated = true;
+                en.deadAt = performance.now();
+                if (typeof playSfx === 'function') playSfx('enemy_die');
                 onEnemyDefeated(en);
             }
         }
@@ -2325,6 +2397,8 @@ function update() {
                 });
                 if (en.hp <= 0 && !en.defeated) {
                     en.defeated = true;
+                en.deadAt = performance.now();
+                if (typeof playSfx === 'function') playSfx('enemy_die');
                     onEnemyDefeated(en);
                 }
                 hitSomething = true;
@@ -2931,7 +3005,19 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
 
     // 6 РІЗНИХ ВОРОГІВ НА РІВЕНЬ (підхоплюють enemy_b1_1..6, enemy_b2_1..6, enemy_b3_1..6)
     for (let en of enemies) {
-        if (en.defeated || en.hp <= 0) continue;
+        if (en.defeated || en.hp <= 0) {
+            const gSpr = getEnemyGraveSprite(en);
+            if (gSpr && gSpr.img) {
+                const natW = gSpr.img.naturalWidth || 64;
+                const natH = gSpr.img.naturalHeight || 80;
+                const gh = Math.min(72, Math.max(46, Math.round(en.h * 0.78)));
+                const gw = Math.round(gh * (natW / natH));
+                const gx = en.x + en.w / 2 - gw / 2;
+                const gy = en.y + en.h - gh + 4;
+                ctx.drawImage(gSpr.img, gx, gy, gw, gh);
+            }
+            continue;
+        }
         let enemySprite = sprites[en.spriteKey];
         if (currentLevelIdx === 3) {
             const unrPool = ['enemy_unr_red', 'enemy_unr_cheka', 'enemy_unr_white', 'enemy_unr_polish'];
