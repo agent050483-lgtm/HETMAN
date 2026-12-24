@@ -457,6 +457,56 @@ function ensureBgVideosPlaying() {
     }
 }
 
+
+// ==========================================
+// ФРАЗИ ВОРОГІВ ПРИ НАБЛИЖЕННІ ГЕРОЯ
+// ==========================================
+const ENEMY_PHRASES = {
+    // Доба козацтва
+    enemy_b1_1: ['Аллах акбар!', 'Тримайся, козаче!', 'Ятаган не схибить!'],
+    enemy_b1_2: ['Стріляй!', 'Не підходь!', 'Вогню!'],
+    enemy_b1_3: ['За шляхту!', 'На спис!', 'Боронися!'],
+    enemy_b1_4: ['За Віру і Короля!', 'Стій, бунтівнику!', 'Вперед, гусари!'],
+    enemy_b1_5: ['Стій!', 'На піку!', 'Куди преш?!'],
+    enemy_b1_6: ['Бердиш чекає!', 'Не пройдеш!', 'До бою!'],
+    // УНР / Холодний Яр
+    enemy_unr_cheka: ['Руки вгору!', 'Стій, петлюрівцю!', 'Контра!'],
+    enemy_unr_polish: ['Stój!', 'Za Polskę!', 'Nie przejdziesz!'],
+    enemy_unr_red: ['Стой! Стреляю!', 'Даёшь!', 'Не уйдёшь!'],
+    enemy_unr_white: ['Стой, стреляю!', 'За единую!', 'Ни шагу назад!'],
+    // Сучасна війна
+    enemy_b2_1: ['Ложись!', 'Назад!', 'Вот он!'],
+    enemy_b2_2: ['В укрытие!', 'Огонь!', 'Держи позицию!'],
+    enemy_b2_3: ['Берегись!', 'ПТРК к бою!', 'Не подпустим!'],
+    enemy_b2_4: ['В-з-з-з...', 'Наводжусь!', 'Тікай!'],
+    enemy_b2_5: ['Бж-ж-ж!', 'Бачу ціль!', 'Не сховаєшся!'],
+    enemy_b2_6: ['Шукаю ціль!', 'Зверху!', 'Контакт!'],
+    enemy_b2_7: ['Гар-р-р!', 'Огонь!', 'Ура-а!'],
+    enemy_b2_8: ['Пуск!', 'Зупинити!', 'Бережись!'],
+    enemy_b2_9: ['Снайпер бачить!', 'Не рухайся!', 'Ти на мушці!'],
+    enemy_b2_10: ['Щит тримає!', 'Не проб\'єш!', 'Вперед!'],
+    enemy_b2_11: ['Тра-та-та!', 'Лягай!', 'Накриваю!'],
+    enemy_b2_12: ['Вперед, десант!', 'Не відступати!', 'Огонь!'],
+    boat304: ['Повний вперед!', 'Огонь з борту!', 'Не підпустим!'],
+    boatP176: ['Всі на палубу!', 'Стріляй!', 'Тримай курс!'],
+    ship: ['Курс тримати!', 'ППО, вогонь!', 'Тривога!'],
+    // Майбутнє
+    future_enemy: ['ЦІЛЬ ВИЯВЛЕНО', 'ЛІКВІДАЦІЯ', 'УВАГА: ПОРУШНИК'],
+    enemy_b3_1: ['СИСТЕМА: ВОГОНЬ', 'БЛОКУВАТИ', 'ЦІЛЬ БЛИЗЬКО'],
+    enemy_b3_2: ['СКАНУВАННЯ...', 'ПОРУШНИК', 'АКТИВУЮ ЗБРОЮ'],
+    enemy_b3_3: ['ШТУРМ', 'НЕ ПРОЙДЕШ', 'АТАКА'],
+    enemy_b3_4: ['ПРОТОКОЛ: ЗНИЩИТИ', 'ТРИВОГА', 'ВОГОНЬ'],
+    enemy_b3_5: ['КРОК ДО КОНТАКТУ', 'ЗАХОПЛЕННЯ ЦІЛІ', 'ЛІКВІДАЦІЯ'],
+    enemy_b3_6: ['ІНІЦІАЛІЗАЦІЯ', 'ПЕРЕХОПЛЕННЯ', 'НЕ ВТЕЧЕШ']
+};
+
+function getEnemyPhraseList(en) {
+    if (en.spriteKey && ENEMY_PHRASES[en.spriteKey]) return ENEMY_PHRASES[en.spriteKey];
+    if (en.era === 1) return ['Стій!', 'Вогонь!', 'Виявлено ціль!'];
+    if (en.era === 2) return ['ЦІЛЬ ВИЯВЛЕНО', 'ПОРУШНИК', 'АТАКА'];
+    return ['Стій!', 'До бою!', 'Не пройдеш!'];
+}
+
 // ==========================================
 // ЗВУКИ ТА МЕЛОДІЇ ПІД КОЖНУ ЕПОХУ (ВИПРАВЛЕНО ШЛЯХИ + WEB AUDIO FALLBACK)
 // ==========================================
@@ -2324,6 +2374,15 @@ function update() {
         en.animPhase = (en.animPhase || 0) + 0.08;
         const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
         const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
+        // Фрази ворога при наближенні героя
+        if (en.speechTimer > 0) en.speechTimer--;
+        if (en.speechCooldown > 0) en.speechCooldown--;
+        if (Math.abs(distX) <= 230 && distY <= 130 && !en.speechCooldown) {
+            const plist = getEnemyPhraseList(en);
+            en.speechText = plist[Math.floor(Math.random() * plist.length)];
+            en.speechTimer = 150;
+            en.speechCooldown = 360 + Math.floor(Math.random() * 180);
+        }
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
         const isPikeman = (en.spriteKey === 'enemy_b1_5');
         const isNearPlayer = (isStreltsy || isPikeman) && Math.abs(distX) <= 155 && distY <= 105;
@@ -2963,6 +3022,31 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.fillStyle = "#ff8a80";
             ctx.fillText(en.label, en.x + en.w / 2, en.y - 8);
             ctx.textAlign = "left";
+        }
+
+        // Хмаринка з фразою ворога при наближенні
+        if (en.speechTimer > 0 && en.speechText) {
+            ctx.save();
+            const alpha = en.speechTimer < 30 ? en.speechTimer / 30 : 1;
+            ctx.globalAlpha = alpha;
+            ctx.font = "bold 13px Oswald, Arial";
+            const textW = ctx.measureText(en.speechText).width;
+            const bw = Math.max(64, textW + 18);
+            const bh = 24;
+            const bx = en.x + en.w / 2 - bw / 2;
+            const by = en.y - 50;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+            ctx.strokeStyle = "#1f2937";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 8) : ctx.rect(bx, by, bw, bh);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#111827";
+            ctx.textAlign = "center";
+            ctx.fillText(en.speechText, en.x + en.w / 2, by + 16);
+            ctx.textAlign = "left";
+            ctx.restore();
         }
     }
 
