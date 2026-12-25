@@ -513,7 +513,8 @@ function getEnemyGraveSprite(en) {
     const keys = ENEMY_GRAVE_MAP[en.spriteKey];
     if (!keys) return null;
     for (const k of keys) {
-        if (sprites[k] && sprites[k].loaded) return sprites[k];
+        const sp = sprites[k];
+        if (sp && sp.complete && sp.naturalWidth > 0) return sp;
     }
     return null;
 }
@@ -1997,6 +1998,14 @@ function attackMelee() {
             b.chopped = true;
             playSfx('crate_break');
             spawnParticles(b.x + b.w / 2, b.y + b.h / 2, "#c88a4b", 16);
+            items.push({
+                x: b.x + b.w / 2 - 24,
+                y: b.y - 16,
+                type: 'heart',
+                vx: player.facing * 2.0,
+                vy: -6.0,
+                collected: false
+            });
         }
     });
 
@@ -2019,7 +2028,7 @@ function attackMelee() {
                 items.push({
                     x: c.x + c.w / 2 - 14,
                     y: c.y - 12,
-                    type: c.reward,
+                    type: 'pistol',
                     vx: player.facing * 2.5,
                     vy: -6.5,
                     collected: false
@@ -2917,7 +2926,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         ctx.translate(b.x + b.w / 2, b.y + b.h / 2);
         ctx.rotate(b.angle);
         if (sprites.barrel && sprites.barrel.loaded) {
-            ctx.drawImage(sprites.barrel, -b.w / 2, -b.h / 2, b.w, b.h);
+            ctx.drawImage(sprites.barrel, -b.w * 0.725, -b.h * 0.725, b.w * 1.45, b.h * 1.45);
         } else {
             ctx.fillStyle = "#8d4e2a";
             ctx.beginPath();
@@ -2931,7 +2940,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     for (let c of crates) {
         if (c.broken) continue;
         if (sprites.crate && sprites.crate.loaded) {
-            ctx.drawImage(sprites.crate, c.x, c.y, c.w, c.h);
+            ctx.drawImage(sprites.crate, c.x - c.w * 0.22, c.y - c.h * 0.44, c.w * 1.44, c.h * 1.44);
         } else {
             ctx.fillStyle = c.hits === 1 ? "#b57238" : "#9c6635";
             ctx.fillRect(c.x, c.y, c.w, c.h);
@@ -2953,24 +2962,27 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             ctx.fillStyle = "#ffeb3b";
             ctx.fillText("Горілка", item.x - 2, item.y - 10);
         } else if (item.type === 'diamond') {
-            const pulse = Math.sin(performance.now() * 0.006) * 4;
+            const pulse = Math.sin(performance.now() * 0.006) * 6;
             ctx.save();
-            ctx.translate(item.x + 24, item.y + 24 + pulse * 0.5);
+            ctx.translate(item.x + 34, item.y + 34 + pulse * 0.5);
+            ctx.shadowColor = "#00e5ff";
+            ctx.shadowBlur = 18;
             ctx.fillStyle = "#00e5ff";
             ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(0, -22);
-            ctx.lineTo(20, -4);
-            ctx.lineTo(0, 22);
-            ctx.lineTo(-20, -4);
+            ctx.moveTo(0, -36);
+            ctx.lineTo(32, -6);
+            ctx.lineTo(0, 36);
+            ctx.lineTo(-32, -6);
             ctx.closePath();
             ctx.fill();
+            ctx.shadowBlur = 0;
             ctx.stroke();
-            ctx.font = "bold 14px Oswald, Arial";
+            ctx.font = "bold 17px Oswald, Arial";
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffd700";
-            ctx.fillText("💎 МІНІ-ГРА", 0, -28);
+            ctx.fillText("💎 МІНІ-ГРА", 0, -44);
             ctx.restore();
         } else if (item.type === 'laser') {
             const pulse = Math.sin(performance.now() * 0.008) * 3;
@@ -3020,14 +3032,15 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     for (let en of enemies) {
         if (en.defeated || en.hp <= 0) {
             const gSpr = getEnemyGraveSprite(en);
-            if (gSpr && gSpr.img) {
-                const natW = gSpr.img.naturalWidth || 64;
-                const natH = gSpr.img.naturalHeight || 80;
-                const gh = Math.min(72, Math.max(46, Math.round(en.h * 0.78)));
+            const baseY = Math.min(groundY, en.y + en.h);
+            if (gSpr && gSpr.naturalWidth > 0) {
+                const natW = gSpr.naturalWidth;
+                const natH = gSpr.naturalHeight;
+                const gh = Math.min(96, Math.max(64, Math.round(en.h * 0.92)));
                 const gw = Math.round(gh * (natW / natH));
                 const gx = en.x + en.w / 2 - gw / 2;
-                const gy = en.y + en.h - gh + 4;
-                ctx.drawImage(gSpr.img, gx, gy, gw, gh);
+                const gy = baseY - gh + 6;
+                ctx.drawImage(gSpr, gx, gy, gw, gh);
             }
             continue;
         }
