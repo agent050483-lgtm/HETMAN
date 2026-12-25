@@ -581,9 +581,20 @@ function speakEnemyPhrase(en, text) {
         const isRussian = /[ыэъё]/i.test(text) || ['enemy_unr_red', 'enemy_unr_white', 'enemy_b2_1', 'enemy_b2_2'].includes(en.spriteKey);
         const isPolish = ['enemy_unr_polish'].includes(en.spriteKey);
         utter.lang = isPolish ? 'pl-PL' : (isRussian ? 'ru-RU' : 'uk-UA');
-        utter.rate = en.era === 2 ? 1.18 : 1.02;
-        utter.pitch = en.era === 2 ? 0.72 : (en.spriteKey === 'enemy_b1_1' ? 0.85 : 0.96);
-        utter.volume = 0.85;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const langPrefix = utter.lang.slice(0, 2).toLowerCase();
+        const maleHints = ['male', 'man', 'david', 'mark', 'dmitry', 'pavel', 'ivan', 'ostap', 'andriy', 'marek', 'piotr', 'tomasz', 'jacek', 'george', 'daniel', 'arthur', 'maxim', 'ruslan'];
+        const femaleHints = ['female', 'woman', 'zira', 'helena', 'irina', 'svetlana', 'anna', 'maria', 'zosia', 'paulina', 'eva', 'nataliya', 'olga', 'milena'];
+        const langVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+        const pool = langVoices.length ? langVoices : voices;
+        const chosenMale =
+            pool.find(v => maleHints.some(h => (v.name || '').toLowerCase().includes(h))) ||
+            pool.find(v => !femaleHints.some(h => (v.name || '').toLowerCase().includes(h))) ||
+            null;
+        if (chosenMale) utter.voice = chosenMale;
+        utter.rate = en.era === 2 ? 1.12 : 0.98;
+        utter.pitch = en.era === 2 ? 0.62 : (en.spriteKey === 'enemy_b1_1' ? 0.72 : 0.78);
+        utter.volume = 0.9;
         window.speechSynthesis.speak(utter);
     } catch (e) {}
 }
@@ -1724,27 +1735,44 @@ function initLevel(levelIdx) {
 
     ladders = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
         { x: 560,  y: groundY - 475, w: 54, h: 475 },
-        { x: 1580, y: groundY - 475, w: 54, h: 355 },
-        { x: 2100, y: groundY - 825, w: 54, h: 575 },
+        { x: 1580, y: groundY - 475, w: 54, h: 475 },
+        { x: 2100, y: groundY - 825, w: 54, h: 825 },
         { x: 2940, y: groundY - 475, w: 54, h: 475 },
-        { x: 3180, y: groundY - 825, w: 54, h: 430 }
+        { x: 3180, y: groundY - 825, w: 54, h: 825 }
     ] : [
         { x: 580,  y: groundY - 475, w: 54, h: 475 },
-        { x: 1620, y: groundY - 475, w: 54, h: 355 },
-        { x: 2140, y: groundY - 825, w: 54, h: 430 },
+        { x: 1620, y: groundY - 475, w: 54, h: 475 },
+        { x: 2140, y: groundY - 825, w: 54, h: 825 },
         { x: 2980, y: groundY - 475, w: 54, h: 475 }
     ]);
 
     ropes = (lvl.flyingCar) ? [] : (lvl.era === 0 ? [
-        { x: 960,  y: groundY - 825, h: 575 },
-        { x: 1280, y: groundY - 825, h: 430 },
-        { x: 2480, y: groundY - 825, h: 430 },
+        { x: 960,  y: groundY - 825, h: 825 },
+        { x: 1280, y: groundY - 825, h: 825 },
+        { x: 2480, y: groundY - 825, h: 825 },
         { x: 3340, y: groundY - 475, h: 475 }
     ] : [
-        { x: 980,  y: groundY - 825, h: 430 },
-        { x: 1320, y: groundY - 825, h: 430 },
-        { x: 2540, y: groundY - 825, h: 430 }
+        { x: 980,  y: groundY - 825, h: 825 },
+        { x: 1320, y: groundY - 825, h: 825 },
+        { x: 2540, y: groundY - 825, h: 825 }
     ]);
+    // Прив'язуємо драбини й канати до найближчих платформ або землі, щоб нічого не висіло в повітрі
+    for (let lad of ladders) {
+        const topPlat = platforms.find(p => lad.x + lad.w * 0.5 >= p.x && lad.x + lad.w * 0.5 <= p.x + p.w && p.y < lad.y + lad.h - 40);
+        if (topPlat) {
+            lad.y = topPlat.y;
+            lad.h = Math.max(120, groundY - topPlat.y);
+        } else {
+            lad.y = Math.min(lad.y, groundY - lad.h);
+            lad.h = Math.min(lad.h, groundY - lad.y);
+        }
+    }
+    for (let rp of ropes) {
+        const anchorPlat = platforms.find(p => rp.x >= p.x && rp.x <= p.x + p.w && p.y < groundY - 120);
+        const topY = anchorPlat ? anchorPlat.y : Math.max(60, groundY - 620);
+        rp.y = topY;
+        rp.h = Math.max(160, groundY - topY - 10);
+    }
 
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
         { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -3036,10 +3064,10 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
             if (gSpr && gSpr.naturalWidth > 0) {
                 const natW = gSpr.naturalWidth;
                 const natH = gSpr.naturalHeight;
-                const gh = Math.min(96, Math.max(64, Math.round(en.h * 0.92)));
+                const gh = Math.min(144, Math.max(96, Math.round(en.h * 1.38)));
                 const gw = Math.round(gh * (natW / natH));
                 const gx = en.x + en.w / 2 - gw / 2;
-                const gy = baseY - gh + 6;
+                const gy = baseY - gh + 9;
                 ctx.drawImage(gSpr, gx, gy, gw, gh);
             }
             continue;
