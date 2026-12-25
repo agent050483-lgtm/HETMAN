@@ -167,11 +167,6 @@ const SPRITE_PATHS = {
     grave_obelisk: 'grave_obelisk.png',
     grave_wooden_cross: 'grave_wooden_cross.png',
     // Заглушки для ворогів, яким можна додати окремі надгробки пізніше:
-    grave_red_star: 'grave_red_star.png',
-    grave_drone_wreck: 'grave_drone_wreck.png',
-    grave_robot_wreck: 'grave_robot_wreck.png',
-    grave_boat_wreck: 'grave_boat_wreck.png',
-    grave_ship_wreck: 'grave_ship_wreck.png',
     rope: 'rope_sprite.png',
     grass_parallax: 'grass_parallax.png',
     hata_hidden_bg: 'hata_hidden_bg.jpg',
@@ -479,52 +474,48 @@ function ensureBgVideosPlaying() {
 // НАДГРОБКИ ВОРОГІВ (РОЗПОДІЛ ПО РЕЛІГІЯХ ТА ТИПАХ)
 // ==========================================
 const ENEMY_GRAVE_MAP = {
-    // Іслам (Османська імперія, Кримське ханство)
-    enemy_b1_1: ['grave_ottoman_islam'],   // Яничар-ветеран
-    enemy_b1_2: ['grave_ottoman_islam'],   // Яничар-стрілець
-    // Католицизм (Річ Посполита, Польща)
+    // 1-ша епоха (Козацтво / УНР / Холодний Яр — релігійні надгробки)
+    // Іслам
+    enemy_b1_1: ['grave_ottoman_islam'],          // Яничар-ветеран
+    enemy_b1_2: ['grave_ottoman_islam'],          // Яничар-стрілець
+    // Католицизм
     enemy_b1_3: ['grave_gothic_catholic', 'grave_polish_catholic'], // Рейтар-пікінер
-    enemy_b1_4: ['grave_polish_catholic'], // Крилатий гусар
-    enemy_unr_polish: ['grave_polish_catholic'], // Польські війська
-    // Православ'я (Московське царство, Біла армія)
-    enemy_b1_5: ['grave_orthodox_cross'],  // Пікінер
-    enemy_b1_6: ['grave_orthodox_cross'],  // Стрілець-бердишник
+    enemy_b1_4: ['grave_polish_catholic'],        // Крилатий гусар
+    enemy_unr_polish: ['grave_polish_catholic'],  // Польські війська
+    // Православ'я
+    enemy_b1_5: ['grave_orthodox_cross'],         // Пікінер
+    enemy_b1_6: ['grave_orthodox_cross'],         // Стрілець-бердишник
     enemy_unr_white: ['grave_obelisk', 'grave_orthodox_cross'], // Біла армія Денікіна
-    // Атеїсти / більшовики / ЧК (можна замінити на grave_red_star.png)
-    enemy_unr_cheka: ['grave_red_star', 'grave_skull_bones'],
-    enemy_unr_red: ['grave_red_star', 'grave_skull_bones'],
-    // Сучасна війна
-    enemy_b2_1: ['grave_cracked_cross'],
+    // Атеїсти / більшовики / ЧК
+    enemy_unr_cheka: ['grave_skull_bones'],
+    enemy_unr_red: ['grave_skull_bones'],
+
+    // 2-га епоха (Сучасна війна — лише піхота / мутанти, БЕЗ дронів/катерів/кораблів)
+    enemy_b2_1: ['grave_cracked_cross'],          // Окупант-автоматник
     enemy_b2_2: ['grave_wooden_cross'],
-    enemy_b2_3: ['grave_cracked_cross'],
-    enemy_b2_4: ['grave_drone_wreck', 'grave_skull_bones'],
-    enemy_b2_5: ['grave_drone_wreck', 'grave_skull_bones'],
-    enemy_b2_6: ['grave_drone_wreck', 'grave_skull_bones'],
-    enemy_b2_7: ['grave_celtic_cross'],    // Штурмовик-найманець
+    enemy_b2_3: ['grave_cracked_cross'],          // Оператор ПТРК
+    enemy_b2_7: ['grave_celtic_cross'],           // Штурмовик-найманець
     enemy_b2_8: ['grave_cracked_cross'],
     enemy_b2_9: ['grave_obelisk', 'grave_cracked_cross'], // Снайпер
-    enemy_b2_10: ['grave_skull_bones'],    // Мутант-щитовик
-    enemy_b2_11: ['grave_skull_bones'],    // Мутант-кулеметник
-    enemy_b2_12: ['grave_wooden_cross'],   // Десантник
-    boat304: ['grave_boat_wreck', 'grave_wooden_cross'],
-    boatP176: ['grave_boat_wreck', 'grave_wooden_cross'],
-    ship: ['grave_ship_wreck', 'grave_skull_bones'],
-    // Майбутнє (роботи/кібер-диверсанти)
-    future_enemy: ['grave_robot_wreck', 'grave_skull_bones'],
-    enemy_b3_1: ['grave_robot_wreck', 'grave_skull_bones'],
-    enemy_b3_2: ['grave_drone_wreck', 'grave_skull_bones'],
-    enemy_b3_3: ['grave_robot_wreck', 'grave_skull_bones'],
-    enemy_b3_4: ['grave_robot_wreck', 'grave_skull_bones'],
-    enemy_b3_5: ['grave_robot_wreck', 'grave_skull_bones'],
-    enemy_b3_6: ['grave_drone_wreck', 'grave_skull_bones']
+    enemy_b2_10: ['grave_skull_bones'],           // Мутант-щитовик
+    enemy_b2_11: ['grave_skull_bones'],           // Мутант-кулеметник
+    enemy_b2_12: ['grave_wooden_cross']           // Десантник
 };
 
 function getEnemyGraveSprite(en) {
-    const keys = ENEMY_GRAVE_MAP[en.spriteKey] || (en.era === 2 ? ['grave_robot_wreck', 'grave_skull_bones'] : (en.era === 1 ? ['grave_cracked_cross', 'grave_wooden_cross'] : ['grave_tatar_islam', 'grave_wooden_cross']));
+    // Жодних надгробків для дронів, FPV, зондів, роботів, катерів та кораблів
+    if (en.flying || en.isDrone || en.isBoat || en.isShip) return null;
+    if (['enemy_b2_4', 'enemy_b2_5', 'enemy_b2_6', 'boat304', 'boatP176', 'ship', 'future_enemy',
+         'enemy_b3_1', 'enemy_b3_2', 'enemy_b3_3', 'enemy_b3_4', 'enemy_b3_5', 'enemy_b3_6'].includes(en.spriteKey)) {
+        return null;
+    }
+    if (en.era === 2) return null; // 3-тя епоха (майбутнє) без надгробків
+    const keys = ENEMY_GRAVE_MAP[en.spriteKey];
+    if (!keys) return null;
     for (const k of keys) {
         if (sprites[k] && sprites[k].loaded) return sprites[k];
     }
-    return (sprites.grave_wooden_cross && sprites.grave_wooden_cross.loaded) ? sprites.grave_wooden_cross : null;
+    return null;
 }
 
 // ==========================================
@@ -575,6 +566,27 @@ function getEnemyPhraseList(en) {
     if (en.era === 2) return ['ЦІЛЬ ВИЯВЛЕНО', 'ПОРУШНИК', 'АТАКА'];
     return ['Стій!', 'До бою!', 'Не пройдеш!'];
 }
+
+let enemyVoiceCooldown = 0;
+function speakEnemyPhrase(en, text) {
+    if (isMuted || !text) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const now = performance.now();
+    if (now < enemyVoiceCooldown) return;
+    enemyVoiceCooldown = now + 2600;
+    try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const isRussian = /[ыэъё]/i.test(text) || ['enemy_unr_red', 'enemy_unr_white', 'enemy_b2_1', 'enemy_b2_2'].includes(en.spriteKey);
+        const isPolish = ['enemy_unr_polish'].includes(en.spriteKey);
+        utter.lang = isPolish ? 'pl-PL' : (isRussian ? 'ru-RU' : 'uk-UA');
+        utter.rate = en.era === 2 ? 1.18 : 1.02;
+        utter.pitch = en.era === 2 ? 0.72 : (en.spriteKey === 'enemy_b1_1' ? 0.85 : 0.96);
+        utter.volume = 0.85;
+        window.speechSynthesis.speak(utter);
+    } catch (e) {}
+}
+
 
 // ==========================================
 // ЗВУКИ ТА МЕЛОДІЇ ПІД КОЖНУ ЕПОХУ (ВИПРАВЛЕНО ШЛЯХИ + WEB AUDIO FALLBACK)
@@ -2455,6 +2467,7 @@ function update() {
             const plist = getEnemyPhraseList(en);
             en.speechText = plist[Math.floor(Math.random() * plist.length)];
             en.speechTimer = 150;
+            speakEnemyPhrase(en, en.speechText);
             en.speechCooldown = 360 + Math.floor(Math.random() * 180);
         }
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
