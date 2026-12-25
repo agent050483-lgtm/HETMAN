@@ -569,8 +569,42 @@ function getEnemyPhraseList(en) {
 }
 
 let enemyVoiceCooldown = 0;
+
+const ENEMY_VOICE_OGG = {
+    'enemy_b1_1': [
+        'voice_b1_1_allah_akbar.ogg',
+        'voice_b1_1_hold_cossack.ogg',
+        'voice_b1_1_yatagan.ogg'
+    ]
+};
+let enemyVoiceAudio = null;
+function playEnemyOggVoice(en, text) {
+    try {
+        const list = en && en.spriteKey ? ENEMY_VOICE_OGG[en.spriteKey] : null;
+        if (!list || !list.length) return false;
+        let file = null;
+        if (text && text.includes('Аллах')) file = list[0];
+        else if (text && text.includes('Тримайся')) file = list[1];
+        else if (text && text.includes('Ятаган')) file = list[2];
+        else file = list[Math.floor(Math.random() * list.length)];
+        if (!file) return false;
+        if (enemyVoiceAudio) {
+            enemyVoiceAudio.pause();
+            enemyVoiceAudio.currentTime = 0;
+        }
+        const aud = new Audio(file);
+        aud.volume = 0.95;
+        enemyVoiceAudio = aud;
+        aud.play().catch(() => {});
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 function speakEnemyPhrase(en, text) {
     if (isMuted || !text) return;
+    if (playEnemyOggVoice(en, text)) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const now = performance.now();
     if (now < enemyVoiceCooldown) return;
