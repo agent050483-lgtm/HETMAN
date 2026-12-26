@@ -873,3 +873,79 @@ button:active {
 .puzzle-empty-note { color: #e2e8f0; font-size: 14px; padding: 6px; }
 .map-bonus-banner { background: #14532d; color: #bbf7d0; border: 1px solid #4ade80; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-weight: bold; }
 .locked-bonus { opacity: 0.65; filter: grayscale(0.4); }
+
+/* 8-bit Tanks mini-game (Level 5 — АТО/ООС): D-pad left, Fire right */
+#minigame-modal.tank-mode .gadget-hotspot-btn,
+#minigame-modal.tank-mode #tetris-controls,
+#minigame-modal.tank-mode #mg-ark-left,
+#minigame-modal.tank-mode #mg-ark-right {
+    display: none !important;
+}
+.tank-controls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+}
+.tank-dpad {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    width: 156px;
+    height: 156px;
+    display: grid;
+    grid-template-columns: 52px 52px 52px;
+    grid-template-rows: 52px 52px 52px;
+    pointer-events: auto;
+}
+.tank-dpad-btn {
+    background: rgba(34, 38, 46, 0.92);
+    color: #ffd54f;
+    border: 2px solid #90a4ae;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    touch-action: none;
+    cursor: pointer;
+}
+.tank-dpad-btn:active,
+.tank-dpad-btn.is-pressed {
+    background: #ffd54f;
+    color: #111;
+}
+.tank-up { grid-column: 2; grid-row: 1; }
+.tank-left { grid-column: 1; grid-row: 2; }
+.tank-dpad-center { grid-column: 2; grid-row: 2; background: rgba(20, 24, 30, 0.75); border-radius: 6px; }
+.tank-right { grid-column: 3; grid-row: 2; }
+.tank-down { grid-column: 2; grid-row: 3; }
+.tank-fire-btn {
+    position: absolute;
+    right: 18px;
+    bottom: 24px;
+    width: 124px;
+    height: 124px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #e53935, #8e0000);
+    color: #fff;
+    border: 3px solid #ffd54f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 0 #4e0000;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: pointer;
+}
+.tank-fire-btn span {
+    font-size: 13px;
+}
+.tank-fire-btn:active,
+.tank-fire-btn.is-pressed {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #4e0000;
+}
