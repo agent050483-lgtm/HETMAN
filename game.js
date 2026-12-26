@@ -1298,7 +1298,7 @@ const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
 const LEVEL_WIDTH = 7600;
-const LEVEL_FINISH_X = 5380;
+const LEVEL_FINISH_X = LEVEL_WIDTH - 240;
 
 const BASE_PLAYER_W = 78;
 const BASE_PLAYER_H = 132;
@@ -1523,27 +1523,27 @@ function buildLevelPlatforms(lvl, groundY) {
 
     // ЕПОХА 1: Велика дистанція між островами без жодного накладання по X чи Y (ширший рівень 7600px).
     const layout = [
-        // 1-й ярус (groundY - 190)
-        { specIdx: 4, x: 220,  pathY: groundY - 190, w: 250 },
-        { specIdx: 0, x: 1120, pathY: groundY - 190, w: 280 },
-        { specIdx: 5, x: 2580, pathY: groundY - 190, w: 250 },
-        { specIdx: 1, x: 3520, pathY: groundY - 190, w: 280 },
-        { specIdx: 6, x: 5040, pathY: groundY - 190, w: 250 },
+        // 1-й ярус (groundY - 210)
+        { specIdx: 4, x: 220,  pathY: groundY - 210, w: 250 },
+        { specIdx: 0, x: 1280, pathY: groundY - 210, w: 280 },
+        { specIdx: 5, x: 2980, pathY: groundY - 210, w: 250 },
+        { specIdx: 1, x: 4120, pathY: groundY - 210, w: 280 },
+        { specIdx: 6, x: 5860, pathY: groundY - 210, w: 250 },
 
-        // 2-й ярус (groundY - 490)
-        { specIdx: 6, x: 640,  pathY: groundY - 490, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1620, pathY: groundY - 490, w: 275 },
-        { specIdx: 7, x: 3120, pathY: groundY - 490, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
-        { specIdx: 3, x: 4220, pathY: groundY - 490, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
+        // 2-й ярус (groundY - 520)
+        { specIdx: 6, x: 760,  pathY: groundY - 520, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1960, pathY: groundY - 520, w: 275 },
+        { specIdx: 7, x: 3560, pathY: groundY - 520, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
+        { specIdx: 3, x: 4980, pathY: groundY - 520, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
 
-        // 3-й ярус (groundY - 790)
-        { specIdx: 2, x: 1180, pathY: groundY - 790, w: 275 },
-        { specIdx: 5, x: 2480, pathY: groundY - 790, w: 255 },
-        { specIdx: 0, x: 3780, pathY: groundY - 790, w: 280 },
+        // 3-й ярус (groundY - 830)
+        { specIdx: 2, x: 1380, pathY: groundY - 830, w: 275 },
+        { specIdx: 5, x: 2880, pathY: groundY - 830, w: 255 },
+        { specIdx: 0, x: 4460, pathY: groundY - 830, w: 280 },
 
-        // 4-й ярус (groundY - 1090)
-        { specIdx: 3, x: 1880, pathY: groundY - 1090, w: 285 },
-        { specIdx: 0, x: 3560, pathY: groundY - 1090, w: 290 }
+        // 4-й ярус (groundY - 1140)
+        { specIdx: 3, x: 2140, pathY: groundY - 1140, w: 285 },
+        { specIdx: 0, x: 4160, pathY: groundY - 1140, w: 290 }
     ];
 
     return layout.map((item, idx) => {
@@ -2610,14 +2610,20 @@ function update() {
         const isNearPlayer = (isStreltsy || isPikeman) && Math.abs(distX) <= 155 && distY <= 105;
         if (en._aiInit === undefined) {
             en._aiInit = true;
-            en._baseRange = en.range || 240;
-            en._patrolMin = en.startX;
-            en._patrolMax = en.startX + en._baseRange;
+            en._homeX = en.startX;
+            en._homeY = en.baseY;
+            en._baseRange = Math.max(180, en.range || 240);
+            en._patrolMin = en._homeX;
+            en._patrolMax = en._homeX + en._baseRange;
             en._turnCount = 0;
-            en._climbCooldown = 180 + Math.floor(Math.random() * 240);
+            en._climbCooldown = 200 + Math.floor(Math.random() * 240);
             en._climbingTargetY = null;
+            en._returnHomeTimer = 0;
+            en._turnCooldown = 0;
         }
         if (en._climbCooldown > 0) en._climbCooldown--;
+        if (en._turnCooldown > 0) en._turnCooldown--;
+        if (en._returnHomeTimer > 0) en._returnHomeTimer--;
 
         // Підйом ворога ТІЛЬКИ по драбині або по канату (ніякого польоту в повітрі!)
         if (!en.flying && en._climbingTargetY === null && en._climbCooldown === 0) {
@@ -2630,10 +2636,10 @@ function update() {
             if (!climbObj && typeof ropes !== 'undefined' && Array.isArray(ropes)) {
                 climbObj = ropes.find(r => r && Math.abs(cx - r.x) <= 26 && footY >= r.y + 40 && footY <= r.y + r.h + 25);
             }
-            if (climbObj && Math.random() < 0.035) {
+            if (climbObj && Math.random() < 0.03) {
                 en._climbingTargetY = climbObj.y - en.h;
                 en._climbAnchorX = (climbObj.w ? climbObj.x + climbObj.w * 0.5 : climbObj.x) - en.w * 0.5;
-                en.vx = en.vx === 0 ? 1.8 : en.vx;
+                en.vx = (en.vx === 0 ? 1.8 : en.vx);
             }
         }
 
@@ -2647,11 +2653,19 @@ function update() {
                 en.baseY = en.y;
                 en._climbingTargetY = null;
                 en._climbAnchorX = undefined;
-                en._climbCooldown = 360 + Math.floor(Math.random() * 260);
-                en._patrolMin = Math.max(0, en.x - 160);
-                en._patrolMax = en.x + 220;
+                en._climbCooldown = 420 + Math.floor(Math.random() * 280);
+                // Тимчасово патрулює нову платформу, потім повертається до своєї зони
+                en._patrolMin = Math.max(20, en.x - 160);
+                en._patrolMax = Math.min(LEVEL_FINISH_X - 180, en.x + 220);
+                en._returnHomeTimer = 420;
             }
         } else {
+            // Повернення до своєї домашньої зони патрулювання
+            if (en._returnHomeTimer === 0 && (en.x < en._homeX - en._baseRange || en.x > en._homeX + en._baseRange * 2)) {
+                en._patrolMin = en._homeX;
+                en._patrolMax = en._homeX + en._baseRange;
+            }
+
             if (isNearPlayer) {
                 en.facingDir = distX >= 0 ? 1 : -1;
                 en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
@@ -2662,22 +2676,34 @@ function update() {
                 en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
                 en.x += en.vx;
             }
-            if (en.x > en._patrolMax) {
+
+            // Жорстка межа, щоб вороги не заходили ЗА прапор фінішу
+            if (en.x > LEVEL_FINISH_X - 120) {
+                en.x = LEVEL_FINISH_X - 120;
+                en.vx = -Math.abs(en.vx || 1.8);
+                en._turnCooldown = 25;
+            }
+
+            if (en._turnCooldown === 0 && en.x >= en._patrolMax) {
                 en._turnCount++;
-                // На кожен 3-й поворот ворог йде значно далі, ніж перед цим
+                // Іноді змінює дистанцію патрулювання замість простого розвороту на місці
                 if (en._turnCount % 3 === 0) {
-                    en._patrolMax += Math.round(en._baseRange * (0.6 + Math.random() * 0.8));
+                    const ext = Math.round(en._baseRange * (0.45 + Math.random() * 0.65));
+                    en._patrolMax = Math.min(LEVEL_FINISH_X - 140, en._patrolMax + ext);
                 } else {
-                    en.x = en._patrolMax;
-                    en.vx = -Math.abs(en.vx);
+                    en.x = en._patrolMax - 2;
+                    en.vx = -Math.abs(en.vx || 1.8);
+                    en._turnCooldown = 25;
                 }
-            } else if (en.x < en._patrolMin) {
+            } else if (en._turnCooldown === 0 && en.x <= en._patrolMin) {
                 en._turnCount++;
                 if (en._turnCount % 3 === 0) {
-                    en._patrolMin = Math.max(0, en._patrolMin - Math.round(en._baseRange * (0.6 + Math.random() * 0.8)));
+                    const ext = Math.round(en._baseRange * (0.45 + Math.random() * 0.65));
+                    en._patrolMin = Math.max(20, en._patrolMin - ext);
                 } else {
-                    en.x = en._patrolMin;
-                    en.vx = Math.abs(en.vx);
+                    en.x = en._patrolMin + 2;
+                    en.vx = Math.abs(en.vx || 1.8);
+                    en._turnCooldown = 25;
                 }
             }
             if (en.flying) {
