@@ -6021,20 +6021,25 @@ function dismissRotateWarning() {
 })();
 
 
-// ================= КАРТА УКРАЇНИ (12 ПАЗЛІВ) =================
+// ================= КАРТА УКРАЇНИ ПО ОБЛАСТЯХ (12 ПАЗЛІВ) =================
+const ukraineMapImg = new Image();
+ukraineMapImg.src = 'ukraine_map_oblasts.png';
+ukraineMapImg.loaded = false;
+ukraineMapImg.onload = () => { ukraineMapImg.loaded = true; if (typeof renderMapPuzzleUI === 'function') renderMapPuzzleUI(); };
+
 const UKRAINE_MAP_PIECES = [
-    { id: 0,  name: "Захід (Волинь / Карпати)",     nx: 0.08, ny: 0.28, nw: 0.20, nh: 0.30 },
-    { id: 1,  name: "Поділля та Буковина",          nx: 0.20, ny: 0.50, nw: 0.18, nh: 0.26 },
-    { id: 2,  name: "Житомирщина",                  nx: 0.26, ny: 0.24, nw: 0.17, nh: 0.24 },
-    { id: 3,  name: "Київщина та Чернігівщина",     nx: 0.40, ny: 0.12, nw: 0.20, nh: 0.28 },
-    { id: 4,  name: "Центр (Черкаси / Кіровоград)", nx: 0.40, ny: 0.38, nw: 0.19, nh: 0.24 },
-    { id: 5,  name: "Південь (Одеса / Миколаїв)",   nx: 0.32, ny: 0.62, nw: 0.22, nh: 0.24 },
-    { id: 6,  name: "Сумщина та Полтавщина",        nx: 0.58, ny: 0.18, nw: 0.18, nh: 0.26 },
-    { id: 7,  name: "Харківщина",                   nx: 0.74, ny: 0.20, nw: 0.16, nh: 0.25 },
-    { id: 8,  name: "Дніпропетровщина",             nx: 0.57, ny: 0.44, nw: 0.18, nh: 0.22 },
-    { id: 9,  name: "Запоріжжя та Херсонщина",      nx: 0.53, ny: 0.64, nw: 0.22, nh: 0.21 },
-    { id: 10, name: "Донеччина та Луганщина",       nx: 0.74, ny: 0.44, nw: 0.20, nh: 0.30 },
-    { id: 11, name: "Крим",                         nx: 0.58, ny: 0.83, nw: 0.24, nh: 0.15 }
+    { id: 0,  name: "Рів. 1 (Січ): Херсонська та Запорізька обл.",        nx: 0.54, ny: 0.55, nw: 0.29, nh: 0.23 },
+    { id: 1,  name: "Рів. 2 (Хмельниччина): Хмельницька та Тернопільська", nx: 0.15, ny: 0.23, nw: 0.18, nh: 0.27 },
+    { id: 2,  name: "Рів. 3: Волинська та Рівненська обл.",               nx: 0.08, ny: 0.07, nw: 0.22, nh: 0.22 },
+    { id: 3,  name: "Рів. 4 (Холодний Яр): Черкаська та Кіровоградська",  nx: 0.41, ny: 0.27, nw: 0.23, nh: 0.28 },
+    { id: 4,  name: "Рів. 5 (АТО/ООС): Київська та Житомирська обл.",     nx: 0.27, ny: 0.09, nw: 0.27, nh: 0.29 },
+    { id: 5,  name: "Рів. 6 (Зміїний): Одеська та Миколаївська обл.",     nx: 0.34, ny: 0.51, nw: 0.27, nh: 0.30 },
+    { id: 6,  name: "Рів. 7 (Чорнобаївка): Херсонська обл.",              nx: 0.52, ny: 0.60, nw: 0.20, nh: 0.19 },
+    { id: 7,  name: "Рів. 8 (Кримський міст): АР Крим",                   nx: 0.57, ny: 0.77, nw: 0.24, nh: 0.21 },
+    { id: 8,  name: "Рів. 9: Львівська, Закарпатська та Ів.-Франківська", nx: 0.01, ny: 0.26, nw: 0.19, nh: 0.33 },
+    { id: 9,  name: "Рів. 10: Вінницька та Чернівецька обл.",             nx: 0.14, ny: 0.31, nw: 0.29, nh: 0.28 },
+    { id: 10, name: "Рів. 11: Чернігівська та Сумська обл.",              nx: 0.45, ny: 0.01, nw: 0.29, nh: 0.26 },
+    { id: 11, name: "Рів. 12: Полтавська, Харківська, Дніпро, Донецьк, Луганськ", nx: 0.57, ny: 0.22, nw: 0.41, nh: 0.44 }
 ];
 
 const MAP_STORAGE_KEY = 'getman_ukraine_map_v1';
@@ -6146,14 +6151,20 @@ function renderMapPuzzleUI() {
     const mapX = 36, mapY = 20, mapW = W - 72, mapH = H - 40;
     mapSlotsRects = [];
 
-    // Silhouette cutout base
+    // Real Ukraine oblasts map background (dimmed silhouette)
     ctx.save();
-    drawUkraineSilhouettePath(ctx, mapX, mapY, mapW, mapH);
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
-    ctx.fill();
-    ctx.lineWidth = 3;
+    if (ukraineMapImg && ukraineMapImg.complete && ukraineMapImg.naturalWidth > 0) {
+        ctx.globalAlpha = 0.24;
+        ctx.drawImage(ukraineMapImg, mapX, mapY, mapW, mapH);
+        ctx.globalAlpha = 1.0;
+    } else {
+        drawUkraineSilhouettePath(ctx, mapX, mapY, mapW, mapH);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+        ctx.fill();
+    }
     ctx.strokeStyle = '#facc15';
-    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mapX, mapY, mapW, mapH);
     ctx.restore();
 
     // Draw 12 puzzle silhouette slots
@@ -6171,18 +6182,32 @@ function renderMapPuzzleUI() {
         ctx.beginPath();
         ctx.roundRect(sx, sy, sw, sh, 8);
         if (isPlaced) {
-            const grad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
-            grad.addColorStop(0, '#0057b7');
-            grad.addColorStop(0.52, '#0057b7');
-            grad.addColorStop(0.52, '#ffd700');
-            grad.addColorStop(1, '#ffd700');
-            ctx.fillStyle = grad;
-            ctx.fill();
+            if (ukraineMapImg && ukraineMapImg.complete && ukraineMapImg.naturalWidth > 0) {
+                ctx.save();
+                ctx.clip();
+                ctx.drawImage(
+                    ukraineMapImg,
+                    p.nx * ukraineMapImg.naturalWidth,
+                    p.ny * ukraineMapImg.naturalHeight,
+                    p.nw * ukraineMapImg.naturalWidth,
+                    p.nh * ukraineMapImg.naturalHeight,
+                    sx, sy, sw, sh
+                );
+                ctx.restore();
+            } else {
+                const grad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+                grad.addColorStop(0, '#0057b7');
+                grad.addColorStop(0.52, '#0057b7');
+                grad.addColorStop(0.52, '#ffd700');
+                grad.addColorStop(1, '#ffd700');
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
             ctx.strokeStyle = '#fef08a';
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 12px Arial';
+            ctx.font = 'bold 11px Arial';
             ctx.textAlign = 'center';
             ctx.fillText(`#${p.id + 1}`, sx + sw / 2, sy + sh / 2 + 4);
         } else {
