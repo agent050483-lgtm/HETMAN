@@ -1297,7 +1297,7 @@ let cameraY = 0;
 const GRAVITY = 0.65;
 
 // Збільшений розмір світу: довжина 3400px та 4 поверхи вгору!
-const LEVEL_WIDTH = 5600;
+const LEVEL_WIDTH = 7600;
 const LEVEL_FINISH_X = 5380;
 
 const BASE_PLAYER_W = 78;
@@ -1521,34 +1521,34 @@ function buildLevelPlatforms(lvl, groundY) {
         }));
     }
 
-    // ЕПОХА 1: Велика дистанція між островами без жодного накладання по X чи Y.
+    // ЕПОХА 1: Велика дистанція між островами без жодного накладання по X чи Y (ширший рівень 7600px).
     const layout = [
-        // 1-й ярус (groundY - 185)
-        { specIdx: 4, x: 240,  pathY: groundY - 185, w: 250 },
-        { specIdx: 0, x: 1280, pathY: groundY - 185, w: 280 },
-        { specIdx: 5, x: 2380, pathY: groundY - 185, w: 250 },
-        { specIdx: 1, x: 3420, pathY: groundY - 185, w: 280 },
-        { specIdx: 6, x: 4540, pathY: groundY - 185, w: 250 },
+        // 1-й ярус (groundY - 190)
+        { specIdx: 4, x: 220,  pathY: groundY - 190, w: 250 },
+        { specIdx: 0, x: 1120, pathY: groundY - 190, w: 280 },
+        { specIdx: 5, x: 2580, pathY: groundY - 190, w: 250 },
+        { specIdx: 1, x: 3520, pathY: groundY - 190, w: 280 },
+        { specIdx: 6, x: 5040, pathY: groundY - 190, w: 250 },
 
-        // 2-й ярус (groundY - 460: великий вертикальний інтервал, жодного перетину з 1-м ярусом)
-        { specIdx: 6, x: 740,  pathY: groundY - 460, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1840, pathY: groundY - 460, w: 275 },
-        { specIdx: 7, x: 2960, pathY: groundY - 460, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
-        { specIdx: 3, x: 4040, pathY: groundY - 460, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
+        // 2-й ярус (groundY - 490)
+        { specIdx: 6, x: 640,  pathY: groundY - 490, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
+        { specIdx: 1, x: 1620, pathY: groundY - 490, w: 275 },
+        { specIdx: 7, x: 3120, pathY: groundY - 490, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
+        { specIdx: 3, x: 4220, pathY: groundY - 490, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
 
-        // 3-й ярус (groundY - 735: великий вертикальний інтервал, жодного перетину з 2-м ярусом)
-        { specIdx: 2, x: 1260, pathY: groundY - 735, w: 275 },
-        { specIdx: 5, x: 2440, pathY: groundY - 735, w: 255 },
-        { specIdx: 0, x: 3580, pathY: groundY - 735, w: 280 },
+        // 3-й ярус (groundY - 790)
+        { specIdx: 2, x: 1180, pathY: groundY - 790, w: 275 },
+        { specIdx: 5, x: 2480, pathY: groundY - 790, w: 255 },
+        { specIdx: 0, x: 3780, pathY: groundY - 790, w: 280 },
 
-        // 4-й ярус (groundY - 1010: великий вертикальний інтервал, жодного перетину з 3-м ярусом)
-        { specIdx: 3, x: 1800, pathY: groundY - 1010, w: 285 },
-        { specIdx: 0, x: 3260, pathY: groundY - 1010, w: 290 }
+        // 4-й ярус (groundY - 1090)
+        { specIdx: 3, x: 1880, pathY: groundY - 1090, w: 285 },
+        { specIdx: 0, x: 3560, pathY: groundY - 1090, w: 290 }
     ];
 
     return layout.map((item, idx) => {
         const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-        const wideBoost = (sp.key === 'cossack_plat_wide_1' || sp.key === 'cossack_plat_wide_2') ? 2.5 : 1.0;
+        const wideBoost = (sp.key === 'cossack_plat_wide_1' || sp.key === 'cossack_plat_wide_2') ? 1.75 : 1.0;
         const scaledW = Math.round(item.w * scale * wideBoost);
         const drawH = Math.round(scaledW * (sp.natH / sp.natW));
         const walkOffset = Math.round(drawH * sp.walkRatio);
@@ -2619,17 +2619,26 @@ function update() {
         }
         if (en._climbCooldown > 0) en._climbCooldown--;
 
-        // Підйом ворога на сусідню вищу платформу / драбину
-        if (!en.flying && en._climbingTargetY === null && en._climbCooldown === 0 && typeof platforms !== 'undefined' && Array.isArray(platforms)) {
+        // Підйом ворога ТІЛЬКИ по драбині або по канату (ніякого польоту в повітрі!)
+        if (!en.flying && en._climbingTargetY === null && en._climbCooldown === 0) {
             const cx = en.x + en.w * 0.5;
-            const higher = platforms.find(p => p && p.y < en.y - 45 && (en.y - p.y) < 340 && cx >= p.x - 50 && cx <= p.x + p.w + 50);
-            if (higher && Math.random() < 0.02) {
-                en._climbingTargetY = higher.y - en.h;
+            const footY = en.y + en.h;
+            let climbObj = null;
+            if (typeof ladders !== 'undefined' && Array.isArray(ladders)) {
+                climbObj = ladders.find(l => l && cx >= l.x - 8 && cx <= l.x + l.w + 8 && footY >= l.y + 40 && footY <= l.y + l.h + 25);
+            }
+            if (!climbObj && typeof ropes !== 'undefined' && Array.isArray(ropes)) {
+                climbObj = ropes.find(r => r && Math.abs(cx - r.x) <= 26 && footY >= r.y + 40 && footY <= r.y + r.h + 25);
+            }
+            if (climbObj && Math.random() < 0.035) {
+                en._climbingTargetY = climbObj.y - en.h;
+                en._climbAnchorX = (climbObj.w ? climbObj.x + climbObj.w * 0.5 : climbObj.x) - en.w * 0.5;
                 en.vx = en.vx === 0 ? 1.8 : en.vx;
             }
         }
 
         if (en._climbingTargetY !== null) {
+            if (en._climbAnchorX !== undefined) en.x += (en._climbAnchorX - en.x) * 0.25;
             en.y -= 2.4;
             en.vy = 0;
             en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
@@ -2637,7 +2646,8 @@ function update() {
                 en.y = en._climbingTargetY;
                 en.baseY = en.y;
                 en._climbingTargetY = null;
-                en._climbCooldown = 320 + Math.floor(Math.random() * 260);
+                en._climbAnchorX = undefined;
+                en._climbCooldown = 360 + Math.floor(Math.random() * 260);
                 en._patrolMin = Math.max(0, en.x - 160);
                 en._patrolMax = en.x + 220;
             }
@@ -2699,6 +2709,29 @@ function update() {
             if (player.hp <= 0) {
                 endLevel(false);
                 return;
+            }
+        }
+    }
+
+    // Анти-хаос: вороги тримають дистанцію і не збиваються в одну купу
+    for (let i = 0; i < enemies.length; i++) {
+        const a = enemies[i];
+        if (!a || a.defeated || a.hp <= 0 || a.flying || a._climbingTargetY !== null) continue;
+        for (let j = i + 1; j < enemies.length; j++) {
+            const b = enemies[j];
+            if (!b || b.defeated || b.hp <= 0 || b.flying || b._climbingTargetY !== null) continue;
+            if (Math.abs((a.y + a.h) - (b.y + b.h)) > 65) continue;
+            const acx = a.x + a.w * 0.5;
+            const bcx = b.x + b.w * 0.5;
+            const dx = bcx - acx;
+            const minDist = 115;
+            if (Math.abs(dx) < minDist) {
+                const dir = dx >= 0 ? 1 : -1;
+                const push = (minDist - Math.abs(dx)) * 0.14;
+                a.x -= dir * push;
+                b.x += dir * push;
+                if (dir * a.vx > 0) a.vx = -a.vx;
+                if (dir * b.vx < 0) b.vx = -b.vx;
             }
         }
     }
