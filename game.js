@@ -8,7 +8,7 @@ const tankEnemyImgs = [0, 1, 2, 3].map(i => {
 });
 
 const javelinSoldierImg = new Image();
-javelinSoldierImg.src = 'javelin_soldier.png';
+javelinSoldierImg.src = 'javelin_soldier_2.png';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
