@@ -6570,6 +6570,19 @@ function openMapPuzzleModal(focusPieceId = null) {
     renderMapPuzzleUI();
 }
 
+function showPostPuzzleNavPrompt() {
+    const modal = document.getElementById('map-puzzle-modal');
+    if (modal) modal.classList.add('hidden');
+    const endModal = document.getElementById('end-modal');
+    const titleEl = document.getElementById('end-title');
+    const textEl = document.getElementById('end-text');
+    const puzBtn = document.getElementById('end-puzzle-btn');
+    if (puzBtn) puzBtn.classList.add('hidden');
+    if (titleEl) titleEl.innerText = '🧩 Пазл вставлено на карту України!';
+    if (textEl) textEl.innerText = 'Оберіть дію: перейти до наступного рівня або повернутися до меню рівнів.';
+    if (endModal) endModal.classList.remove('hidden');
+}
+
 function closeMapPuzzleModal() {
     const modal = document.getElementById('map-puzzle-modal');
     if (modal) modal.classList.add('hidden');
