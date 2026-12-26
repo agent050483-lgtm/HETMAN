@@ -4240,266 +4240,8 @@ function triggerMiniAction() {
         const rotated = st.piece[0].map((_, idx) => st.piece.map(row => row[idx]).reverse());
         st.piece = rotated;
     } else if (st.lvlIdx === 4) {
-        if (!st.tankInit) {
-            st.tankInit = true;
-            st.tankCols = 26;
-            st.tankRows = 13;
-            st.tankLives = 3;
-            st.tankSlowTimer = 0;
-            st.tankTanksDestroyed = 0;
-            st.tankDir = 0; // 0: up, 1: right, 2: down, 3: left
-            st.tankPlayer = { x: 11 * 24, y: 11 * 24, size: 22, cd: 0 };
-            st.tankBase = { x: 12.5 * 24, y: 11.5 * 24, alive: true };
-            st.tankBullets = [];
-            st.tankDebris = [];
-            st.tankPowerup = null;
-            st.tankGrid = [];
-            for (let r = 0; r < st.tankRows; r++) {
-                const row = [];
-                for (let c = 0; c < st.tankCols; c++) {
-                    if (r === 0 || r === st.tankRows - 1 || c === 0 || c === st.tankCols - 1) {
-                        row.push(2);
-                    } else if ((r === 11 && c >= 11 && c <= 14) || (r === 12 && (c === 11 || c === 14))) {
-                        row.push(1);
-                    } else if (r === 12 && (c === 12 || c === 13)) {
-                        row.push(0);
-                    } else if (c === 9 || c === 16) {
-                        row.push((r >= 2 && r <= 9) ? 3 : 0);
-                    } else if ((c === 5 || c === 19) && r >= 3 && r <= 8) {
-                        row.push(1);
-                    } else if ((r === 4 || r === 8) && ((c >= 2 && c <= 4) || (c >= 21 && c <= 23))) {
-                        row.push(4);
-                    } else {
-                        row.push(0);
-                    }
-                }
-                st.tankGrid.push(row);
-            }
-            st.tankEnemies = [
-                { x: 2 * 24, y: 1 * 24, size: 22, dir: 2, cd: 60, turnTimer: 40 },
-                { x: 13 * 24, y: 1 * 24, size: 22, dir: 2, cd: 90, turnTimer: 55 },
-                { x: 23 * 24, y: 1 * 24, size: 22, dir: 3, cd: 75, turnTimer: 50 }
-            ];
-        }
-
-        const tile = Math.min((W - 220) / st.tankCols, (H - 24) / st.tankRows);
-        const mapW = tile * st.tankCols;
-        const mapH = tile * st.tankRows;
-        const ox = Math.floor((W - mapW) * 0.5);
-        const oy = Math.floor((H - mapH) * 0.5);
-
-        if (st.tankSlowTimer > 0) st.tankSlowTimer--;
-        const baseEnemySpeed = 2.025;
-        const enemySpeed = (st.tankSlowTimer > 0 ? baseEnemySpeed / 1.5 : baseEnemySpeed) * (tile / 24);
-        const playerSpeed = 2.6 * (tile / 24);
-
-        const canMove = (nx, ny, size) => {
-            const corners = [[nx, ny], [nx + size, ny], [nx, ny + size], [nx + size, ny + size]];
-            for (const [px, py] of corners) {
-                const c = Math.floor(px / tile);
-                const r = Math.floor(py / tile);
-                if (r < 0 || r >= st.tankRows || c < 0 || c >= st.tankCols) return false;
-                const t = st.tankGrid[r][c];
-                if (t === 1 || t === 2 || t === 3) return false;
-            }
-            return true;
-        };
-
-        const p = st.tankPlayer;
-        let dx = 0, dy = 0;
-        if (U) { dy = -1; st.tankDir = 0; }
-        else if (R) { dx = 1; st.tankDir = 1; }
-        else if (D) { dy = 1; st.tankDir = 2; }
-        else if (L) { dx = -1; st.tankDir = 3; }
-        if (dx || dy) {
-            const nx = p.x + dx * playerSpeed;
-            const ny = p.y + dy * playerSpeed;
-            if (canMove(nx, ny, p.size * (tile / 24))) { p.x = nx; p.y = ny; }
-        }
-        if (p.cd > 0) p.cd--;
-        if ((keys.space || keys.action || mgInput.action || st.tankFireQueued) && p.cd === 0) {
-            st.tankFireQueued = false;
-            p.cd = 22;
-            const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-            const [vx, vy] = dirs[st.tankDir];
-            st.tankBullets.push({
-                x: p.x + p.size * 0.5, y: p.y + p.size * 0.5,
-                vx: vx * 6.5 * (tile / 24), vy: vy * 6.5 * (tile / 24),
-                fromPlayer: true, life: 95
-            });
-        }
-
-        if (!st.tankPowerup && Math.random() < 0.0025) {
-            st.tankPowerup = { x: (6 + Math.floor(Math.random() * 14)) * tile, y: (3 + Math.floor(Math.random() * 7)) * tile, ttl: 480 };
-        }
-        if (st.tankPowerup) {
-            st.tankPowerup.ttl--;
-            if (Math.hypot(p.x - st.tankPowerup.x, p.y - st.tankPowerup.y) < tile * 1.2) {
-                st.tankSlowTimer = 420;
-                st.tankPowerup = null;
-            } else if (st.tankPowerup.ttl <= 0) {
-                st.tankPowerup = null;
-            }
-        }
-
-        const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-        while (st.tankEnemies.length < 3) {
-            const spawns = [2 * tile, 13 * tile, 23 * tile];
-            st.tankEnemies.push({
-                x: spawns[Math.floor(Math.random() * spawns.length)],
-                y: tile,
-                size: 22,
-                dir: 2,
-                cd: 65 + Math.floor(Math.random() * 40),
-                turnTimer: 35 + Math.floor(Math.random() * 40)
-            });
-        }
-
-        for (let i = st.tankEnemies.length - 1; i >= 0; i--) {
-            const e = st.tankEnemies[i];
-            e.turnTimer--;
-            const [vx, vy] = dirs[e.dir];
-            const nx = e.x + vx * enemySpeed;
-            const ny = e.y + vy * enemySpeed;
-            if (canMove(nx, ny, e.size * (tile / 24))) {
-                e.x = nx; e.y = ny;
-            } else if (e.turnTimer <= 0) {
-                e.dir = Math.floor(Math.random() * 4);
-                e.turnTimer = 25 + Math.floor(Math.random() * 45);
-            }
-            if (e.turnTimer <= 0) {
-                e.dir = Math.random() < 0.35 ? 2 : Math.floor(Math.random() * 4);
-                e.turnTimer = 35 + Math.floor(Math.random() * 55);
-            }
-            if (e.cd > 0) e.cd--;
-            if (e.cd === 0) {
-                e.cd = 75 + Math.floor(Math.random() * 65);
-                const [bx, by] = dirs[e.dir];
-                st.tankBullets.push({
-                    x: e.x + e.size * 0.5, y: e.y + e.size * 0.5,
-                    vx: bx * 4.4 * (tile / 24), vy: by * 4.4 * (tile / 24),
-                    fromPlayer: false, life: 95
-                });
-            }
-        }
-
-        for (let i = st.tankBullets.length - 1; i >= 0; i--) {
-            const b = st.tankBullets[i];
-            b.x += b.vx; b.y += b.vy; b.life--;
-            const c = Math.floor(b.x / tile);
-            const r = Math.floor(b.y / tile);
-            let remove = b.life <= 0;
-            if (!remove && r >= 0 && r < st.tankRows && c >= 0 && c < st.tankCols) {
-                const t = st.tankGrid[r][c];
-                if (t === 1) {
-                    st.tankGrid[r][c] = 0;
-                    remove = true;
-                    const pieces = b.fromPlayer ? 10 : 5;
-                    for (let k = 0; k < pieces; k++) {
-                        st.tankDebris.push({
-                            x: ox + b.x, y: oy + b.y,
-                            vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6,
-                            life: 24 + Math.floor(Math.random() * 14)
-                        });
-                    }
-                } else if (t === 2) {
-                    remove = true;
-                }
-            }
-            if (!remove && b.fromPlayer) {
-                for (let j = st.tankEnemies.length - 1; j >= 0; j--) {
-                    const e = st.tankEnemies[j];
-                    if (Math.abs(b.x - (e.x + tile * 0.5)) < tile * 0.78 && Math.abs(b.y - (e.y + tile * 0.5)) < tile * 0.78) {
-                        st.tankEnemies.splice(j, 1);
-                        st.tankTanksDestroyed++;
-                        st.coins = (st.coins || 0) + 5;
-                        remove = true;
-                        for (let k = 0; k < 20; k++) {
-                            st.tankDebris.push({
-                                x: ox + e.x + tile * 0.5, y: oy + e.y + tile * 0.5,
-                                vx: (Math.random() - 0.5) * 8.5, vy: (Math.random() - 0.5) * 8.5,
-                                life: 36, color: k % 2 ? '#ff9800' : '#ffeb3b'
-                            });
-                        }
-                        break;
-                    }
-                }
-            } else if (!remove && !b.fromPlayer) {
-                if (Math.hypot(b.x - (p.x + tile * 0.5), b.y - (p.y + tile * 0.5)) < tile * 0.72) {
-                    st.tankLives--;
-                    remove = true;
-                    if (st.tankLives <= 0) { showMiniGameEndOverlay(st, 'Козака підбито!'); return; }
-                }
-                if (Math.hypot(b.x - st.tankBase.x, b.y - st.tankBase.y) < tile * 0.95) {
-                    st.tankBase.alive = false;
-                    showMiniGameEndOverlay(st, 'Тризуб втрачено!');
-                    return;
-                }
-            }
-            if (remove) st.tankBullets.splice(i, 1);
-        }
-
-        ctx.fillStyle = '#07090d';
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(ox, oy, mapW, mapH);
-
-        for (let r = 0; r < st.tankRows; r++) {
-            for (let c = 0; c < st.tankCols; c++) {
-                const t = st.tankGrid[r][c];
-                const x = ox + c * tile, y = oy + r * tile;
-                if (t === 1) { ctx.fillStyle = '#b84a27'; ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2); }
-                else if (t === 2) { ctx.fillStyle = '#9aa5b1'; ctx.fillRect(x + 1, y + 1, tile - 2, tile - 2); }
-                else if (t === 3) { ctx.fillStyle = '#1e6bd6'; ctx.fillRect(x, y, tile, tile); }
-                else if (t === 4) { ctx.fillStyle = '#2e7d32'; ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4); }
-            }
-        }
-
-        ctx.fillStyle = '#ffd54f';
-        ctx.font = `bold ${Math.round(tile * 1.35)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('🔱', ox + st.tankBase.x, oy + st.tankBase.y + tile * 0.45);
-
-        ctx.fillStyle = '#7cb342';
-        ctx.fillRect(ox + p.x, oy + p.y, tile * 0.9, tile * 0.9);
-        ctx.fillStyle = '#ffd54f';
-        ctx.font = `${Math.round(tile * 0.85)}px sans-serif`;
-        ctx.fillText('🚀', ox + p.x + tile * 0.45, oy + p.y + tile * 0.72);
-
-        for (const e of st.tankEnemies) {
-            ctx.fillStyle = st.tankSlowTimer > 0 ? '#64b5f6' : '#8d876a';
-            ctx.fillRect(ox + e.x, oy + e.y, tile * 0.9, tile * 0.9);
-            ctx.fillStyle = '#111';
-            ctx.font = `bold ${Math.round(tile * 0.55)}px monospace`;
-            ctx.fillText('Z', ox + e.x + tile * 0.45, oy + e.y + tile * 0.65);
-        }
-
-        if (st.tankPowerup) {
-            ctx.font = `${Math.round(tile * 0.9)}px sans-serif`;
-            ctx.fillText('⏰', ox + st.tankPowerup.x + tile * 0.45, oy + st.tankPowerup.y + tile * 0.75);
-        }
-
-        for (const b of st.tankBullets) {
-            ctx.fillStyle = b.fromPlayer ? '#fff59d' : '#ff5252';
-            ctx.fillRect(ox + b.x - 4, oy + b.y - 4, 8, 8);
-        }
-        for (let i = st.tankDebris.length - 1; i >= 0; i--) {
-            const d = st.tankDebris[i];
-            d.x += d.vx; d.y += d.vy; d.life--;
-            ctx.fillStyle = d.color || '#d86438';
-            ctx.fillRect(d.x, d.y, 5, 5);
-            if (d.life <= 0) st.tankDebris.splice(i, 1);
-        }
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`❤️ x ${st.tankLives}`, ox + mapW + 14, oy + 40);
-        ctx.fillText(`💥 ${st.tankTanksDestroyed}`, ox + mapW + 14, oy + 68);
-        if (st.tankSlowTimer > 0) {
-            ctx.fillStyle = '#64b5f6';
-            ctx.fillText(`⏰ ${Math.ceil(st.tankSlowTimer / 60)}с`, ox + mapW + 14, oy + 98);
-        }
+        st.tankFireQueued = true;
+        if (typeof playSfx === 'function') playSfx('pistol');
     } else if (st.lvlIdx === 5) {
         if (!st.neptuneTorpedo) {
             const cvs = document.getElementById('minigameCanvas');
@@ -6490,18 +6232,18 @@ ukraineMapImg.loaded = false;
 ukraineMapImg.onload = () => { ukraineMapImg.loaded = true; if (typeof renderMapPuzzleUI === 'function') renderMapPuzzleUI(); };
 
 const UKRAINE_MAP_PIECES = [
-    { id: 0,  name: "Рів. 1 (Січ): Херсонська та Запорізька обл.",        nx: 0.54, ny: 0.55, nw: 0.29, nh: 0.23 },
-    { id: 1,  name: "Рів. 2 (Хмельниччина): Хмельницька та Тернопільська", nx: 0.15, ny: 0.23, nw: 0.18, nh: 0.27 },
-    { id: 2,  name: "Рів. 3: Волинська та Рівненська обл.",               nx: 0.08, ny: 0.07, nw: 0.22, nh: 0.22 },
-    { id: 3,  name: "Рів. 4 (Холодний Яр): Черкаська та Кіровоградська",  nx: 0.41, ny: 0.27, nw: 0.23, nh: 0.28 },
-    { id: 4,  name: "Рів. 5 (АТО/ООС): Київська та Житомирська обл.",     nx: 0.27, ny: 0.09, nw: 0.27, nh: 0.29 },
-    { id: 5,  name: "Рів. 6 (Зміїний): Одеська та Миколаївська обл.",     nx: 0.34, ny: 0.51, nw: 0.27, nh: 0.30 },
-    { id: 6,  name: "Рів. 7 (Чорнобаївка): Херсонська обл.",              nx: 0.52, ny: 0.60, nw: 0.20, nh: 0.19 },
-    { id: 7,  name: "Рів. 8 (Кримський міст): АР Крим",                   nx: 0.57, ny: 0.77, nw: 0.24, nh: 0.21 },
-    { id: 8,  name: "Рів. 9: Львівська, Закарпатська та Ів.-Франківська", nx: 0.01, ny: 0.26, nw: 0.19, nh: 0.33 },
-    { id: 9,  name: "Рів. 10: Вінницька та Чернівецька обл.",             nx: 0.14, ny: 0.31, nw: 0.29, nh: 0.28 },
-    { id: 10, name: "Рів. 11: Чернігівська та Сумська обл.",              nx: 0.45, ny: 0.01, nw: 0.29, nh: 0.26 },
-    { id: 11, name: "Рів. 12: Полтавська, Харківська, Дніпро, Донецьк, Луганськ", nx: 0.57, ny: 0.22, nw: 0.41, nh: 0.44 }
+    { id: 0,  name: "Січ і Запоріжжя",        poly: [[0.56,0.54],[0.76,0.52],[0.81,0.63],[0.72,0.75],[0.58,0.72],[0.55,0.62]], nx: 0.56, ny: 0.54, nw: 0.24, nh: 0.24 },
+    { id: 1,  name: "Поділля і Галичина",      poly: [[0.20,0.34],[0.31,0.32],[0.35,0.44],[0.32,0.58],[0.21,0.56],[0.19,0.45]], nx: 0.20, ny: 0.34, nw: 0.16, nh: 0.24 },
+    { id: 2,  name: "Холодний Яр і Центр",     poly: [[0.41,0.44],[0.56,0.43],[0.61,0.55],[0.56,0.66],[0.42,0.64],[0.40,0.54]], nx: 0.42, ny: 0.44, nw: 0.20, nh: 0.22 },
+    { id: 3,  name: "Гетьманщина і Північ",    poly: [[0.48,0.12],[0.68,0.14],[0.72,0.26],[0.64,0.34],[0.49,0.31],[0.47,0.21]], nx: 0.48, ny: 0.12, nw: 0.24, nh: 0.22 },
+    { id: 4,  name: "АТО/ООС — Східний рубіж", poly: [[0.76,0.46],[0.94,0.48],[0.96,0.64],[0.86,0.73],[0.75,0.65],[0.74,0.55]], nx: 0.76, ny: 0.46, nw: 0.20, nh: 0.26 },
+    { id: 5,  name: "Зміїний і Причорномор'я", poly: [[0.37,0.66],[0.55,0.65],[0.59,0.77],[0.48,0.88],[0.35,0.82],[0.36,0.73]], nx: 0.37, ny: 0.66, nw: 0.22, nh: 0.22 },
+    { id: 6,  name: "Кримський міст — Крим",   poly: [[0.60,0.80],[0.79,0.77],[0.85,0.88],[0.74,0.97],[0.62,0.92],[0.58,0.86]], nx: 0.60, ny: 0.78, nw: 0.24, nh: 0.20 },
+    { id: 7,  name: "Південний фронт",          poly: [[0.54,0.68],[0.75,0.67],[0.79,0.77],[0.66,0.84],[0.53,0.79]], nx: 0.54, ny: 0.68, nw: 0.24, nh: 0.20 },
+    { id: 8,  name: "Київщина і Житомирщина",  poly: [[0.33,0.22],[0.50,0.20],[0.54,0.34],[0.46,0.44],[0.33,0.42],[0.31,0.32]], nx: 0.34, ny: 0.22, nw: 0.22, nh: 0.22 },
+    { id: 9,  name: "Слобожанщина",            poly: [[0.65,0.28],[0.85,0.30],[0.88,0.45],[0.76,0.52],[0.64,0.46],[0.63,0.36]], nx: 0.64, ny: 0.28, nw: 0.24, nh: 0.24 },
+    { id: 10, name: "Волинь і Карпати",        poly: [[0.07,0.18],[0.25,0.16],[0.31,0.29],[0.24,0.44],[0.09,0.41],[0.05,0.29]], nx: 0.08, ny: 0.18, nw: 0.22, nh: 0.26 },
+    { id: 11, name: "Буковина і Закарпаття",   poly: [[0.04,0.47],[0.21,0.46],[0.25,0.61],[0.18,0.74],[0.05,0.69],[0.02,0.58]], nx: 0.05, ny: 0.48, nw: 0.20, nh: 0.24 }
 ];
 
 const MAP_STORAGE_KEY = 'getman_ukraine_map_v1';
@@ -6655,7 +6397,15 @@ function renderMapPuzzleUI() {
 
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(sx, sy, sw, sh, 8);
+        if (Array.isArray(p.poly) && p.poly.length >= 3) {
+            ctx.moveTo(mapX + p.poly[0][0] * mapW, mapY + p.poly[0][1] * mapH);
+            for (let pi = 1; pi < p.poly.length; pi++) {
+                ctx.lineTo(mapX + p.poly[pi][0] * mapW, mapY + p.poly[pi][1] * mapH);
+            }
+            ctx.closePath();
+        } else {
+            ctx.roundRect(sx, sy, sw, sh, 8);
+        }
         if (isPlaced) {
             if (ukraineMapImg && ukraineMapImg.complete && ukraineMapImg.naturalWidth > 0) {
                 ctx.save();
