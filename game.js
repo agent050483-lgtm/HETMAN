@@ -1,3 +1,14 @@
+
+const javelinSoldierImg2 = new Image();
+javelinSoldierImg2.src = 'javelin_soldier_2.png';
+const tankEnemyImgs = [0, 1, 2, 3].map(i => {
+    const im = new Image();
+    im.src = `enemy_tank_${i}.png`;
+    return im;
+});
+
+const javelinSoldierImg = new Image();
+javelinSoldierImg.src = 'javelin_soldier.png';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -6384,7 +6395,7 @@ function renderMapPuzzleUI() {
     ctx.strokeRect(mapX, mapY, mapW, mapH);
     ctx.restore();
 
-    // Draw 12 puzzle silhouette slots
+    // Draw 12 thematic oblast puzzle shapes (2-3 oblasts per level)
     for (const p of UKRAINE_MAP_PIECES) {
         const sx = mapX + p.nx * mapW;
         const sy = mapY + p.ny * mapH;
@@ -6400,54 +6411,48 @@ function renderMapPuzzleUI() {
         if (Array.isArray(p.poly) && p.poly.length >= 3) {
             ctx.moveTo(mapX + p.poly[0][0] * mapW, mapY + p.poly[0][1] * mapH);
             for (let pi = 1; pi < p.poly.length; pi++) {
-                ctx.lineTo(mapX + p.poly[pi][0] * mapW, mapY + p.poly[pi][1] * mapH);
+                const [x0, y0] = [mapX + p.poly[pi - 1][0] * mapW, mapY + p.poly[pi - 1][1] * mapH];
+                const [x1, y1] = [mapX + p.poly[pi][0] * mapW, mapY + p.poly[pi][1] * mapH];
+                const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+                const nx = -(y1 - y0) * 0.14, ny = (x1 - x0) * 0.14;
+                ctx.quadraticCurveTo(mx + nx, my + ny, x1, y1);
             }
             ctx.closePath();
         } else {
-            ctx.roundRect(sx, sy, sw, sh, 8);
+            ctx.rect(sx, sy, sw, sh);
         }
+
         if (isPlaced) {
             if (ukraineMapImg && ukraineMapImg.complete && ukraineMapImg.naturalWidth > 0) {
                 ctx.save();
                 ctx.clip();
-                ctx.drawImage(
-                    ukraineMapImg,
-                    p.nx * ukraineMapImg.naturalWidth,
-                    p.ny * ukraineMapImg.naturalHeight,
-                    p.nw * ukraineMapImg.naturalWidth,
-                    p.nh * ukraineMapImg.naturalHeight,
-                    sx, sy, sw, sh
-                );
+                ctx.drawImage(ukraineMapImg, mapX, mapY, mapW, mapH);
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+                ctx.fillRect(mapX, mapY, mapW, mapH);
                 ctx.restore();
             } else {
-                const grad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
-                grad.addColorStop(0, '#0057b7');
-                grad.addColorStop(0.52, '#0057b7');
-                grad.addColorStop(0.52, '#ffd700');
-                grad.addColorStop(1, '#ffd700');
-                ctx.fillStyle = grad;
+                ctx.fillStyle = '#0057b7';
                 ctx.fill();
             }
             ctx.strokeStyle = '#fef08a';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.5;
             ctx.stroke();
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 11px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText(`#${p.id + 1}`, sx + sw / 2, sy + sh / 2 + 4);
         } else {
-            ctx.fillStyle = isTargetHint ? 'rgba(250, 204, 21, 0.25)' : 'rgba(15, 23, 42, 0.72)';
+            ctx.fillStyle = isTargetHint ? 'rgba(250, 204, 21, 0.28)' : 'rgba(15, 23, 42, 0.58)';
             ctx.fill();
-            ctx.setLineDash([6, 4]);
-            ctx.strokeStyle = isTargetHint ? '#fde047' : '#94a3b8';
-            ctx.lineWidth = isTargetHint ? 3 : 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = isTargetHint ? '#fde047' : '#e2e8f0';
+            ctx.lineWidth = isTargetHint ? 3 : 1.6;
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = isTargetHint ? '#fef08a' : '#cbd5e1';
-            ctx.font = 'bold 12px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText(`СИЛУЕТ #${p.id + 1}`, sx + sw / 2, sy + sh / 2 + 4);
         }
+
+        const cx = mapX + (p.nx + p.nw * 0.5) * mapW;
+        const cy = mapY + (p.ny + p.nh * 0.5) * mapH;
+        ctx.fillStyle = isPlaced ? '#0f172a' : '#f8fafc';
+        ctx.font = 'bold 10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(`#${p.id + 1}`, cx, cy + 3);
         ctx.restore();
     }
 
