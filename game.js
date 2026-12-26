@@ -1548,7 +1548,8 @@ function buildLevelPlatforms(lvl, groundY) {
 
     return layout.map((item, idx) => {
         const sp = COSSACK_PLAT_CATALOG[item.specIdx];
-        const scaledW = Math.round(item.w * scale);
+        const wideBoost = (sp.key === 'cossack_plat_wide_1' || sp.key === 'cossack_plat_wide_2') ? 2.5 : 1.0;
+        const scaledW = Math.round(item.w * scale * wideBoost);
         const drawH = Math.round(scaledW * (sp.natH / sp.natW));
         const walkOffset = Math.round(drawH * sp.walkRatio);
         return {
@@ -2607,38 +2608,84 @@ function update() {
         const isStreltsy = (en.spriteKey === 'enemy_b1_6');
         const isPikeman = (en.spriteKey === 'enemy_b1_5');
         const isNearPlayer = (isStreltsy || isPikeman) && Math.abs(distX) <= 155 && distY <= 105;
-        if (isNearPlayer) {
-            en.facingDir = distX >= 0 ? 1 : -1;
-            en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
-            en.x += en.vx * 0.35;
-        } else {
-            en.facingDir = en.vx < 0 ? -1 : 1;
-            en.axeSwingTimer = 0;
+        if (en._aiInit === undefined) {
+            en._aiInit = true;
+            en._baseRange = en.range || 240;
+            en._patrolMin = en.startX;
+            en._patrolMax = en.startX + en._baseRange;
+            en._turnCount = 0;
+            en._climbCooldown = 180 + Math.floor(Math.random() * 240);
+            en._climbingTargetY = null;
+        }
+        if (en._climbCooldown > 0) en._climbCooldown--;
+
+        // Підйом ворога на сусідню вищу платформу / драбину
+        if (!en.flying && en._climbingTargetY === null && en._climbCooldown === 0 && typeof platforms !== 'undefined' && Array.isArray(platforms)) {
+            const cx = en.x + en.w * 0.5;
+            const higher = platforms.find(p => p && p.y < en.y - 45 && (en.y - p.y) < 340 && cx >= p.x - 50 && cx <= p.x + p.w + 50);
+            if (higher && Math.random() < 0.02) {
+                en._climbingTargetY = higher.y - en.h;
+                en.vx = en.vx === 0 ? 1.8 : en.vx;
+            }
+        }
+
+        if (en._climbingTargetY !== null) {
+            en.y -= 2.4;
+            en.vy = 0;
             en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
-            en.x += en.vx;
-        }
-        if (en.x > en.startX + en.range) {
-            en.x = en.startX + en.range;
-            en.vx = -Math.abs(en.vx);
-        } else if (en.x < en.startX) {
-            en.x = en.startX;
-            en.vx = Math.abs(en.vx);
-        }
-        if (en.flying) {
-            en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
+            if (en.y <= en._climbingTargetY) {
+                en.y = en._climbingTargetY;
+                en.baseY = en.y;
+                en._climbingTargetY = null;
+                en._climbCooldown = 320 + Math.floor(Math.random() * 260);
+                en._patrolMin = Math.max(0, en.x - 160);
+                en._patrolMax = en.x + 220;
+            }
         } else {
-            let floorY = groundY;
-            for (let plat of platforms) {
-                const footCenterX = en.x + en.w * 0.5;
-                if (footCenterX >= plat.x && footCenterX <= plat.x + plat.w && plat.y >= en.y + en.h * 0.5) {
-                    if (plat.y < floorY) floorY = plat.y;
+            if (isNearPlayer) {
+                en.facingDir = distX >= 0 ? 1 : -1;
+                en.axeSwingTimer = (en.axeSwingTimer || 0) + 1;
+                en.x += en.vx * 0.35;
+            } else {
+                en.facingDir = en.vx < 0 ? -1 : 1;
+                en.axeSwingTimer = 0;
+                en.walkAnimTimer = (en.walkAnimTimer || 0) + 1;
+                en.x += en.vx;
+            }
+            if (en.x > en._patrolMax) {
+                en._turnCount++;
+                // На кожен 3-й поворот ворог йде значно далі, ніж перед цим
+                if (en._turnCount % 3 === 0) {
+                    en._patrolMax += Math.round(en._baseRange * (0.6 + Math.random() * 0.8));
+                } else {
+                    en.x = en._patrolMax;
+                    en.vx = -Math.abs(en.vx);
+                }
+            } else if (en.x < en._patrolMin) {
+                en._turnCount++;
+                if (en._turnCount % 3 === 0) {
+                    en._patrolMin = Math.max(0, en._patrolMin - Math.round(en._baseRange * (0.6 + Math.random() * 0.8)));
+                } else {
+                    en.x = en._patrolMin;
+                    en.vx = Math.abs(en.vx);
                 }
             }
-            en.vy = (en.vy || 0) + GRAVITY;
-            en.y += en.vy;
-            if (en.y + en.h >= floorY) {
-                en.y = floorY - en.h;
-                en.vy = 0;
+            if (en.flying) {
+                en.y = en.baseY + Math.sin(nowSec * 2.1 + en.startX) * 18;
+            } else {
+                let floorY = groundY;
+                for (let plat of platforms) {
+                    const footCenterX = en.x + en.w * 0.5;
+                    if (footCenterX >= plat.x && footCenterX <= plat.x + plat.w && plat.y >= en.y + en.h * 0.5) {
+                        if (plat.y < floorY) floorY = plat.y;
+                    }
+                }
+                en.vy = (en.vy || 0) + GRAVITY;
+                en.y += en.vy;
+                if (en.y + en.h >= floorY) {
+                    en.y = floorY - en.h;
+                    en.vy = 0;
+                }
             }
         }
 
