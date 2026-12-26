@@ -593,7 +593,8 @@ function playEnemyOggVoice(en, text) {
             enemyVoiceAudio.currentTime = 0;
         }
         const aud = new Audio(file);
-        aud.volume = 0.95;
+        aud.volume = 1.0;
+        aud.playbackRate = 0.94;
         enemyVoiceAudio = aud;
         aud.play().catch(() => {});
         return true;
@@ -626,9 +627,9 @@ function speakEnemyPhrase(en, text) {
             pool.find(v => !femaleHints.some(h => (v.name || '').toLowerCase().includes(h))) ||
             null;
         if (chosenMale) utter.voice = chosenMale;
-        utter.rate = en.era === 2 ? 1.12 : 0.98;
-        utter.pitch = en.era === 2 ? 0.62 : (en.spriteKey === 'enemy_b1_1' ? 0.72 : 0.78);
-        utter.volume = 0.9;
+        utter.rate = en.era === 2 ? 0.94 : 0.86;
+        utter.pitch = en.era === 2 ? 0.42 : (en.spriteKey === 'enemy_b1_1' ? 0.48 : 0.52);
+        utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
     } catch (e) {}
 }
@@ -1398,8 +1399,8 @@ function onEnemyDefeated(en) {
 }
 
 const COSSACK_PLAT_CATALOG = [
-    { key: 'cossack_plat_wide_1', natW: 1411, natH: 395, walkRatio: 0.2810 },
-    { key: 'cossack_plat_wide_2', natW: 1433, natH: 325, walkRatio: 0.3231 },
+    { key: 'cossack_plat_wide_1', natW: 3528, natH: 988, walkRatio: 0.2810 },
+    { key: 'cossack_plat_wide_2', natW: 3583, natH: 813, walkRatio: 0.3231 },
     { key: 'cossack_plat_wide_3', natW: 1460, natH: 371, walkRatio: 0.3854 },
     { key: 'cossack_plat_wide_4', natW: 1493, natH: 330, walkRatio: 0.3879 },
     { key: 'cossack_plat_isl_1',  natW: 1226, natH: 510, walkRatio: 0.3588 },
@@ -2173,6 +2174,68 @@ function spawnParticles(x, y, color, count) {
 
 function rectIntersect(x1, y1, w1, h1, x2, y2, w2, h2) {
     return x2 < x1 + w1 && x2 + w2 > x1 && y2 < y1 + h1 && y2 + h2 > y1;
+}
+
+
+function updateEnemySmartAI(en, groundY) {
+    if (!en || en.defeated || en.hp <= 0) return;
+    if (en._aiSeed === undefined) {
+        en._aiSeed = Math.random() * 1000;
+        en._patrolDir = (Math.random() < 0.5 ? -1 : 1);
+        en._patrolStepsLeft = 2 + Math.floor(Math.random() * 4);
+        en._patrolRange = (120 + Math.random() * 240) * (1 + Math.random() * 0.6);
+        en._anchorX = en.x;
+        en._climbCooldown = 0;
+        en._climbingDir = 0;
+        en._targetY = null;
+    }
+    if (en._climbCooldown > 0) en._climbCooldown--;
+
+    if (Math.random() < 0.008) {
+        if (en._patrolStepsLeft > 0) {
+            en._patrolRange = Math.min(680, en._patrolRange * (1.25 + Math.random() * 0.45));
+            en._patrolStepsLeft--;
+        } else {
+            en._patrolDir *= -1;
+            en._patrolStepsLeft = 2 + Math.floor(Math.random() * 4);
+            en._patrolRange = 110 + Math.random() * 260;
+            en._anchorX = en.x;
+        }
+    }
+
+    if (en._climbingDir === 0 && en._climbCooldown === 0 && typeof platforms !== 'undefined' && Array.isArray(platforms) && platforms.length > 0 && Math.random() < 0.012) {
+        const cx = en.x + (en.w || 40) * 0.5;
+        const cand = platforms.find(p => p && p.y < en.y - 30 && cx >= p.x - 30 && cx <= p.x + (p.w || 200) + 30);
+        if (cand) {
+            en._climbingDir = -1;
+            en._targetY = cand.y - (en.h || 70);
+        }
+    }
+
+    if (en._climbingDir !== 0) {
+        const climbSpeed = 2.1;
+        en.y += en._climbingDir * climbSpeed;
+        en.baseY = en.y;
+        en.supportY = en.y;
+        if (en._targetY !== null && en.y <= en._targetY) {
+            en.y = en._targetY;
+            en.baseY = en.y;
+            en.supportY = en.y;
+            en._climbingDir = 0;
+            en._targetY = null;
+            en._climbCooldown = 360 + Math.floor(Math.random() * 300);
+        }
+        return;
+    }
+
+    const speed = (en.speed || 1.35) * (0.85 + 0.35 * Math.sin(performance.now() * 0.001 + en._aiSeed));
+    en.x += en._patrolDir * speed;
+    en.facing = en._patrolDir;
+
+    if (Math.abs(en.x - en._anchorX) > en._patrolRange) {
+        en._patrolDir *= -1;
+        en._anchorX = en.x;
+    }
 }
 
 function update() {
