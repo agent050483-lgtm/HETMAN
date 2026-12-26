@@ -6523,3 +6523,366 @@ function initMapPuzzleCanvasEvents() {
         }
     });
 }
+
+
+// ============================================================================
+// STANDALONE REBUILT MINI-GAME: ТАНКИ (5-й рівень)
+// ============================================================================
+const TANKS_V32_SOLDIER_IMG = new Image();
+TANKS_V32_SOLDIER_IMG.src = 'javelin_soldier_2.png';
+const TANKS_V32_ENEMY_IMGS = [0, 1, 2, 3].map(i => {
+    const im = new Image();
+    im.src = `enemy_tank_${i}.png`;
+    return im;
+});
+
+function initTanksV32(st) {
+    const cols = 26, rows = 14;
+    const mapStr = [
+        '50000000030000003000000005',
+        '01100110030111003011001100',
+        '01100110030121003011001100',
+        '00004400030000003011001100',
+        '01104411030110013011001100',
+        '01100011030110013011001100',
+        '33333333330110013333333333',
+        '20000000000155100000000002',
+        '00110111000155100011011100',
+        '00110003000000000011022100',
+        '00000003333333333300022000',
+        '01100110000111000044011000',
+        '04400110001161100044011000',
+        '54400000001000100044000005'
+    ];
+    st.v32Init = true;
+    st.v32Cols = cols;
+    st.v32Rows = rows;
+    st.v32Grid = mapStr.map(row => row.split('').map(c => parseInt(c, 10)));
+    st.v32Player = { x: 8 * 24, y: 12 * 24, dir: 1, cd: 0, hp: 3 };
+    st.v32Bullets = [];
+    st.v32Enemies = [
+        { x: 2 * 24,  y: 1 * 24, dir: 2, type: 0, hp: 1, maxHp: 1, spd: 1.55, cd: 70, turn: 40 },
+        { x: 12 * 24, y: 1 * 24, dir: 2, type: 1, hp: 1, maxHp: 1, spd: 1.25, cd: 85, turn: 50 },
+        { x: 20 * 24, y: 1 * 24, dir: 2, type: 2, hp: 2, maxHp: 2, spd: 0.95, cd: 65, turn: 45 },
+        { x: 23 * 24, y: 3 * 24, dir: 3, type: 3, hp: 2, maxHp: 2, spd: 0.72, cd: 80, turn: 55 }
+    ];
+    st.v32Debris = [];
+    st.tankLives = 3;
+    st.tankTanksDestroyed = 0;
+    st.v32Stage = 1;
+}
+
+function v32IsSolid(st, gx, gy, isBullet) {
+    if (gx < 0 || gy < 0 || gx >= st.v32Cols || gy >= st.v32Rows) return true;
+    const t = st.v32Grid[gy][gx];
+    if (isBullet) return t === 1 || t === 2 || t === 6;
+    return t === 1 || t === 2 || t === 3 || t === 6;
+}
+
+function ensureTanksV32Controls(st) {
+    let dpad = document.getElementById('mg-tank-dpad');
+    let fire = document.getElementById('mg-tank-fire-btn');
+    const active = !!(st && st.lvlIdx === 4);
+    if (!active) {
+        if (dpad) dpad.classList.add('hidden');
+        if (fire) fire.classList.add('hidden');
+        return;
+    }
+    if (!dpad) {
+        dpad = document.createElement('div');
+        dpad.id = 'mg-tank-dpad';
+        const mk = (id, label, key) => {
+            const b = document.createElement('button');
+            b.id = id;
+            b.type = 'button';
+            b.className = 'mg-t-btn';
+            b.textContent = label;
+            const down = e => { e.preventDefault(); if (typeof mgInput !== 'undefined') mgInput[key] = true; };
+            const up = e => { e.preventDefault(); if (typeof mgInput !== 'undefined') mgInput[key] = false; };
+            b.addEventListener('pointerdown', down);
+            b.addEventListener('pointerup', up);
+            b.addEventListener('pointerleave', up);
+            b.addEventListener('pointercancel', up);
+            return b;
+        };
+        const spacer = () => document.createElement('div');
+        dpad.appendChild(spacer());
+        dpad.appendChild(mk('mg-t-up', '▲', 'up'));
+        dpad.appendChild(spacer());
+        dpad.appendChild(mk('mg-t-left', '◀', 'left'));
+        dpad.appendChild(spacer());
+        dpad.appendChild(mk('mg-t-right', '▶', 'right'));
+        dpad.appendChild(spacer());
+        dpad.appendChild(mk('mg-t-down', '▼', 'down'));
+        dpad.appendChild(spacer());
+        document.body.appendChild(dpad);
+    }
+    if (!fire) {
+        fire = document.createElement('button');
+        fire.id = 'mg-tank-fire-btn';
+        fire.type = 'button';
+        fire.innerHTML = '🚀<br>ПОСТРІЛ';
+        fire.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (typeof miniGameState !== 'undefined' && miniGameState) {
+                miniGameState.tankFireQueued = true;
+            }
+            if (typeof playSfx === 'function') playSfx('pistol');
+        });
+        document.body.appendChild(fire);
+    }
+    dpad.classList.remove('hidden');
+    fire.classList.remove('hidden');
+}
+
+function stepTanksV32(ctx, W, H, st, L, R, U, D) {
+    ensureTanksV32Controls(st);
+    if (!st.v32Init) initTanksV32(st);
+    const tile = Math.floor(Math.min((W * 0.66) / st.v32Cols, (H * 0.92) / st.v32Rows));
+    const arenaW = st.v32Cols * tile;
+    const arenaH = st.v32Rows * tile;
+    const ox = Math.floor((W - arenaW) * 0.5);
+    const oy = Math.floor((H - arenaH) * 0.5);
+    const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+    ctx.fillStyle = '#737373';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(ox, oy, arenaW, arenaH);
+
+    const p = st.v32Player;
+    if (p.cd > 0) p.cd--;
+    let mx = 0, my = 0;
+    if (U) { my = -1; p.dir = 0; }
+    else if (R) { mx = 1; p.dir = 1; }
+    else if (D) { my = 1; p.dir = 2; }
+    else if (L) { mx = -1; p.dir = 3; }
+
+    if (mx !== 0 || my !== 0) {
+        const pSpd = 2.6;
+        const nx = p.x + mx * pSpd;
+        const ny = p.y + my * pSpd;
+        const gx0 = Math.floor((nx + 3) / 24), gx1 = Math.floor((nx + 20) / 24);
+        const gy0 = Math.floor((ny + 3) / 24), gy1 = Math.floor((ny + 20) / 24);
+        if (!v32IsSolid(st, gx0, gy0, false) && !v32IsSolid(st, gx1, gy0, false) &&
+            !v32IsSolid(st, gx0, gy1, false) && !v32IsSolid(st, gx1, gy1, false)) {
+            p.x = nx; p.y = ny;
+        }
+    }
+
+    if (st.tankFireQueued && p.cd <= 0) {
+        st.tankFireQueued = false;
+        const [dvx, dvy] = dirs[p.dir];
+        st.v32Bullets.push({
+            x: p.x + 12 + dvx * 12,
+            y: p.y + 12 + dvy * 12,
+            vx: dvx * 7.2,
+            vy: dvy * 7.2,
+            fromPlayer: true,
+            dir: p.dir
+        });
+        p.cd = 18;
+    }
+
+    const specs = [
+        { type: 0, hp: 1, maxHp: 1, spd: 1.55, cd: 75 },
+        { type: 1, hp: 1, maxHp: 1, spd: 1.25, cd: 90 },
+        { type: 2, hp: 2, maxHp: 2, spd: 0.95, cd: 65 },
+        { type: 3, hp: 2, maxHp: 2, spd: 0.72, cd: 80 }
+    ];
+    if (st.v32Enemies.length < 4 && Math.random() < 0.025) {
+        const sp = specs[Math.floor(Math.random() * 4)];
+        const sx = [1, 7, 13, 24][Math.floor(Math.random() * 4)] * 24;
+        st.v32Enemies.push({ x: sx, y: 0, dir: 2, type: sp.type, hp: sp.hp, maxHp: sp.maxHp, spd: sp.spd, cd: sp.cd, turn: 40 });
+    }
+
+    for (const e of st.v32Enemies) {
+        e.turn--;
+        e.cd--;
+        const [evx, evy] = dirs[e.dir];
+        const nx = e.x + evx * e.spd;
+        const ny = e.y + evy * e.spd;
+        const gx0 = Math.floor((nx + 2) / 24), gx1 = Math.floor((nx + 21) / 24);
+        const gy0 = Math.floor((ny + 2) / 24), gy1 = Math.floor((ny + 21) / 24);
+        if (!v32IsSolid(st, gx0, gy0, false) && !v32IsSolid(st, gx1, gy0, false) &&
+            !v32IsSolid(st, gx0, gy1, false) && !v32IsSolid(st, gx1, gy1, false) && e.turn > 0) {
+            e.x = nx; e.y = ny;
+        } else {
+            e.dir = Math.floor(Math.random() * 4);
+            e.turn = 30 + Math.floor(Math.random() * 45);
+        }
+        if (e.cd <= 0) {
+            e.cd = 65 + Math.floor(Math.random() * 60);
+            const [svx, svy] = dirs[e.dir];
+            st.v32Bullets.push({
+                x: e.x + 12 + svx * 12, y: e.y + 12 + svy * 12,
+                vx: svx * 4.5, vy: svy * 4.5, fromPlayer: false, dir: e.dir
+            });
+        }
+    }
+
+    for (let i = st.v32Bullets.length - 1; i >= 0; i--) {
+        const b = st.v32Bullets[i];
+        b.x += b.vx; b.y += b.vy;
+        const gx = Math.floor(b.x / 24), gy = Math.floor(b.y / 24);
+        let remove = false;
+        if (v32IsSolid(st, gx, gy, true)) {
+            remove = true;
+            if (gx >= 0 && gy >= 0 && gx < st.v32Cols && gy < st.v32Rows && st.v32Grid[gy][gx] === 1) {
+                st.v32Grid[gy][gx] = 0;
+            }
+        }
+        if (!remove && b.fromPlayer) {
+            for (let j = st.v32Enemies.length - 1; j >= 0; j--) {
+                const e = st.v32Enemies[j];
+                if (Math.abs(b.x - (e.x + 12)) < 16 && Math.abs(b.y - (e.y + 12)) < 16) {
+                    e.hp--;
+                    remove = true;
+                    if (e.hp <= 0) {
+                        st.v32Enemies.splice(j, 1);
+                        st.tankTanksDestroyed++;
+                        st.coins = (st.coins || 0) + (e.maxHp >= 2 ? 10 : 5);
+                        if (typeof playSfx === 'function') playSfx('enemy_die');
+                        for (let k = 0; k < 18; k++) {
+                            st.v32Debris.push({ x: e.x + 12, y: e.y + 12, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 28, c: k % 2 ? '#ff9800' : '#ffeb3b' });
+                        }
+                    } else {
+                        if (typeof playSfx === 'function') playSfx('enemy_hit');
+                        for (let k = 0; k < 7; k++) {
+                            st.v32Debris.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 16, c: '#90caf9' });
+                        }
+                    }
+                    break;
+                }
+            }
+        } else if (!remove && !b.fromPlayer) {
+            if (Math.abs(b.x - (p.x + 12)) < 13 && Math.abs(b.y - (p.y + 12)) < 13) {
+                remove = true;
+                st.tankLives = Math.max(0, (st.tankLives || 3) - 1);
+                if (typeof playSfx === 'function') playSfx('enemy_hit');
+                p.x = 8 * 24; p.y = 12 * 24;
+            }
+        }
+        if (remove) st.v32Bullets.splice(i, 1);
+    }
+
+    for (let y = 0; y < st.v32Rows; y++) {
+        for (let x = 0; x < st.v32Cols; x++) {
+            const t = st.v32Grid[y][x];
+            const px = ox + x * tile, py = oy + y * tile;
+            if (t === 1) {
+                ctx.fillStyle = '#c84b20';
+                ctx.fillRect(px, py, tile, tile);
+                ctx.strokeStyle = '#5a1e09';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(px + 0.5, py + 0.5, tile - 1, tile * 0.5 - 0.5);
+                ctx.strokeRect(px + 0.5, py + tile * 0.5, tile - 1, tile * 0.5 - 0.5);
+            } else if (t === 2) {
+                ctx.fillStyle = '#d1d5db';
+                ctx.fillRect(px, py, tile, tile);
+                ctx.fillStyle = '#9ca3af';
+                ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+            } else if (t === 3) {
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(px, py, tile, tile);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fillRect(px + 2, py + ((Math.floor(Date.now() / 180) + x) % 3) * Math.floor(tile / 3), tile - 4, 3);
+            } else if (t === 5) {
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillRect(px, py, tile, tile);
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.strokeRect(px + 1, py + 1, tile - 2, tile - 2);
+            } else if (t === 6) {
+                ctx.fillStyle = '#111';
+                ctx.fillRect(px, py, tile, tile);
+                ctx.fillStyle = '#facc15';
+                ctx.font = `bold ${Math.round(tile * 0.85)}px serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('🔱', px + tile * 0.5, py + tile * 0.82);
+            }
+        }
+    }
+
+    const sx = ox + (p.x / 24) * tile + tile * 0.5;
+    const sy = oy + (p.y / 24) * tile + tile * 0.5;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate((p.dir * 90) * Math.PI / 180);
+    if (TANKS_V32_SOLDIER_IMG.complete && TANKS_V32_SOLDIER_IMG.naturalWidth > 0) {
+        ctx.drawImage(TANKS_V32_SOLDIER_IMG, -tile * 0.65, -tile * 0.65, tile * 1.3, tile * 1.3);
+    } else {
+        ctx.fillStyle = '#4caf50';
+        ctx.fillRect(-tile * 0.45, -tile * 0.45, tile * 0.9, tile * 0.9);
+    }
+    ctx.restore();
+
+    for (const e of st.v32Enemies) {
+        const ex = ox + (e.x / 24) * tile + tile * 0.5;
+        const ey = oy + (e.y / 24) * tile + tile * 0.5;
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate((e.dir * 90) * Math.PI / 180);
+        const img = TANKS_V32_ENEMY_IMGS[e.type % 4];
+        if (img && img.complete && img.naturalWidth > 0) {
+            ctx.drawImage(img, -tile * 0.55, -tile * 0.65, tile * 1.1, tile * 1.3);
+        } else {
+            ctx.fillStyle = '#8d876a';
+            ctx.fillRect(-tile * 0.45, -tile * 0.45, tile * 0.9, tile * 0.9);
+        }
+        ctx.restore();
+        if (e.maxHp >= 2) {
+            ctx.fillStyle = '#111';
+            ctx.fillRect(ex - tile * 0.45, ey - tile * 0.75, tile * 0.9, 4);
+            ctx.fillStyle = e.hp >= 2 ? '#facc15' : '#ef4444';
+            ctx.fillRect(ex - tile * 0.45, ey - tile * 0.75, tile * 0.9 * (e.hp / e.maxHp), 4);
+        }
+    }
+
+    for (let y = 0; y < st.v32Rows; y++) {
+        for (let x = 0; x < st.v32Cols; x++) {
+            if (st.v32Grid[y][x] === 4) {
+                const px = ox + x * tile, py = oy + y * tile;
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(px + 3, py + 3, tile - 8, tile - 8);
+            }
+        }
+    }
+
+    for (const b of st.v32Bullets) {
+        const bx = ox + (b.x / 24) * tile;
+        const by = oy + (b.y / 24) * tile;
+        ctx.fillStyle = b.fromPlayer ? '#fde047' : '#f87171';
+        ctx.beginPath();
+        ctx.arc(bx, by, b.fromPlayer ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    for (let i = st.v32Debris.length - 1; i >= 0; i--) {
+        const d = st.v32Debris[i];
+        d.x += d.vx; d.y += d.vy; d.life--;
+        ctx.fillStyle = d.c;
+        ctx.fillRect(ox + (d.x / 24) * tile, oy + (d.y / 24) * tile, 4, 4);
+        if (d.life <= 0) st.v32Debris.splice(i, 1);
+    }
+
+    const rx = ox + arenaW + Math.max(14, Math.floor((W - (ox + arenaW)) * 0.22));
+    const leftCount = Math.max(0, 10 - (st.tankTanksDestroyed || 0));
+    for (let k = 0; k < leftCount; k++) {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(rx + (k % 2) * 20, oy + 14 + Math.floor(k / 2) * 18, 14, 12);
+    }
+    ctx.fillStyle = '#0057b7';
+    ctx.fillRect(rx, oy + 125, 58, 22);
+    ctx.fillStyle = '#ffd700';
+    ctx.fillRect(rx, oy + 147, 58, 22);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('STAGE', rx, oy + 195);
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText(String(st.v32Stage || 1), rx + 20, oy + 220);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(`❤️ x ${st.tankLives || 3}`, rx, oy + 275);
+}

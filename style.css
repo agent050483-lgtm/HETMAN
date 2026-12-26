@@ -949,3 +949,46 @@ button:active {
     transform: translateY(4px);
     box-shadow: 0 2px 0 #4e0000;
 }
+
+
+/* Side controls layout for Tank Mini-Game (Level 5) */
+#mg-tank-dpad {
+    position: fixed;
+    left: 22px;
+    bottom: 28px;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 56px 56px 56px;
+    gap: 6px;
+}
+#mg-tank-fire-btn {
+    position: fixed;
+    right: 26px;
+    bottom: 34px;
+    width: 118px;
+    height: 118px;
+    border-radius: 14px;
+    z-index: 950;
+    background: #d1d5db;
+    color: #111;
+    border: 3px solid #111;
+    font-weight: 900;
+    font-size: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #374151;
+}
+#mg-tank-fire-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #374151; }
+.mg-t-btn {
+    background: rgba(55, 65, 81, 0.92);
+    color: #fff;
+    border: 2px solid #9ca3af;
+    border-radius: 10px;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
