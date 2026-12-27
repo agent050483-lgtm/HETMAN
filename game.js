@@ -1866,13 +1866,48 @@ function initLevel(levelIdx) {
         rp.h = Math.max(160, groundY - topY - 10);
     }
 
-    hempBushes = lvl.flyingCar ? [] : [
-        { x: 680,  y: groundY - 124, w: 112, h: 124, taken: false },
-        { x: 2450, y: groundY - 124, w: 112, h: 124, taken: false },
-        { x: 4450, y: groundY - 124, w: 112, h: 124, taken: false },
-        { x: 6250, y: groundY - 124, w: 112, h: 124, taken: false }
-    ];
+    hempBushes = [];
     hempBuffTimer = 0;
+    // Випадковий спавн предметів (серце, горілка, ніж, пістоль) та 1 куща коноплі на платформах у 1 та 2 епохах
+    if (!lvl.flyingCar && (lvl.era === 0 || lvl.era === 1) && Array.isArray(platforms) && platforms.length > 0) {
+        const pool = ['heart', 'vodka', 'knife', 'pistol'];
+        const count = Math.min(platforms.length, 10);
+        const pickedIdx = [];
+        for (let k = 0; k < count; k++) {
+            const idx = (k * 2 + Math.floor(Math.random() * 2)) % platforms.length;
+            if (!pickedIdx.includes(idx)) pickedIdx.push(idx);
+        }
+        pickedIdx.forEach((pIdx, i) => {
+            const plat = platforms[pIdx];
+            const type = pool[(i + Math.floor(Math.random() * pool.length)) % pool.length];
+            const offsetX = Math.max(20, Math.min(plat.w - 64, Math.round(plat.w * (0.25 + Math.random() * 0.5))));
+            items.push({
+                type: type,
+                x: plat.x + offsetX,
+                y: plat.y - 54,
+                w: 48,
+                h: 48,
+                collected: false,
+                platIdx: pIdx,
+                platOffsetX: offsetX,
+                platOffsetY: -54
+            });
+        });
+        // Ровно 1 кущ коноплі на рівень — на платформі (з прив'язкою до рухомої платформи)
+        const hbPlatIdx = Math.floor(Math.random() * platforms.length);
+        const hbPlat = platforms[hbPlatIdx];
+        const hbOffsetX = Math.max(16, Math.min(hbPlat.w - 112, Math.round(hbPlat.w * 0.4)));
+        hempBushes = [{
+            x: hbPlat.x + hbOffsetX,
+            y: hbPlat.y - 120,
+            w: 112,
+            h: 124,
+            taken: false,
+            platIdx: hbPlatIdx,
+            platOffsetX: hbOffsetX,
+            platOffsetY: -120
+        }];
+    }
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
         { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
         { x: platforms[1].x + 90, y: platforms[1].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -2467,6 +2502,25 @@ function update() {
             }
             plat.dx = plat.x - prevX;
             plat.dy = plat.y - prevY;
+            if (plat.dx !== 0 || plat.dy !== 0) {
+                const pIdx = platforms.indexOf(plat);
+                if (Array.isArray(items)) {
+                    for (const it of items) {
+                        if (!it.collected && it.platIdx === pIdx) {
+                            it.x += plat.dx;
+                            it.y += plat.dy;
+                        }
+                    }
+                }
+                if (Array.isArray(hempBushes)) {
+                    for (const hb of hempBushes) {
+                        if (!hb.taken && hb.platIdx === pIdx) {
+                            hb.x += plat.dx;
+                            hb.y += plat.dy;
+                        }
+                    }
+                }
+            }
         }
 
         // Колізія з платформами 4 поверхів (по стежці + перенесення гравця рухомою платформою)
@@ -2531,10 +2585,13 @@ function update() {
                 }
             }
 
+            const cDrawX = c.x - c.w * 0.22;
+            const cDrawW = c.w * 1.44;
+            const cDrawY = c.y - c.h * 0.44;
             if (player.vy >= 0 &&
-                player.x + player.w > c.x + 5 && player.x < c.x + c.w - 5 &&
-                player.y + player.h >= c.y && player.y + player.h - player.vy <= c.y + 14) {
-                player.y = c.y - player.h;
+                player.x + player.w > cDrawX + 6 && player.x < cDrawX + cDrawW - 6 &&
+                player.y + player.h >= cDrawY && player.y + player.h - player.vy <= cDrawY + 22) {
+                player.y = cDrawY - player.h;
                 player.vy = 0;
                 player.jumpsLeft = 2;
             } else if (rectIntersect(player.x, player.y, player.w, player.h, c.x, c.y, c.w, c.h)) {
@@ -3237,7 +3294,7 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
         const sprKey = item.type;
         if (item.type === 'vodka') {
             if (sprites.vodka && sprites.vodka.loaded) {
-                ctx.drawImage(sprites.vodka, item.x, item.y - 4, 48, 72);
+                ctx.drawImage(sprites.vodka, item.x, item.y - 8, 58, 86);
             } else {
                 ctx.fillStyle = "#81d4fa";
                 ctx.fillRect(item.x + 8, item.y + 8, 28, 46);
