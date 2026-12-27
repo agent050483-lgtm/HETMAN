@@ -2,6 +2,38 @@
 const javelinSoldierImg = new Image();
 javelinSoldierImg.src = 'javelin_soldier.png';
 
+
+const tankTileImgs = {
+    brick: (() => { const i = new Image(); i.src = 'tank_brick.png'; return i; })(),
+    concrete: (() => { const i = new Image(); i.src = 'tank_concrete.png'; return i; })(),
+    grass: (() => { const i = new Image(); i.src = 'tank_grass.png'; return i; })(),
+    water: (() => { const i = new Image(); i.src = 'tank_water.png'; return i; })(),
+};
+
+let _tankAudioCtx = null;
+function playTankMoveSound(isEnemy) {
+    try {
+        if (!_tankAudioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            _tankAudioCtx = new AC();
+        }
+        if (_tankAudioCtx.state === 'suspended') _tankAudioCtx.resume();
+        const now = _tankAudioCtx.currentTime;
+        const osc = _tankAudioCtx.createOscillator();
+        const gain = _tankAudioCtx.createGain();
+        osc.type = isEnemy ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(isEnemy ? 58 : 72, now);
+        osc.frequency.linearRampToValueAtTime(isEnemy ? 46 : 62, now + 0.09);
+        gain.gain.setValueAtTime(isEnemy ? 0.025 : 0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(_tankAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+    } catch (e) {}
+}
+
 const enemyTankImgs = [0, 1, 2, 3].map(i => {
     const img = new Image();
     img.src = `enemy_tank_${i}_2.png`;
@@ -4982,7 +5014,7 @@ function stepMiniGame(ts) {
                 [0,0,0,0,0,1,1,1,0,0,0,0,0],
                 [0,0,0,0,0,1,9,1,0,0,0,0,0],
             ];
-            st.tankPlayer = { x: 4 * ts + ts / 2, y: 12 * ts + ts / 2, dir: 0, speed: ts * 3.1, cd: 0, shield: 4.0, invuln: 2.0, size: ts * 0.78 };
+            st.tankPlayer = { x: 4 * ts + ts / 2, y: 12 * ts + ts / 2, dir: 0, speed: ts * 3.1, cd: 0, shield: 4.0, invuln: 2.0, size: ts * 1.05 };
             st.tankLives = 3;
             st.tankBaseAlive = true;
             st.tankEnemies = [];
@@ -5001,6 +5033,7 @@ function stepMiniGame(ts) {
             st.tankShake = 0;
             st.tankFireQueued = false;
             st.tankBanner = { text: 'ХВИЛЯ 1: ТРИМАЙ ОБОРОНУ!', timer: 2.0 };
+            st.tankRumbleTimer = 0;
         }
 
         const ts = st.tankTile;
@@ -5132,7 +5165,14 @@ function stepMiniGame(ts) {
                             isBlockedTile(Math.floor((nx + half) / ts), Math.floor((ny - half) / ts), false) ||
                             isBlockedTile(Math.floor((nx - half) / ts), Math.floor((ny + half) / ts), false) ||
                             isBlockedTile(Math.floor((nx + half) / ts), Math.floor((ny + half) / ts), false);
-            if (!blocked) { e.x = nx; e.y = ny; } else { e.dir = Math.floor(Math.random() * 4); e.moveTimer = 0.4; }
+            if (!blocked) {
+                e.x = nx; e.y = ny;
+                st.tankRumbleTimer = (st.tankRumbleTimer || 0) - dt;
+                if (st.tankRumbleTimer <= 0) {
+                    st.tankRumbleTimer = 0.14;
+                    playTankMoveSound(true);
+                }
+            } else { e.dir = Math.floor(Math.random() * 4); e.moveTimer = 0.4; }
 
             e.fireTimer -= dt;
             if (e.fireTimer <= 0) {
@@ -5280,15 +5320,23 @@ function stepMiniGame(ts) {
                 const v = st.tankGrid[r][c];
                 const tx = c * ts, ty = r * ts;
                 if (v === 1) {
-                    ctx.fillStyle = '#b45309'; ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
-                    ctx.fillStyle = '#78350f'; ctx.fillRect(tx + 1, ty + ts / 2, ts - 2, 2);
-                    ctx.fillRect(tx + ts / 2, ty + 1, 2, ts / 2);
+                    if (tankTileImgs.brick.complete && tankTileImgs.brick.naturalWidth > 0) {
+                        ctx.drawImage(tankTileImgs.brick, tx, ty, ts, ts);
+                    } else {
+                        ctx.fillStyle = '#b45309'; ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
+                    }
                 } else if (v === 2) {
-                    ctx.fillStyle = '#64748b'; ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
-                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(tx + 4, ty + 4, ts - 8, ts - 8);
+                    if (tankTileImgs.concrete.complete && tankTileImgs.concrete.naturalWidth > 0) {
+                        ctx.drawImage(tankTileImgs.concrete, tx, ty, ts, ts);
+                    } else {
+                        ctx.fillStyle = '#64748b'; ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
+                    }
                 } else if (v === 4) {
-                    ctx.fillStyle = '#0284c7'; ctx.fillRect(tx, ty, ts, ts);
-                    ctx.fillStyle = '#38bdf8'; ctx.fillRect(tx + 3, ty + ((performance.now() / 60) % ts), ts - 6, 3);
+                    if (tankTileImgs.water.complete && tankTileImgs.water.naturalWidth > 0) {
+                        ctx.drawImage(tankTileImgs.water, tx, ty, ts, ts);
+                    } else {
+                        ctx.fillStyle = '#0284c7'; ctx.fillRect(tx, ty, ts, ts);
+                    }
                 } else if (v === 9) {
                     ctx.fillStyle = st.tankBaseAlive ? '#1d4ed8' : '#7f1d1d';
                     ctx.fillRect(tx + 1, ty + 1, ts - 2, ts - 2);
@@ -5349,8 +5397,14 @@ function stepMiniGame(ts) {
         for (let r = 0; r < st.tankRows; r++) {
             for (let c = 0; c < st.tankCols; c++) {
                 if (st.tankGrid[r][c] === 3) {
-                    ctx.fillStyle = 'rgba(21,128,61,0.82)';
-                    ctx.fillRect(c * ts + 2, r * ts + 2, ts - 4, ts - 4);
+                    if (tankTileImgs.grass.complete && tankTileImgs.grass.naturalWidth > 0) {
+                        ctx.globalAlpha = 0.92;
+                        ctx.drawImage(tankTileImgs.grass, c * ts, r * ts, ts, ts);
+                        ctx.globalAlpha = 1;
+                    } else {
+                        ctx.fillStyle = 'rgba(21,128,61,0.82)';
+                        ctx.fillRect(c * ts + 2, r * ts + 2, ts - 4, ts - 4);
+                    }
                 }
             }
         }
