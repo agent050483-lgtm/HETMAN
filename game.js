@@ -1,4 +1,11 @@
 
+const hempBushImg = new Image();
+hempBushImg.src = 'hemp_bush.png';
+const hempPickupAudio = new Audio('hemp_pickup.wav');
+let hempBuffTimer = 0; // seconds remaining (10s)
+let hempBushes = [];
+
+
 const javelinSoldierImg = new Image();
 javelinSoldierImg.src = 'javelin_soldier.png';
 
@@ -1484,27 +1491,31 @@ function buildLevelPlatforms(lvl, groundY) {
     // Колайдер (plat.y) проходить рівно по середині дороги по білій розмітці (walkRatio).
     if (lvl.era === 1) {
         const modernLayout = [
-            // 1-й ярус (groundY - 190)
+            // 1-й ярус (groundY - 190): рівномірно аж до прапора (x=7360)
             { specIdx: 0, x: 260,  roadY: groundY - 190, w: 360 },
-            { specIdx: 2, x: 1360, roadY: groundY - 190, w: 410 },
-            { specIdx: 1, x: 2480, roadY: groundY - 190, w: 480 },
-            { specIdx: 3, x: 3660, roadY: groundY - 190, w: 420 },
-            { specIdx: 0, x: 4760, roadY: groundY - 190, w: 380 },
+            { specIdx: 2, x: 1460, roadY: groundY - 190, w: 410 },
+            { specIdx: 1, x: 2740, roadY: groundY - 190, w: 480 },
+            { specIdx: 3, x: 4060, roadY: groundY - 190, w: 420 },
+            { specIdx: 0, x: 5340, roadY: groundY - 190, w: 380 },
+            { specIdx: 2, x: 6480, roadY: groundY - 190, w: 410 },
 
-            // 2-й ярус (groundY - 465: без накладання на 1-й ярус)
-            { specIdx: 2, x: 760,  roadY: groundY - 465, w: 400 },
-            { specIdx: 1, x: 1860, roadY: groundY - 465, w: 470, moveAxis: 'x', moveRange: 80, moveSpeed: 1.2 },
-            { specIdx: 3, x: 3060, roadY: groundY - 465, w: 420 },
-            { specIdx: 0, x: 4180, roadY: groundY - 465, w: 380, moveAxis: 'y', moveRange: 25, moveSpeed: 1.15 },
+            // 2-й ярус (groundY - 465)
+            { specIdx: 2, x: 860,  roadY: groundY - 465, w: 400 },
+            { specIdx: 1, x: 2120, roadY: groundY - 465, w: 470, moveAxis: 'x', moveRange: 80, moveSpeed: 1.2 },
+            { specIdx: 3, x: 3440, roadY: groundY - 465, w: 420 },
+            { specIdx: 0, x: 4740, roadY: groundY - 465, w: 380, moveAxis: 'y', moveRange: 25, moveSpeed: 1.15 },
+            { specIdx: 1, x: 5980, roadY: groundY - 465, w: 440 },
 
-            // 3-й ярус (groundY - 740: без накладання на 2-й ярус)
-            { specIdx: 0, x: 1280, roadY: groundY - 740, w: 390 },
-            { specIdx: 2, x: 2540, roadY: groundY - 740, w: 420 },
-            { specIdx: 1, x: 3760, roadY: groundY - 740, w: 470 },
+            // 3-й ярус (groundY - 740)
+            { specIdx: 0, x: 1460, roadY: groundY - 740, w: 390 },
+            { specIdx: 2, x: 2880, roadY: groundY - 740, w: 420 },
+            { specIdx: 1, x: 4320, roadY: groundY - 740, w: 470 },
+            { specIdx: 3, x: 5720, roadY: groundY - 740, w: 420 },
 
-            // 4-й ярус (groundY - 1015: без накладання на 3-й ярус)
-            { specIdx: 1, x: 1840, roadY: groundY - 1015, w: 470 },
-            { specIdx: 2, x: 3180, roadY: groundY - 1015, w: 430 }
+            // 4-й ярус (groundY - 1015)
+            { specIdx: 1, x: 2140, roadY: groundY - 1015, w: 470 },
+            { specIdx: 2, x: 3780, roadY: groundY - 1015, w: 430 },
+            { specIdx: 0, x: 5280, roadY: groundY - 1015, w: 400 }
         ];
 
         return modernLayout.map((item, idx) => {
@@ -1572,20 +1583,23 @@ function buildLevelPlatforms(lvl, groundY) {
         { specIdx: 1, x: 4120, pathY: groundY - 210, w: 280 },
         { specIdx: 6, x: 5860, pathY: groundY - 210, w: 250 },
 
-        // 2-й ярус (groundY - 520)
-        { specIdx: 6, x: 760,  pathY: groundY - 520, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
-        { specIdx: 1, x: 1960, pathY: groundY - 520, w: 275 },
+        // 2-й ярус (groundY - 520): рівномірно аж до прапора
+        { specIdx: 6, x: 860,  pathY: groundY - 520, w: 255, moveAxis: 'x', moveRange: 80, moveSpeed: 1.3 },
+        { specIdx: 1, x: 2160, pathY: groundY - 520, w: 275 },
         { specIdx: 7, x: 3560, pathY: groundY - 520, w: 255, moveAxis: 'y', moveRange: 25, moveSpeed: 1.2 },
         { specIdx: 3, x: 4980, pathY: groundY - 520, w: 275, moveAxis: 'x', moveRange: 80, moveSpeed: 1.35 },
+        { specIdx: 1, x: 6320, pathY: groundY - 520, w: 275 },
 
         // 3-й ярус (groundY - 830)
-        { specIdx: 2, x: 1380, pathY: groundY - 830, w: 275 },
-        { specIdx: 5, x: 2880, pathY: groundY - 830, w: 255 },
-        { specIdx: 0, x: 4460, pathY: groundY - 830, w: 280 },
+        { specIdx: 2, x: 1480, pathY: groundY - 830, w: 275 },
+        { specIdx: 5, x: 3080, pathY: groundY - 830, w: 255 },
+        { specIdx: 0, x: 4680, pathY: groundY - 830, w: 280 },
+        { specIdx: 2, x: 6080, pathY: groundY - 830, w: 270 },
 
         // 4-й ярус (groundY - 1140)
-        { specIdx: 3, x: 2140, pathY: groundY - 1140, w: 285 },
-        { specIdx: 0, x: 4160, pathY: groundY - 1140, w: 290 }
+        { specIdx: 3, x: 2180, pathY: groundY - 1140, w: 285 },
+        { specIdx: 0, x: 4160, pathY: groundY - 1140, w: 290 },
+        { specIdx: 3, x: 5720, pathY: groundY - 1140, w: 280 }
     ];
 
     return layout.map((item, idx) => {
@@ -1834,12 +1848,12 @@ function initLevel(levelIdx) {
         { x: 1320, y: groundY - 825, h: 825 },
         { x: 2540, y: groundY - 825, h: 825 }
     ]);
-    // Прив'язуємо драбини й канати до найближчих платформ або землі, щоб нічого не висіло в повітрі
+    // Прив'язуємо драбини й канати рівно до верхньої трави/покриття платформ (не вище!) і перед платформою
     for (let lad of ladders) {
-        const topPlat = platforms.find(p => lad.x + lad.w * 0.5 >= p.x && lad.x + lad.w * 0.5 <= p.x + p.w && p.y < lad.y + lad.h - 40);
+        const topPlat = platforms.find(p => lad.x + lad.w * 0.5 >= p.x && lad.x + lad.w * 0.5 <= p.x + p.w && p.y < groundY - 80);
         if (topPlat) {
-            lad.y = topPlat.y;
-            lad.h = Math.max(120, groundY - topPlat.y);
+            lad.y = topPlat.y + 8; // кінець рівно на початку трави платформи
+            lad.h = Math.max(120, groundY - lad.y);
         } else {
             lad.y = Math.min(lad.y, groundY - lad.h);
             lad.h = Math.min(lad.h, groundY - lad.y);
@@ -1847,11 +1861,17 @@ function initLevel(levelIdx) {
     }
     for (let rp of ropes) {
         const anchorPlat = platforms.find(p => rp.x >= p.x && rp.x <= p.x + p.w && p.y < groundY - 120);
-        const topY = anchorPlat ? anchorPlat.y : Math.max(60, groundY - 620);
+        const topY = anchorPlat ? (anchorPlat.y + 8) : Math.max(60, groundY - 620);
         rp.y = topY;
         rp.h = Math.max(160, groundY - topY - 10);
     }
 
+    hempBushes = lvl.flyingCar ? [] : [
+        { x: 1180, y: groundY - 56, w: 54, h: 54, taken: false },
+        { x: 3820, y: groundY - 56, w: 54, h: 54, taken: false },
+        { x: 6180, y: groundY - 56, w: 54, h: 54, taken: false }
+    ];
+    hempBuffTimer = 0;
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
         { x: 220,  y: groundY - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'pistol', broken: false, vx: 0, vy: 0, hitCooldown: 0 },
         { x: platforms[1].x + 90, y: platforms[1].y - 58, w: 58, h: 58, hits: 0, maxHits: 2, reward: 'heart',  broken: false, vx: 0, vy: 0, hitCooldown: 0 },
@@ -2390,6 +2410,23 @@ function update() {
                         player.onClimbable = true;
                         player.jumpsLeft = 2;
                     }
+                }
+            }
+        }
+        if (hempBuffTimer > 0) {
+            hempBuffTimer = Math.max(0, hempBuffTimer - 1 / 60);
+            if (typeof canvas !== 'undefined' && canvas) {
+                canvas.style.filter = hempBuffTimer > 0 ? 'saturate(1.9) contrast(1.12)' : '';
+            }
+        } else if (typeof canvas !== 'undefined' && canvas && canvas.style.filter) {
+            canvas.style.filter = '';
+        }
+        if (hempBushes && hempBushes.length) {
+            for (const hb of hempBushes) {
+                if (!hb.taken && rectIntersect(player.x, player.y, player.w, player.h, hb.x, hb.y, hb.w, hb.h)) {
+                    hb.taken = true;
+                    hempBuffTimer = 10.0;
+                    try { hempPickupAudio.currentTime = 0; hempPickupAudio.play().catch(()=>{}); } catch(e) {}
                 }
             }
         }
@@ -3128,55 +3165,6 @@ function drawWaistHighWheatField(ctx, startX, endX, groundY, heroH, nowSec) {
     }
 
     const currentHeroH = (player && player.h) ? player.h : BASE_PLAYER_H;
-
-    // ДРАБИНИ (новий спрайт ladder_sprite.png)
-    for (let lad of ladders) {
-        if (sprites.ladder && sprites.ladder.loaded) {
-            const drawW = Math.max(lad.w + 18, 66);
-            const drawX = lad.x + Math.round((lad.w - drawW) / 2);
-            const segH = Math.max(130, Math.round(drawW * 2.4));
-            for (let curY = lad.y; curY < lad.y + lad.h; curY += segH) {
-                const remH = Math.min(segH, (lad.y + lad.h) - curY);
-                const srcH = Math.round(sprites.ladder.naturalHeight * (remH / segH));
-                ctx.drawImage(sprites.ladder, 0, 0, sprites.ladder.naturalWidth, srcH, drawX, curY, drawW, remH);
-            }
-        } else {
-            ctx.fillStyle = "#8d5524";
-            ctx.fillRect(lad.x, lad.y, 6, lad.h);
-            ctx.fillRect(lad.x + lad.w - 6, lad.y, 6, lad.h);
-            ctx.fillStyle = "#d2995b";
-            for (let y = lad.y + 14; y < lad.y + lad.h; y += 22) {
-                ctx.fillRect(lad.x, y, lad.w, 5);
-            }
-        }
-    }
-
-    // КАНАТИ (новий спрайт rope_sprite.png)
-    for (let rp of ropes) {
-        if (sprites.rope && sprites.rope.loaded) {
-            const ropeW = 18;
-            const tileH = 96;
-            for (let curY = rp.y; curY < rp.y + rp.h; curY += tileH) {
-                const remH = Math.min(tileH, (rp.y + rp.h) - curY);
-                const srcH = Math.round(sprites.rope.naturalHeight * (remH / tileH));
-                ctx.drawImage(sprites.rope, 0, 0, sprites.rope.naturalWidth, srcH, rp.x - ropeW / 2, curY, ropeW, remH);
-            }
-        } else {
-            ctx.save();
-            ctx.strokeStyle = "#e3b341";
-            ctx.lineWidth = 6;
-            ctx.setLineDash([10, 4]);
-            ctx.beginPath();
-            ctx.moveTo(rp.x, rp.y);
-            ctx.lineTo(rp.x, rp.y + rp.h);
-            ctx.stroke();
-            ctx.fillStyle = "#b57238";
-            ctx.beginPath();
-            ctx.arc(rp.x, rp.y + rp.h, 8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-    }
 
     // ПЛАТФОРМИ 4 ПОВЕРХІВ
     for (let plat of platforms) {
