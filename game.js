@@ -1867,9 +1867,10 @@ function initLevel(levelIdx) {
     }
 
     hempBushes = lvl.flyingCar ? [] : [
-        { x: 1180, y: groundY - 56, w: 54, h: 54, taken: false },
-        { x: 3820, y: groundY - 56, w: 54, h: 54, taken: false },
-        { x: 6180, y: groundY - 56, w: 54, h: 54, taken: false }
+        { x: 680,  y: groundY - 124, w: 112, h: 124, taken: false },
+        { x: 2450, y: groundY - 124, w: 112, h: 124, taken: false },
+        { x: 4450, y: groundY - 124, w: 112, h: 124, taken: false },
+        { x: 6250, y: groundY - 124, w: 112, h: 124, taken: false }
     ];
     hempBuffTimer = 0;
     crates = lvl.flyingCar ? [] : (isLvl1OnlyBottom ? [
@@ -2098,13 +2099,13 @@ function jumpOrLift() {
     }
     if (player.onClimbable) {
         player.onClimbable = false;
-        player.vy = player.jumpForce;
+        player.vy = (typeof hempBuffTimer !== 'undefined' && hempBuffTimer > 0) ? player.jumpForce * 1.45 : player.jumpForce;
         player.jumpsLeft = 1;
         playSfx('jump');
         return;
     }
     if (player.jumpsLeft > 0) {
-        player.vy = player.jumpForce;
+        player.vy = (typeof hempBuffTimer !== 'undefined' && hempBuffTimer > 0) ? player.jumpForce * 1.45 : player.jumpForce;
         player.jumpsLeft--;
         playSfx('jump');
         spawnParticles(player.x + player.w / 2, player.y + player.h, "#d4af37", 8);
@@ -2672,6 +2673,7 @@ function update() {
     for (let en of enemies) {
         if (en.defeated || en.hp <= 0) continue;
         en.animPhase = (en.animPhase || 0) + 0.08;
+        const _hempSlow = (typeof hempBuffTimer !== 'undefined' && hempBuffTimer > 0) ? 0.35 : 1.0;
         const distX = (player.x + player.w / 2) - (en.x + en.w / 2);
         const distY = Math.abs((player.y + player.h / 2) - (en.y + en.h / 2));
         // Фрази ворога при наближенні героя
@@ -3079,6 +3081,27 @@ function draw() {
     ctx.save();
     ctx.scale(0.86, 0.86);
     ctx.translate(-Math.floor(cameraX), -Math.floor(cameraY));
+    // КУЩІ КОНОПЛІ (hemp_bush.png — збільшені та з підсвіткою)
+    if (typeof hempBushes !== 'undefined' && hempBushes && hempBushes.length) {
+        for (const hb of hempBushes) {
+            if (hb.taken) continue;
+            ctx.save();
+            const pulse = 0.85 + Math.sin(performance.now() / 220) * 0.15;
+            ctx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(hb.x + hb.w / 2, hb.y + hb.h * 0.65, hb.w * 0.45 * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            if (typeof hempBushImg !== 'undefined' && hempBushImg.complete && hempBushImg.naturalWidth > 0) {
+                ctx.drawImage(hempBushImg, hb.x, hb.y, hb.w, hb.h);
+            } else {
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(hb.x, hb.y, hb.w, hb.h);
+            }
+            ctx.restore();
+        }
+    }
+
 
 
 // Хата / будівля — вища за героя (приблизно 1.75x висоти героя)
