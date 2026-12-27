@@ -949,3 +949,10 @@ button:active {
     transform: translateY(4px);
     box-shadow: 0 2px 0 #4e0000;
 }
+
+
+@media screen and (orientation: portrait) {
+    #rotate-overlay {
+        display: flex !important;
+    }
+}

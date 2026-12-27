@@ -211,5 +211,61 @@
         </div>
     </div>
     
+
+    <div id="rotate-overlay" style="display:none;position:fixed;inset:0;z-index:999999;background:#071324 url('rotate_phone.jpg') center/cover no-repeat;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px;text-align:center;">
+    </div>
+    <script>
+    (function() {
+        var playedRotateOnce = false;
+        try {
+            playedRotateOnce = (localStorage.getItem('getman_rotate_voiced_once') === '1');
+        } catch (e) {}
+
+        function speakRotateOnce() {
+            if (playedRotateOnce) return;
+            playedRotateOnce = true;
+            try { localStorage.setItem('getman_rotate_voiced_once', '1'); } catch (e) {}
+            try {
+                if ('speechSynthesis' in window) {
+                    var msg = new SpeechSynthesisUtterance('Переверніть телефон горизонтально для зручної гри!');
+                    msg.lang = 'uk-UA';
+                    msg.rate = 0.95;
+                    msg.pitch = 1.0;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(msg);
+                }
+            } catch (e) {}
+        }
+
+        function checkOrientation() {
+            var ov = document.getElementById('rotate-overlay');
+            if (!ov) return;
+            var isPortrait = window.innerHeight > window.innerWidth;
+            if (isPortrait) {
+                ov.style.display = 'flex';
+                speakRotateOnce();
+            } else {
+                ov.style.display = 'none';
+            }
+        }
+
+        // Also try speaking on first tap if browser blocked autoplay on load
+        function unlockSpeech() {
+            if (!playedRotateOnce && window.innerHeight > window.innerWidth) {
+                speakRotateOnce();
+            }
+            window.removeEventListener('touchstart', unlockSpeech);
+            window.removeEventListener('click', unlockSpeech);
+        }
+
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('orientationchange', checkOrientation);
+        window.addEventListener('load', checkOrientation);
+        window.addEventListener('touchstart', unlockSpeech, { passive: true });
+        window.addEventListener('click', unlockSpeech);
+        checkOrientation();
+    })();
+    </script>
+
 </body>
 </html>
